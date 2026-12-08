@@ -1,0 +1,9 @@
+# Ibex Simple System: compiler flags and sources, included by scripts/build.sh's Makefile (mk/app.mk).
+# PLAT_DIR is set by the includer.
+PLAT_ARCH    := -march=rv32imc_zicsr_zifencei -mabi=ilp32 -mcmodel=medany
+PLAT_CFLAGS  := -I$(PLAT_DIR)
+PLAT_SRCS    := $(PLAT_DIR)/startup.S $(PLAT_DIR)/platform.c
+PLAT_LDFLAGS := -nostartfiles -T $(PLAT_DIR)/link.ld -specs=nano.specs -Wl,--no-warn-rwx-segments
+# FreeRTOS port for this platform and the heap implementation
+FREERTOS_PORT := portable/GCC/RISC-V
+FREERTOS_HEAP := portable/MemMang/heap_4.c

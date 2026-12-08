@@ -1,0 +1,14 @@
+FreeRTOS V11.3.3 on ibex-simple-system, tick 1000 Hz = 50000 cycles
+check tick     ok    50 ticks = 50 ticks, 2499997 cycles (expected 2500000)
+check queue    ok    20 of 20 values in order
+check timer    ok    fired after 7 ticks (period 7)
+check preempt  ok    higher-priority task ran before the give returned
+bench notify_round_trip cycles 1088 instret 636  (per round trip, 1000 runs, 2 switches)
+check slice    ok    20 ticks: 48084 / 49674 iterations
+check mutex    ok    counter 1000 (expected 1000)
+info heap free 59872 of 65536 bytes, minimum ever 48976
+info controller stack high-water mark 289 words of 512
+info total 6566598 cycles, 131 ticks
+result PASS
+exit 0
+simulator rc 0 after 12 s
