@@ -1,21 +1,24 @@
-boot agent verified, PMP locked: anchor R, agent --- (274 cycles)
-boot pmpcfg0=0x00009899 pmpaddr0=0x0007bdff pmpaddr1=0x0007cfff
+agent ML-DSA-65 package accepted: svn 1, image 19000 bytes
+agent cycles key_hash 352027 image_digest 3289221 mldsa_verify 5982491 total 9624232
+agent memory stack_peak 10324 of 32736 bytes, code+const 14520 bytes, package 5352 bytes
 FreeRTOS V11.3.3 on ibex-simple-system, isolation test
-check locked       ok    anchor R, agent ---
+check locked       ok    anchor R, agent code R X, agent data ---
 check anchor_read  ok    no fault, anchor version 1
-check anchor_write ok    mcause 7, mtval 0x001ef004, anchor version now 1
-check secret_read  ok    mcause 5, mtval 0x001f0040, register unchanged (0xdeadbeef)
-check agent_call   ok    mcause 1, mtval 0x001f0000, agent did not run
-check secret_write ok    mcause 7, mtval 0x001f005c
+check anchor_write ok    mcause 7, mtval 0x001e7004, anchor version now 1
+check secret_read  ok    mcause 5, mtval 0x001f0000, register unchanged (0xdeadbeef)
+check data_exec    ok    mcause 1, mtval 0x001f0000, nothing ran
+check secret_write ok    mcause 7, mtval 0x001f001c
 check tamper       ok    PMP config unchanged, secret read afterwards: fault
 check other_task   ok    priority-1 task: load access fault
-bench notify_round_trip cycles 776 instret 632  (per round trip, 1000 runs, 2 switches)
-check edges_anchor ok    28 accesses at 0x001ef000 and 0x001f0000, 15 refused, 28 as expected
-check edges_agent  ok    28 accesses at 0x001f0000 and 0x001f8000, 19 refused, 28 as expected
-info misaligned store across the anchor lower edge (0x001eeffe, protected half = 2nd bus access): store fault, outside half WRITTEN, inside half unchanged
-info misaligned store across the agent upper edge (0x001f7ffe, protected half = 1st bus access): store fault, outside half WRITTEN, inside half not readable
-check sweep_anchor ok    1024 words x load+store: 1024 refused, 0 wrong, 279 cycles per access
-check sweep_agent  ok    8192 words x load+store: 16384 refused, 0 wrong, 324 cycles per access
+bench notify_round_trip cycles 780 instret 632  (per round trip, 1000 runs, 2 switches)
+check edges_anchor ok    28 accesses at 0x001e7000 and 0x001e8000, 11 refused, 28 as expected
+check edges_agent_code ok    28 accesses at 0x001e8000 and 0x001f0000, 18 refused, 28 as expected
+check edges_agent_data ok    28 accesses at 0x001f0000 and 0x001f8000, 19 refused, 28 as expected
+info misaligned store across the anchor lower edge (0x001e6ffe, protected half = 2nd bus access): store fault, outside half WRITTEN, inside half unchanged
+info misaligned store across the agent_data upper edge (0x001f7ffe, protected half = 1st bus access): store fault, outside half WRITTEN, inside half not readable
+check sweep_anchor ok    1024 words x load+store: 1024 refused, 0 wrong, 297 cycles per access
+check sweep_agent_code ok    8192 words x load+store: 8192 refused, 0 wrong, 311 cycles per access
+check sweep_agent_data ok    8192 words x load+store: 16384 refused, 0 wrong, 339 cycles per access
 result PASS
 exit 0
-simulator rc 0 after 20 s
+simulator rc 0 after 61 s

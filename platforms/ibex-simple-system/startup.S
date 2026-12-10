@@ -1,5 +1,9 @@
 /* Ibex Simple System startup for FreeRTOS.
  *
+ * Reset (base + 0x80) jumps to the boot agent (agent_start.S), which verifies this image, locks PMP and then
+ * jumps to reset_handler below. That jump is the only instruction of the image that runs unverified (on a
+ * board, the boot address would be the agent's own ROM).
+ *
  * Ibex only supports vectored mode (mtvec.MODE = 1): exceptions go to mtvec base + 0, interrupt i to
  * base + 4*i. The table jumps straight to the FreeRTOS RISC-V port's entry points
  * (portable/GCC/RISC-V/portASM.S):
@@ -25,11 +29,12 @@ _vectors_start:
   j freertos_risc_v_interrupt_handler
   .endr
   .org 0x80
-  j reset_handler
+  j agent_reset                                     /* boot agent first (agent_start.S) */
   .option pop
 
   .section .text.reset_handler, "ax"
-reset_handler:
+  .global reset_handler
+reset_handler:                                      /* entered from the agent after verification */
   /* all registers to zero */
   .irp r, 1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
   mv x\r, x0
@@ -54,8 +59,6 @@ reset_handler:
   addi t0, t0, 4
   j 1b
 2:
-  /* boot stage (agent.c): agent check and, in PMP_LOCK builds, the locked PMP entries */
-  call platform_boot
   li a0, 0
   li a1, 0
   call main

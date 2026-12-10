@@ -1,0 +1,5 @@
+core,ml_dsa,implementation,cycles,peak_stack_bytes,valid_result,tampered_result,source
+maxperf-pmp,65,reference (pq-crystals crypto_sign_verify),6002078,58492,0,-1,results/logs/ibex-maxperf-pmp_mldsa-verify_pmplock.log
+maxperf-pmp,65,lowmem (lib/mldsa-lowmem),6001101,10364,0,-1,results/logs/ibex-maxperf-pmp_mldsa-verify_pmplock.log
+small,65,reference (pq-crystals crypto_sign_verify),7887636,58492,0,-1,results/logs/ibex-small_mldsa-verify.log
+small,65,lowmem (lib/mldsa-lowmem),7886570,10364,0,-1,results/logs/ibex-small_mldsa-verify.log

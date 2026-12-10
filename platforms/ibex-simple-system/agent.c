@@ -1,125 +1,188 @@
-/* Boot stage: a stand-in for the OTA update agent (T1.2 REQ-OTA-AUTH-04) and the PMP lock.
+/* Boot agent: checks the update package before anything of the application runs (T1.2 REQ-OTA-AUTH-01..05).
  *
- * Runs from startup.S after .bss is cleared and before main(), in M-mode, i.e. before FreeRTOS exists.
- *   1. The "agent" checks its device secret against the trust anchor (a stand-in for verifying an image
- *      and unwrapping a key; the real verifier would sit here).
- *   2. With PLATFORM_PMP_LOCK (make PMP_LOCK=1, needs an Ibex with PMPEnable=1, e.g. maxperf-pmp) it
- *      programs two locked PMP entries, then returns to startup.S, which calls main():
- *        entry 0  anchor  4 KiB  locked, R      trust anchor: readable, never writable
- *        entry 1  agent  32 KiB  locked, ---    agent code, data and secrets: no access at all
- *      Locked entries apply to M-mode as well and only a reset clears them, so FreeRTOS (all M-mode,
- *      unchanged) can no longer read the secret, call the agent or rewrite the anchor.
- * Memory regions: link.ld (anchor 0x1EF000, agent 0x1F0000).
+ * Called by agent_start.S on the agent's own stack, before the application image has run (the only
+ * application instruction executed so far is the reset vector's jump here). Checks, in order:
+ *   1. anchor     magic, format and algorithm of the trust anchor
+ *   2. manifest   magic, format, algorithm; image address and size equal the image in RAM
+ *   3. key        SHAKE256-256 of the package's public key equals the anchor's key hash   (KEY-02)
+ *   4. version    manifest security version >= the anchor's minimum                    (rollback)
+ *   5. digest     SHAKE256-512 of the image in RAM equals the manifest digest          (AUTH-02/03/05)
+ *   6. signature  ML-DSA verification of the manifest under OTA_CONTEXT                (AUTH-01/02)
+ * Any failure: "agent REJECT <reason>" and the simulation stops (a device would enter recovery). Success:
+ * prints the cycles of each step and the agent's peak stack, then returns; agent_start.S wipes the stack,
+ * locks PMP and starts the image.
+ *
+ * Everything here is in the agent regions (link.ld): code in agent_text, data and stack in agent. It calls
+ * only the agent's own code (the ML-DSA library and lib/mldsa-lowmem), checked at link time (platform.mk).
+ * Not done here (yet): fault-attack hardening of the decisions (REQ-OTA-PHY-01), a persistent version counter,
+ * decryption (CONF-01, a MAY), A/B slots and recovery.
  */
 #include <stdint.h>
-#include "platform.h"
+#include <stddef.h>
+#include "params.h"
+#include "fips202.h"
+#include "ota_format.h"
+#include "mldsa_verify_lowmem.h"
 
-#define AGENT_TEXT __attribute__((section(".agent_text"), noinline))
-#define AGENT_DATA __attribute__((section(".agent_data")))
+#define SIM_CTRL_OUT  (*(volatile uint32_t *)0x20000)
+#define SIM_CTRL_CTRL (*(volatile uint32_t *)0x20008)
+#define STACK_PAINT   0xA5A5A5A5u
 
-/* ---------------------------------------------------------------- regions (contents) */
-/* Trust anchor: FNV-1a hash of the device secret (a stand-in for a root key hash in ROM/OTP). */
-__attribute__((section(".anchor"), used))
-const uint32_t platform_anchor[4] = { 0x2933f21eu, 0x00000001u /* anchor version */, 0, 0 };
+/* ---------------------------------------------------------------- regions (agent_regions.c) */
+extern const uint32_t platform_anchor[];
+extern const uint8_t platform_package[];
 
-/* Device secret: 32 bytes, only for the agent. */
-AGENT_DATA uint32_t platform_agent_secret[8] = {
-    0x51554153, 0x41522d49, 0x54552d54, 0x312e352d, 0x6b65792d, 0x30303031, 0xa5a5a5a5, 0x5a5a5a5a,
-};
-AGENT_DATA static uint32_t agent_status;
+extern char _image_start[], _image_end[], _agent_stack_bottom[], _agent_stack_top[];
+extern char _agent_text_start[], _agent_text_end[];
 
-/* ---------------------------------------------------------------- agent code */
-/* FNV-1a over the secret, compared with the anchor. Self-contained: no calls out of the agent region. */
-AGENT_TEXT int platform_agent_entry(void)
+/* ---------------------------------------------------------------- output (own, no libc) */
+static void put_s(const char *s)
 {
-    uint32_t h = 0x811c9dc5u;
-    const uint8_t *p = (const uint8_t *)platform_agent_secret;
-    for (unsigned i = 0; i < sizeof platform_agent_secret; i++) {
-        h ^= p[i];
-        h *= 0x01000193u;
-    }
-    agent_status = (h == platform_anchor[0]) ? 1 : 2;
-    return agent_status == 1;
+    while (*s)
+        SIM_CTRL_OUT = (uint8_t)*s++;
 }
 
-/* ---------------------------------------------------------------- PMP */
-extern char _anchor_start[], _anchor_size[], _agent_start[], _agent_size[];
-
-#define PMP_R      0x01u
-#define PMP_W      0x02u
-#define PMP_X      0x04u
-#define PMP_NAPOT  0x18u
-#define PMP_L      0x80u
-
-static int locked;
-int platform_isolation_locked(void) { return locked; }
-
-int platform_isolation_regions(platform_region_t *out, int max)
+static void put_u(uint32_t v)
 {
-    const platform_region_t r[] = {
-        { "anchor", (uintptr_t)_anchor_start, (uint32_t)(uintptr_t)_anchor_size, 1, 0, 0 },   /* entry 0 */
-        { "agent",  (uintptr_t)_agent_start,  (uint32_t)(uintptr_t)_agent_size,  0, 0, 0 },   /* entry 1 */
-    };
-    int n = 0;
-    for (; n < (int)(sizeof r / sizeof r[0]) && n < max; n++)
-        out[n] = r[n];
-    return n;
+    char b[11];
+    int i = 10;
+    b[i] = 0;
+    do {
+        b[--i] = (char)('0' + v % 10);
+        v /= 10;
+    } while (v);
+    put_s(&b[i]);
 }
 
-#if PLATFORM_PMP_LOCK
-#define CSRR(csr) ({ uint32_t v_; __asm volatile("csrr %0, " #csr : "=r"(v_)); v_; })
-#define CSRW(csr, v) __asm volatile("csrw " #csr ", %0" :: "r"((uint32_t)(v)) : "memory")
-
-/* NAPOT address: base and size a power of two, base aligned to size */
-static uint32_t napot(uintptr_t base, uintptr_t size) { return (uint32_t)((base | (size / 2 - 1)) >> 2); }
-
-static uint32_t want_cfg0, want_addr0, want_addr1;
-
-static void pmp_lock(void)
+static void put_x(uint32_t v)
 {
-    want_addr0 = napot((uintptr_t)_anchor_start, (uintptr_t)_anchor_size);
-    want_addr1 = napot((uintptr_t)_agent_start, (uintptr_t)_agent_size);
-    want_cfg0  = (uint32_t)(PMP_L | PMP_NAPOT | PMP_R)    /* entry 0: anchor, R   */
-               | (uint32_t)(PMP_L | PMP_NAPOT) << 8;      /* entry 1: agent,  --- */
-    CSRW(pmpaddr0, want_addr0);
-    CSRW(pmpaddr1, want_addr1);
-    CSRW(pmpcfg0, want_cfg0);                             /* cfg last: locking also freezes the addresses */
-    __asm volatile("fence.i" ::: "memory");
-    locked = CSRR(pmpcfg0) == want_cfg0 && CSRR(pmpaddr0) == want_addr0 && CSRR(pmpaddr1) == want_addr1;
+    char b[9];
+    for (int i = 7; i >= 0; i--, v >>= 4)
+        b[i] = "0123456789abcdef"[v & 15];
+    b[8] = 0;
+    put_s(b);
 }
 
-/* Try to undo the lock the way M-mode software would: clear the entries and their addresses.
- * Returns 1 if the configuration is unchanged afterwards (the writes were ignored), 0 if it changed. */
-int platform_isolation_tamper(void)
+static uint32_t cycles(void)
 {
-    if (!locked)
-        return -1;
-    CSRW(pmpcfg0, 0);
-    CSRW(pmpaddr0, 0);
-    CSRW(pmpaddr1, 0xffffffffu);
-    CSRW(0x747, 0x4);                                     /* RLB (rule-locking bypass): ignored once locked */
-    return CSRR(pmpcfg0) == want_cfg0 && CSRR(pmpaddr0) == want_addr0 && CSRR(pmpaddr1) == want_addr1;
+    uint32_t v;
+    __asm volatile("csrr %0, mcycle" : "=r"(v));
+    return v;
 }
-#else
-int platform_isolation_tamper(void) { return -1; }
-#endif
 
-/* ---------------------------------------------------------------- boot stage */
-void platform_boot(void)
+static void stop(void)
 {
-    uint64_t c0 = platform_cycles();
-    int ok = platform_agent_entry();
-#if PLATFORM_PMP_LOCK
-    pmp_lock();
-#endif
-    platform_printf("boot agent %s, PMP %s (%lu cycles)\n", ok ? "verified" : "FAILED",
-                    locked ? "locked: anchor R, agent ---" : "not used",
-                    (unsigned long)(platform_cycles() - c0));
-#if PLATFORM_PMP_LOCK
-    if (locked)
-        platform_printf("boot pmpcfg0=0x%08lx pmpaddr0=0x%08lx pmpaddr1=0x%08lx\n", (unsigned long)CSRR(pmpcfg0),
-                        (unsigned long)CSRR(pmpaddr0), (unsigned long)CSRR(pmpaddr1));
-#endif
-    if (!ok)
-        platform_exit(8);
+    SIM_CTRL_CTRL = 1;
+    for (;;)
+        __asm volatile("wfi");
+}
+
+static void reject(enum ota_reject why, const char *what)
+{
+    put_s("agent REJECT ");
+    put_s(what);
+    put_s(" (reason ");
+    put_u(why);
+    put_s(")\n");
+    stop();
+}
+
+/* called by agent_start.S on any exception while the agent runs */
+void agent_trap_report(void)
+{
+    uint32_t c, e, t;
+    __asm volatile("csrr %0, mcause" : "=r"(c));
+    __asm volatile("csrr %0, mepc" : "=r"(e));
+    __asm volatile("csrr %0, mtval" : "=r"(t));
+    put_s("agent TRAP mcause=");
+    put_u(c);
+    put_s(" mepc=0x");
+    put_x(e);
+    put_s(" mtval=0x");
+    put_x(t);
+    put_s("\n");
+}
+
+static int equal(const uint8_t *a, const uint8_t *b, unsigned n)
+{
+    uint8_t d = 0;
+    for (unsigned i = 0; i < n; i++)
+        d |= a[i] ^ b[i];
+    return d == 0;
+}
+
+/* ---------------------------------------------------------------- the checks */
+int agent_main(void)
+{
+    const ota_anchor_t *anchor = (const ota_anchor_t *)platform_anchor;
+    const ota_package_t *pkg = (const ota_package_t *)platform_package;
+    const ota_manifest_t *m = &pkg->manifest;
+    const uint8_t *image = (const uint8_t *)_image_start;
+    uint32_t image_size = (uint32_t)(_image_end - _image_start);
+    uint8_t h[OTA_DIGEST_BYTES];
+    uint32_t c0, c_key, c_digest, c_sig, t0 = cycles();
+
+    if (anchor->magic != OTA_ANCHOR_MAGIC || anchor->format != OTA_FORMAT || anchor->alg != OTA_ALG)
+        reject(OTA_BAD_ANCHOR, "anchor");
+    if (m->magic != OTA_MANIFEST_MAGIC || m->format != OTA_FORMAT || m->alg != OTA_ALG ||
+        m->image_addr != (uint32_t)(uintptr_t)_image_start || m->image_size != image_size)
+        reject(OTA_BAD_MANIFEST, "manifest");
+
+    c0 = cycles();
+    shake256(h, OTA_PK_HASH_BYTES, pkg->pk, CRYPTO_PUBLICKEYBYTES);
+    c_key = cycles() - c0;
+    if (!equal(h, anchor->pk_hash, OTA_PK_HASH_BYTES))
+        reject(OTA_KEY_MISMATCH, "public key does not match the anchor");
+
+    if (m->svn < anchor->min_svn)
+        reject(OTA_ROLLBACK, "security version below the anchor minimum");
+
+    c0 = cycles();
+    shake256(h, OTA_DIGEST_BYTES, image, image_size);
+    c_digest = cycles() - c0;
+    if (!equal(h, m->digest, OTA_DIGEST_BYTES))
+        reject(OTA_DIGEST_MISMATCH, "image digest does not match the manifest");
+
+    c0 = cycles();
+    int r = mldsa_verify_lowmem(pkg->sig, CRYPTO_BYTES, (const uint8_t *)m, sizeof *m,
+                                (const uint8_t *)OTA_CONTEXT, sizeof OTA_CONTEXT - 1, pkg->pk);
+    c_sig = cycles() - c0;
+    if (r != 0)
+        reject(OTA_BAD_SIGNATURE, "ML-DSA signature");
+
+    uint32_t total = cycles() - t0;
+
+    /* peak stack: the lowest word that is no longer the paint pattern */
+    const uint32_t *p = (const uint32_t *)_agent_stack_bottom;
+    while (p < (const uint32_t *)_agent_stack_top && *p == STACK_PAINT)
+        p++;
+    uint32_t stack_peak = (uint32_t)(_agent_stack_top - (const char *)p);
+    uint32_t stack_size = (uint32_t)(_agent_stack_top - _agent_stack_bottom);
+
+    put_s("agent ML-DSA-");
+    put_u(OTA_ALG);
+    put_s(" package accepted: svn ");
+    put_u(m->svn);
+    put_s(", image ");
+    put_u(image_size);
+    put_s(" bytes\n");
+    put_s("agent cycles key_hash ");
+    put_u(c_key);
+    put_s(" image_digest ");
+    put_u(c_digest);
+    put_s(" mldsa_verify ");
+    put_u(c_sig);
+    put_s(" total ");
+    put_u(total);
+    put_s("\n");
+    put_s("agent memory stack_peak ");
+    put_u(stack_peak);
+    put_s(" of ");
+    put_u(stack_size);
+    put_s(" bytes, code+const ");
+    put_u((uint32_t)(_agent_text_end - _agent_text_start));
+    put_s(" bytes, package ");
+    put_u((uint32_t)sizeof(ota_package_t));
+    put_s(" bytes\n");
+    return 0;
 }

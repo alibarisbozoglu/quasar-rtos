@@ -22,7 +22,7 @@ void platform_puts(const char *s)
 
 void platform_printf(const char *fmt, ...)
 {
-    char buf[160];
+    char buf[256];
     va_list ap;
     va_start(ap, fmt);
     vsnprintf(buf, sizeof buf, fmt, ap);

@@ -45,7 +45,9 @@
 /* ---- memory (heap_4.c) */
 #define configSUPPORT_DYNAMIC_ALLOCATION          1
 #define configSUPPORT_STATIC_ALLOCATION           0
+#ifndef configTOTAL_HEAP_SIZE                     /* an app may set its own (apps/<name>/app.mk) */
 #define configTOTAL_HEAP_SIZE                     ( 64 * 1024 )
+#endif
 #define configAPPLICATION_ALLOCATED_HEAP          0
 
 /* ---- hooks and checks (implemented in platform.c) */

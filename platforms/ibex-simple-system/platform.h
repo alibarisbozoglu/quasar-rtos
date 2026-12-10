@@ -12,8 +12,8 @@ void platform_printf(const char *fmt, ...) __attribute__((format(printf, 1, 2)))
 /* End the run: prints "exit <code>" and stops the simulation. Does not return. */
 void platform_exit(int code) __attribute__((noreturn));
 
-/* ---- boot-time isolation (agent.c). Every platform provides these. */
-/* 1 if the boot stage locked the anchor and agent regions (PMP_LOCK build on a core with PMP). */
+/* ---- boot-time isolation (boot agent, isolation.c). Every platform provides these. */
+/* 1 if the boot agent locked its regions (PMP_LOCK build on a core with PMP). */
 int platform_isolation_locked(void);
 /* Try to undo the lock from software; 1 = configuration unchanged, 0 = changed, -1 = not locked. */
 int platform_isolation_tamper(void);
@@ -26,9 +26,9 @@ typedef struct {
     uint8_t r, w, x;
 } platform_region_t;
 int platform_isolation_regions(platform_region_t *out, int max);
-extern const uint32_t platform_anchor[4];   /* trust anchor: read-only once locked */
-extern uint32_t platform_agent_secret[8];   /* agent secret: no access once locked */
-int platform_agent_entry(void);             /* agent code: no access once locked */
+extern const uint32_t platform_anchor[];    /* trust anchor (lib/ota/ota_format.h): read-only once locked;
+                                               word 1 is the format version (1) */
+extern uint32_t platform_agent_secret[8];   /* device secret in the agent data region: no access once locked */
 
 /* ---- expected access faults (used by tests). After platform_fault_expect(), the next instruction,
  * load or store access fault is recorded instead of ending the run: a faulting load or store is skipped

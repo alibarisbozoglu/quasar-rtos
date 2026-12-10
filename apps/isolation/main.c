@@ -9,7 +9,7 @@
  *   anchor_write  writing it gives a store access fault (mcause 7), the value is unchanged
  *   secret_read   reading the agent secret gives a load access fault (mcause 5), nothing is loaded
  *   secret_write  writing it gives a store access fault (mcause 7)
- *   agent_call    calling the agent code gives an instruction access fault (mcause 1)
+ *   data_exec     jumping into the agent data region gives an instruction access fault (mcause 1)
  *   tamper        clearing pmpcfg0 / pmpaddr0-1 and setting mseccfg.RLB from M-mode is ignored, and the
  *                 secret still faults afterwards
  *   other_task    a second, lower-priority task is refused the same way (no task is privileged)
@@ -131,12 +131,15 @@ static void test_accesses(void)
     snprintf(x, sizeof x, ", register %s (0x%08lx)", v == POISON ? "unchanged" : "LOADED", (unsigned long)v);
     expect_fault("secret_read", 5, (uintptr_t)&platform_agent_secret[0], f && v == POISON, cause, tval, x);
 
-    /* agent code: not executable (before secret_write, so an unprotected run still has the secret) */
-    platform_fault_expect();
-    int r = try_call(platform_agent_entry);
-    f = platform_fault_taken(&cause, &tval);
-    snprintf(x, sizeof x, r == -1 ? ", agent did not run" : ", agent RAN, returned %d", r);
-    expect_fault("agent_call", 1, (uintptr_t)platform_agent_entry, f && r == -1, cause, tval, x);
+    /* agent data region: not executable (the secret's address as the jump target). Only when locked: an
+     * unlocked run would execute the secret's bytes as instructions. */
+    if (locked) {
+        platform_fault_expect();
+        int r = try_call((int (*)(void))(uintptr_t)platform_agent_secret);
+        f = platform_fault_taken(&cause, &tval);
+        snprintf(x, sizeof x, r == -1 ? ", nothing ran" : ", code RAN, returned %d", r);
+        expect_fault("data_exec", 1, (uintptr_t)platform_agent_secret, f && r == -1, cause, tval, x);
+    }
 
     /* secret: not writable */
     platform_fault_expect();
@@ -346,7 +349,7 @@ static void bench_round_trip(void)
 static void controller(void *arg)
 {
     char d[48];
-    snprintf(d, sizeof d, locked ? "anchor R, agent ---" : "NOT locked (build without PMP_LOCK?)");
+    snprintf(d, sizeof d, locked ? "anchor R, agent code R X, agent data ---" : "NOT locked (build without PMP_LOCK?)");
     check("locked", locked, d);
     test_accesses();
     if (locked)
