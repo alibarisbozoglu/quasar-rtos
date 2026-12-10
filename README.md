@@ -72,6 +72,8 @@ What this covers and what it does not:
 
 ### `ibex-simple-system`
 
+A walkthrough of every file in this platform and how they work with FreeRTOS: [`docs/ibex-simple-system.md`](docs/ibex-simple-system.md).
+
 Ibex's Simple System has 1 MiB of RAM at 0x100000, a console register (SIM_CTRL, 0x20000), and an
 mtime/mtimecmp timer at 0x30000 that counts one per clock cycle. FreeRTOS's own RISC-V port
 (`portable/GCC/RISC-V`) is used with:
