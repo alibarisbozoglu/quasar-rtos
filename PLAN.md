@@ -37,8 +37,17 @@ Goal (T1.5, ITU part of the low-end / high-end split): on the low-end candidates
   the PMP CSRs from M-mode is ignored. The same app without the lock reads the secret and runs the agent.
 - `hello` passes behind the lock. Round trip is 784 cycles without the lock and 781 with it, so PMP costs no
   cycles.
-- Open: Ibex PMP area and Fmax (synthesise maxperf against maxperf-pmp); ask T1.2 whether boot-time isolation
-  is enough.
+- Open: ask T1.2 whether boot-time isolation is enough.
+- Added (2026-12-10): edge tests (byte/halfword/word at both edges of each region, misaligned words across
+  the edges) and a sweep of every word of both regions: 12/12 pass with the lock, all new checks fail
+  without it. Finding: a misaligned store across a protected edge faults but writes its unprotected half.
+
+## 3. PMP area and Fmax (2026-12-10): done
+
+- `scripts/synth_ibex.sh`: Ibex core alone, out of context, xc7a100tftg256-2, 5 ns, post-route (T1.5 method).
+- maxperf 3,552 LUT / 85.4 MHz. With PMP: 4 regions +1,419 LUT / 84.6 MHz, 8 regions +2,906 / 81.6 MHz,
+  16 regions +5,702 / 74.7 MHz. About 355 LUT per region; from 8 regions up the PMP check is the critical path.
+- Conclusion: the boot-time lock needs 2 entries, so use PMPNumRegions=4. Zephyr user mode would need more.
 
 ## Next
 

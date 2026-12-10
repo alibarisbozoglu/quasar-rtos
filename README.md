@@ -10,7 +10,7 @@ the cores can be compared.
 |---|---|---|---|
 | `ibex-simple-system` (Verilator, Ibex small and maxperf) | FreeRTOS V11.3.3 | `hello` | PASS, 6/6 checks, on both configs |
 | `ibex-simple-system`, `PMP_LOCK=1` (Ibex maxperf-pmp) | FreeRTOS V11.3.3 | `hello` | PASS, 6/6 checks, behind locked PMP entries |
-| `ibex-simple-system`, `PMP_LOCK=1` (Ibex maxperf-pmp) | FreeRTOS V11.3.3 | `isolation` | PASS, 8/8 checks: FreeRTOS cannot read, write or call the agent region |
+| `ibex-simple-system`, `PMP_LOCK=1` (Ibex maxperf-pmp) | FreeRTOS V11.3.3 | `isolation` | PASS, 12/12 checks: FreeRTOS cannot read, write or call the agent region; edges and every word tested |
 
 FreeRTOS context switches (`hello`, one round trip between two tasks through direct-to-task notifications,
 which is 2 context switches):
@@ -24,6 +24,30 @@ Locked PMP costs no cycles: on maxperf-pmp, `hello`'s round trip is 784 cycles w
 with it (the 3 cycles come from a different code layout), and both runs take 6,064,154 cycles in total.
 
 Data: `results/freertos_ibex.csv`. Program output: `results/logs/`.
+
+### Cost of PMP in hardware (Ibex maxperf, core alone)
+
+`scripts/synth_ibex.sh`: `ibex_top` out of context (wrapper `synth/ibex_ooc_top.sv`, flow `synth/ibex_ooc.tcl`),
+XC7A100T-2 (`xc7a100tftg256-2`, the CW305-A100 part), 5 ns clock, Vivado 2026.1, post-route. Fmax = 1000 / (5 ns − WNS).
+This is the same method as the T1.5 core evaluation.
+
+| PMP regions | LUT | FF | DSP | Fmax | Δ LUT | Δ Fmax |
+|---:|---:|---:|---:|---:|---:|---:|
+| none (`maxperf`) | 3,552 | 2,030 | 4 | 85.4 MHz | – | – |
+| 4 | 4,971 | 2,182 | 4 | 84.6 MHz | +1,419 (+40 %) | −0.9 % |
+| 8 | 6,458 | 2,334 | 4 | 81.6 MHz | +2,906 (+82 %) | −4.4 % |
+| 16 (`maxperf-pmp`) | 9,254 | 2,636 | 4 | 74.7 MHz | +5,702 (+161 %) | −12.5 % |
+
+- About 355 LUT and 38 FF per region. Ibex checks every region on three channels at once (two instruction
+  fetches, one data access), and each check compares a 32-bit address.
+- From 8 regions up, the critical path ends in the PMP check of the load/store unit (`pmp_err_q`). Below that it
+  is the core's usual path.
+- The boot-time lock uses 2 entries, so 4 regions are enough: +1.4k LUT and no real Fmax cost.
+- This `maxperf` has 3,552 LUT, while the T1.5 workbook (colleague's run) has 2,914 at a similar Fmax (84.1 MHz).
+  The wrapper here keeps all interrupts and the debug request as ports. Compare the rows with each other, not
+  with the workbook.
+- Data: `results/ibex_pmp_area.csv`, Vivado reports in `results/synth/`. Power (`power_route.rpt`) is vectorless,
+  at the 200 MHz constraint.
 
 ### Boot-time isolation (T1.2 REQ-OTA-AUTH-04)
 
@@ -47,6 +71,20 @@ M-mode, unchanged. `apps/isolation`, run from FreeRTOS tasks:
 | write secret | store access fault (mcause 7) | written |
 | clear pmpcfg0 / pmpaddr0-1, set mseccfg.RLB | ignored, secret still faults | – |
 | second task, priority 1 | load access fault | secret word read |
+| edges, each region: byte, halfword and word loads and stores at the first and last bytes inside and the bytes just outside, plus a misaligned word across each edge (28 accesses per region) | all as expected: inside refused unless allowed (anchor reads), outside allowed | the accesses inside are allowed |
+| sweep: a word load and a word store at every word (anchor 1,024 words, agent 8,192) | every store refused, every agent load refused, every anchor load allowed | nothing refused |
+
+A refused access passes only with the right `mcause` (5 load, 7 store, 1 fetch), `mtval` on the accessed
+bytes (exactly the address for an aligned access), and for a load the destination register unchanged. The
+expectations come from the platform's description of the regions (`platform_isolation_regions`). A refused
+access costs about 300 cycles (trap, FreeRTOS context save and restore, handler).
+
+**Misaligned stores across an edge.** Ibex does a misaligned word as two aligned bus accesses. When a store
+straddles the edge of a region it may not write, the store faults and the protected half is not written, but
+the half outside the region **is** written, whichever of the two halves is protected
+(`info misaligned store …` lines in the log). The RISC-V privileged spec allows such partial writes. Nothing
+leaks into or out of the protected region, but a faulting store is not free of side effects: a fault handler
+must not assume memory next to a protected region is unchanged.
 
 What this covers and what it does not:
 - It covers memory: after boot no software can read the secret, run the agent or change the anchor.
@@ -66,7 +104,8 @@ What this covers and what it does not:
 | `platforms/<name>/` | everything for one core or board: `FreeRTOSConfig.h`, the FreeRTOS RISC-V chip extensions header, startup code and vector table, linker script, console and exit (`platform.c`, `platform.h`), compiler flags (`platform.mk`) |
 | `apps/<name>/` | test programs, platform independent (they only use `platform.h` and the FreeRTOS API) |
 | `mk/app.mk` | builds one app for one platform: the app's sources, the platform's sources and the FreeRTOS kernel |
-| `scripts/` | `build_sim.sh`, `build.sh`, `run_sim.sh`, `env.sh` |
+| `scripts/` | `build_sim.sh`, `build.sh`, `run_sim.sh`, `synth_ibex.sh`, `env.sh` |
+| `synth/` | out-of-context Vivado flow for the Ibex core (`ibex_ooc_top.sv`, `ibex_ooc.tcl`) |
 | `results/` | results and logs |
 | `build/` | generated (gitignored); set `OUT=` in `local.env` to put it on another disk |
 
@@ -121,6 +160,10 @@ git submodule update --init third_party/FreeRTOS-Kernel third_party/ibex
 scripts/build_sim.sh small                      # or maxperf; a few minutes
 scripts/build.sh ibex-simple-system hello
 scripts/run_sim.sh hello small                  # log: build/run/ibex-small_hello.log, about 12 s
+
+# PMP area and Fmax (Vivado on PATH; about 6 min per configuration)
+scripts/synth_ibex.sh maxperf
+SET="PMPNumRegions=4" scripts/synth_ibex.sh maxperf-pmp
 
 # locked PMP
 scripts/build_sim.sh maxperf-pmp

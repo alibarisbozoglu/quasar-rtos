@@ -54,6 +54,18 @@ extern char _anchor_start[], _anchor_size[], _agent_start[], _agent_size[];
 static int locked;
 int platform_isolation_locked(void) { return locked; }
 
+int platform_isolation_regions(platform_region_t *out, int max)
+{
+    const platform_region_t r[] = {
+        { "anchor", (uintptr_t)_anchor_start, (uint32_t)(uintptr_t)_anchor_size, 1, 0, 0 },   /* entry 0 */
+        { "agent",  (uintptr_t)_agent_start,  (uint32_t)(uintptr_t)_agent_size,  0, 0, 0 },   /* entry 1 */
+    };
+    int n = 0;
+    for (; n < (int)(sizeof r / sizeof r[0]) && n < max; n++)
+        out[n] = r[n];
+    return n;
+}
+
 #if PLATFORM_PMP_LOCK
 #define CSRR(csr) ({ uint32_t v_; __asm volatile("csrr %0, " #csr : "=r"(v_)); v_; })
 #define CSRW(csr, v) __asm volatile("csrw " #csr ", %0" :: "r"((uint32_t)(v)) : "memory")

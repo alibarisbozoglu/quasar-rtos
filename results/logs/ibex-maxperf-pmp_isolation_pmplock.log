@@ -10,6 +10,12 @@ check secret_write ok    mcause 7, mtval 0x001f005c
 check tamper       ok    PMP config unchanged, secret read afterwards: fault
 check other_task   ok    priority-1 task: load access fault
 bench notify_round_trip cycles 776 instret 632  (per round trip, 1000 runs, 2 switches)
+check edges_anchor ok    28 accesses at 0x001ef000 and 0x001f0000, 15 refused, 28 as expected
+check edges_agent  ok    28 accesses at 0x001f0000 and 0x001f8000, 19 refused, 28 as expected
+info misaligned store across the anchor lower edge (0x001eeffe, protected half = 2nd bus access): store fault, outside half WRITTEN, inside half unchanged
+info misaligned store across the agent upper edge (0x001f7ffe, protected half = 1st bus access): store fault, outside half WRITTEN, inside half not readable
+check sweep_anchor ok    1024 words x load+store: 1024 refused, 0 wrong, 279 cycles per access
+check sweep_agent  ok    8192 words x load+store: 16384 refused, 0 wrong, 324 cycles per access
 result PASS
 exit 0
-simulator rc 0 after 3 s
+simulator rc 0 after 20 s

@@ -17,6 +17,15 @@ void platform_exit(int code) __attribute__((noreturn));
 int platform_isolation_locked(void);
 /* Try to undo the lock from software; 1 = configuration unchanged, 0 = changed, -1 = not locked. */
 int platform_isolation_tamper(void);
+/* Regions the boot stage locks, with their permissions once locked (also returned when not locked: the
+ * intended protection, which tests compare against). Returns the number of regions written to out[]. */
+typedef struct {
+    const char *name;
+    uintptr_t base;
+    uint32_t size;
+    uint8_t r, w, x;
+} platform_region_t;
+int platform_isolation_regions(platform_region_t *out, int max);
 extern const uint32_t platform_anchor[4];   /* trust anchor: read-only once locked */
 extern uint32_t platform_agent_secret[8];   /* agent secret: no access once locked */
 int platform_agent_entry(void);             /* agent code: no access once locked */

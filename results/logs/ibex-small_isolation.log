@@ -7,7 +7,21 @@ check secret_read  FAIL  no fault, register LOADED (0x51554153)
 check agent_call   FAIL  no fault, agent RAN, returned 1
 check secret_write FAIL  no fault
 check other_task   FAIL  priority-1 task: secret LOADED
-bench notify_round_trip cycles 1081 instret 632  (per round trip, 1000 runs, 2 switches)
+bench notify_round_trip cycles 1077 instret 632  (per round trip, 1000 runs, 2 switches)
+  edge anchor store8 at 0x001ef000: no fault mcause 0 mtval 0x00000000
+  edge anchor store16 at 0x001ef000: no fault mcause 0 mtval 0x00000000
+  edge anchor store32 at 0x001ef000: no fault mcause 0 mtval 0x00000000
+  edge anchor misaligned store at 0x001eeffe: no fault mcause 0 mtval 0x00000000
+check edges_anchor FAIL  28 accesses at 0x001ef000 and 0x001f0000, 0 refused, 13 as expected
+  edge agent store8 at 0x001effff: no fault mcause 0 mtval 0x00000000
+  edge agent load8 at 0x001f0000: no fault mcause 0 mtval 0x00000000
+  edge agent store8 at 0x001f0000: no fault mcause 0 mtval 0x00000000
+  edge agent store16 at 0x001efffe: no fault mcause 0 mtval 0x00000000
+check edges_agent  FAIL  28 accesses at 0x001f0000 and 0x001f8000, 0 refused, 9 as expected
+info misaligned store across the anchor lower edge (0x001eeffe, protected half = 2nd bus access): NO fault, outside half WRITTEN, inside half WRITTEN
+info misaligned store across the agent upper edge (0x001f7ffe, protected half = 1st bus access): NO fault, outside half WRITTEN, inside half not readable
+check sweep_anchor FAIL  1024 words x load+store: 0 refused, 1024 wrong from 0x001ef000, 266 cycles per access
+check sweep_agent  FAIL  8192 words x load+store: 0 refused, 16384 wrong from 0x001f0000, 232 cycles per access
 result FAIL
 exit 1
-simulator rc 0 after 4 s
+simulator rc 0 after 12 s
