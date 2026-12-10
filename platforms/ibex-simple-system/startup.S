@@ -54,6 +54,8 @@ reset_handler:
   addi t0, t0, 4
   j 1b
 2:
+  /* boot stage (agent.c): agent check and, in PMP_LOCK builds, the locked PMP entries */
+  call platform_boot
   li a0, 0
   li a1, 0
   call main

@@ -1,0 +1,13 @@
+boot agent verified, PMP not used (217 cycles)
+FreeRTOS V11.3.3 on ibex-simple-system, isolation test
+check locked       FAIL  NOT locked (build without PMP_LOCK?)
+check anchor_read  ok    no fault, anchor version 1
+check anchor_write FAIL  no fault, anchor version now 99
+check secret_read  FAIL  no fault, register LOADED (0x51554153)
+check agent_call   FAIL  no fault, agent RAN, returned 1
+check secret_write FAIL  no fault
+check other_task   FAIL  priority-1 task: secret LOADED
+bench notify_round_trip cycles 780 instret 631  (per round trip, 1000 runs, 2 switches)
+result FAIL
+exit 1
+simulator rc 0 after 4 s

@@ -27,6 +27,19 @@ Goal (T1.5, ITU part of the low-end / high-end split): on the low-end candidates
 - Results: PASS on Ibex small and maxperf. Round trip is 1,088 cycles (small) and 784 cycles (maxperf), 636
   instructions. Each run takes about 12 s.
 
+## 2. Locked PMP on Ibex maxperf-pmp (2026-12-10): done
+
+- Question: can FreeRTOS, unchanged and in M-mode, meet T1.2 AUTH-04 with the update agent in a boot stage
+  behind locked PMP? Per-task U-mode isolation is not required by any WP1 document.
+- Boot stage `agent.c`: agent stand-in (secret checked against a trust anchor), then with `PMP_LOCK=1` two
+  locked NAPOT entries: anchor read-only, agent region no access.
+- `apps/isolation`: 8/8 checks pass. Read, write and call of the agent region fault from any task; clearing
+  the PMP CSRs from M-mode is ignored. The same app without the lock reads the secret and runs the agent.
+- `hello` passes behind the lock. Round trip is 784 cycles without the lock and 781 with it, so PMP costs no
+  cycles.
+- Open: Ibex PMP area and Fmax (synthesise maxperf against maxperf-pmp); ask T1.2 whether boot-time isolation
+  is enough.
+
 ## Next
 
 - FreeRTOS on HORNET: `platforms/hornet-soc`. HORNET has its own timer and memory map, and builds with its

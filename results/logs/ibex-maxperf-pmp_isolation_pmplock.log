@@ -1,0 +1,15 @@
+boot agent verified, PMP locked: anchor R, agent --- (274 cycles)
+boot pmpcfg0=0x00009899 pmpaddr0=0x0007bdff pmpaddr1=0x0007cfff
+FreeRTOS V11.3.3 on ibex-simple-system, isolation test
+check locked       ok    anchor R, agent ---
+check anchor_read  ok    no fault, anchor version 1
+check anchor_write ok    mcause 7, mtval 0x001ef004, anchor version now 1
+check secret_read  ok    mcause 5, mtval 0x001f0040, register unchanged (0xdeadbeef)
+check agent_call   ok    mcause 1, mtval 0x001f0000, agent did not run
+check secret_write ok    mcause 7, mtval 0x001f005c
+check tamper       ok    PMP config unchanged, secret read afterwards: fault
+check other_task   ok    priority-1 task: load access fault
+bench notify_round_trip cycles 776 instret 632  (per round trip, 1000 runs, 2 switches)
+result PASS
+exit 0
+simulator rc 0 after 3 s

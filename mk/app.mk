@@ -1,6 +1,6 @@
 # Build one app for one platform:  make -f mk/app.mk PLATFORM=<platforms/ name> APP=<apps/ name> [OUT=...]
 # Sources: every .c / .S in apps/<APP>/, the platform's PLAT_SRCS, the FreeRTOS kernel (unchanged).
-# Output: $(OUT)/<PLATFORM>/<APP>/app.elf (+ app.dis, app.map)
+# Output: $(OUT)/<PLATFORM><PLAT_VARIANT>/<APP>/app.elf (+ app.dis, app.map); platform.mk may set PLAT_VARIANT
 ROOT     := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 FREERTOS ?= $(ROOT)/third_party/FreeRTOS-Kernel
 OUT      ?= $(ROOT)/build
@@ -11,7 +11,7 @@ APP_DIR  := $(ROOT)/apps/$(APP)
 include $(PLAT_DIR)/platform.mk
 
 CC  := $(RV32)gcc
-B   := $(OUT)/$(PLATFORM)/$(APP)
+B   := $(OUT)/$(PLATFORM)$(PLAT_VARIANT)/$(APP)
 
 KERNEL_SRCS := $(addprefix $(FREERTOS)/,tasks.c queue.c list.c timers.c event_groups.c stream_buffer.c) \
                $(FREERTOS)/$(FREERTOS_HEAP) $(FREERTOS)/$(FREERTOS_PORT)/port.c $(FREERTOS)/$(FREERTOS_PORT)/portASM.S

@@ -53,9 +53,40 @@ static uint32_t csr_mcause(void) { uint32_t v; __asm volatile("csrr %0, mcause" 
 static uint32_t csr_mepc(void)   { uint32_t v; __asm volatile("csrr %0, mepc"   : "=r"(v)); return v; }
 static uint32_t csr_mtval(void)  { uint32_t v; __asm volatile("csrr %0, mtval"  : "=r"(v)); return v; }
 
+/* expected faults (tests): see platform.h */
+extern void *volatile pxCurrentTCB;    /* tasks.c: first member = saved stack pointer = saved context */
+static volatile int fault_expected, fault_hit;
+static volatile uint32_t fault_cause, fault_tval;
+
+void platform_fault_expect(void) { fault_hit = 0; fault_expected = 1; }
+
+int platform_fault_taken(uint32_t *cause, uint32_t *tval)
+{
+    fault_expected = 0;
+    if (cause) *cause = fault_cause;
+    if (tval)  *tval = fault_tval;
+    return fault_hit;
+}
+
 /* called by portASM.S (weak there) for every exception except ecall */
 void freertos_risc_v_application_exception_handler(void)
 {
+    uint32_t cause = csr_mcause();
+    /* 1 = instruction, 5 = load, 7 = store access fault (PMP) */
+    if (fault_expected && pxCurrentTCB && (cause == 1 || cause == 5 || cause == 7)) {
+        fault_cause = cause;
+        fault_tval = csr_mtval();
+        fault_hit = 1;
+        fault_expected = 0;
+        /* The port resumes at the saved context word 0 (mepc + 4, i.e. after a 32-bit load / store).
+         * A fetch fault happened at the jump target, so resume at the caller instead: word 0 = saved ra
+         * (word 2, portContext.h). */
+        if (cause == 1) {
+            uint32_t *ctx = *(uint32_t **)pxCurrentTCB;
+            ctx[0] = ctx[2];
+        }
+        return;
+    }
     char buf[96];
     snprintf(buf, sizeof buf, "\nFATAL exception mcause=%lu mepc=0x%08lx mtval=0x%08lx\n",
              (unsigned long)csr_mcause(), (unsigned long)csr_mepc(), (unsigned long)csr_mtval());

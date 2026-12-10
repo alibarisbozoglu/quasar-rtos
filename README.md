@@ -9,6 +9,8 @@ the cores can be compared.
 | Platform | RTOS | App | Result |
 |---|---|---|---|
 | `ibex-simple-system` (Verilator, Ibex small and maxperf) | FreeRTOS V11.3.3 | `hello` | PASS, 6/6 checks, on both configs |
+| `ibex-simple-system`, `PMP_LOCK=1` (Ibex maxperf-pmp) | FreeRTOS V11.3.3 | `hello` | PASS, 6/6 checks, behind locked PMP entries |
+| `ibex-simple-system`, `PMP_LOCK=1` (Ibex maxperf-pmp) | FreeRTOS V11.3.3 | `isolation` | PASS, 8/8 checks: FreeRTOS cannot read, write or call the agent region |
 
 FreeRTOS context switches (`hello`, one round trip between two tasks through direct-to-task notifications,
 which is 2 context switches):
@@ -18,7 +20,42 @@ which is 2 context switches):
 | small | 1,088 | 636 |
 | maxperf | 784 | 636 |
 
+Locked PMP costs no cycles: on maxperf-pmp, `hello`'s round trip is 784 cycles without the lock and 781
+with it (the 3 cycles come from a different code layout), and both runs take 6,064,154 cycles in total.
+
 Data: `results/freertos_ibex.csv`. Program output: `results/logs/`.
+
+### Boot-time isolation (T1.2 REQ-OTA-AUTH-04)
+
+Before `main()`, a boot stage (`platforms/ibex-simple-system/agent.c`) stands in for the OTA update agent:
+it checks a 32-byte device secret against a trust anchor. With `PMP_LOCK=1` it then locks two PMP entries:
+
+| Entry | Region | Size | Permissions after boot |
+|---|---|---|---|
+| 0 | trust anchor, 0x1EF000 | 4 KiB | locked, read-only |
+| 1 | agent code, data and secret, 0x1F0000 | 32 KiB | locked, no access |
+
+Locked entries apply to M-mode too and only a reset clears them. FreeRTOS and every task still run in
+M-mode, unchanged. `apps/isolation`, run from FreeRTOS tasks:
+
+| Check | Locked (maxperf-pmp, `PMP_LOCK=1`) | Not locked (same app, no `PMP_LOCK`) |
+|---|---|---|
+| read anchor | ok, no fault | ok |
+| write anchor | store access fault (mcause 7), value unchanged | written (version 1 → 99) |
+| read secret | load access fault (mcause 5), nothing loaded | secret word read |
+| call agent code | instruction access fault (mcause 1), agent does not run | agent runs |
+| write secret | store access fault (mcause 7) | written |
+| clear pmpcfg0 / pmpaddr0-1, set mseccfg.RLB | ignored, secret still faults | – |
+| second task, priority 1 | load access fault | secret word read |
+
+What this covers and what it does not:
+- It covers memory: after boot no software can read the secret, run the agent or change the anchor.
+- The agent can no longer run once FreeRTOS runs. An update is stored, the device resets, and the boot stage
+  verifies and installs it.
+- M-mode FreeRTOS can still change `mtvec`, mask interrupts or use the other 14 PMP entries. Isolating the
+  tasks from each other would need U-mode tasks (Zephyr, or a FreeRTOS port we would write ourselves).
+- The test code skips a faulting access instead of stopping (`platform_fault_expect`), which is only for the
+  test. In a product, an access fault would be a fault response (REQ-OTA-PHY-05).
 
 ## Layout
 
@@ -51,6 +88,10 @@ mtime/mtimecmp timer at 0x30000 that counts one per clock cycle. FreeRTOS's own 
   `heap_4` (64 KiB).
 - Software built for rv32imc (Ibex's `small` and `maxperf` configs both run it) with the RV32 GCC and
   newlib-nano.
+- A boot stage before `main()` (`agent.c`, see above). With `PMP_LOCK=1` it uses the PMP CSRs, so that build
+  needs an Ibex with PMP (`maxperf-pmp`); on `small` or `maxperf` those CSRs are illegal instructions.
+- Linker regions: RAM 0x100000–0x1EEFFF, anchor 0x1EF000 (4 KiB), agent 0x1F0000 (32 KiB), stack
+  0x1F8000 (32 KiB).
 
 ### `hello`
 
@@ -78,6 +119,11 @@ git submodule update --init third_party/FreeRTOS-Kernel third_party/ibex
 scripts/build_sim.sh small                      # or maxperf; a few minutes
 scripts/build.sh ibex-simple-system hello
 scripts/run_sim.sh hello small                  # log: build/run/ibex-small_hello.log, about 12 s
+
+# locked PMP
+scripts/build_sim.sh maxperf-pmp
+scripts/build.sh ibex-simple-system isolation PMP_LOCK=1
+PMP_LOCK=1 scripts/run_sim.sh isolation maxperf-pmp   # log: build/run/ibex-maxperf-pmp_isolation_pmplock.log
 ```
 
 ## Adding things
