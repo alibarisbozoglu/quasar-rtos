@@ -100,7 +100,7 @@ Results (2026-12-10), all steps done:
 - PERF-01: 15.7 KB (agent stack + package) for ML-DSA-65; the reference verify alone needs 58.5 KB.
 - Reference against low-memory verify on Ibex: same cycles (6.00 M / 6.00 M), 58,492 B against 10,364 B.
 - All five tamper modes rejected with the right reason; the application never starts.
-- isolation: 15/15 with three regions (anchor R, agent code R X, agent data ---).
+- isolation: 14/14 with three regions (anchor R, agent code R X, agent data ---).
 - Finding: image hashing (174 cycles/byte) will dominate boot time for realistic images; Keccak
   acceleration would matter more than a faster ML-DSA.
 - Open: fault hardening (PHY-01), persistent counter, receive path (UART, demo system), A/B slots.
@@ -136,7 +136,7 @@ Steps and results:
    heap. hello PASS; its Ibex behaves like small (round trip 1,086 cycles, ML-DSA-65 verify 7.84 M cycles).
 4. PMP and a software reset (user chose a patch applied to a build copy; the submodule stays unchanged):
    `hw/ibex-demo-system/0001-pmp-and-software-reset.patch`: PMP with 4 regions, and a reset controller at
-   0x80005000 (key 0x5A5A0001; resets the core, keeps RAM). Model `demo-pmp`. isolation 15/15 and hello PASS
+   0x80005000 (key 0x5A5A0001; resets the core, keeps RAM). Model `demo-pmp`. isolation 14/14 and hello PASS
    behind the lock.
 5. Receive path: `apps/ota-update`, `scripts/run_ota.sh`, `tools/ota-send/send_update.py`. v1 -> v2 installed
    (receive 82.0 M cycles = 1.6 s at 50 MHz for 18.5 KB; staged check 11.4 M; copy 0.16 M). A tampered

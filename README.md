@@ -10,11 +10,11 @@ the cores can be compared.
 |---|---|---|---|
 | `ibex-simple-system` (Verilator, Ibex small and maxperf) | FreeRTOS V11.3.3 | `hello` | PASS, 6/6 checks, on both configs |
 | `ibex-simple-system`, `PMP_LOCK=1` (Ibex maxperf-pmp) | FreeRTOS V11.3.3 | `hello` | PASS, 6/6 checks, behind locked PMP entries |
-| `ibex-simple-system`, `PMP_LOCK=1` (Ibex maxperf-pmp) | FreeRTOS V11.3.3 | `isolation` | PASS, 15/15 checks: FreeRTOS cannot read or write the agent data, write the agent code or the anchor; edges and every word tested |
+| `ibex-simple-system`, `PMP_LOCK=1` (Ibex maxperf-pmp) | FreeRTOS V11.3.3 | `isolation` | PASS, 14/14 checks: FreeRTOS cannot read or write the agent data, write the agent code or the anchor; edges and every word tested |
 | `ibex-simple-system` (all configs) | boot agent | every app | ML-DSA-65 verify of the image before it runs; 5 kinds of tampered package rejected |
 | `ibex-simple-system` (maxperf-pmp, small) | FreeRTOS V11.3.3 | `mldsa-verify` | PASS: low-memory verify = reference verify in result and cycles, 10.4 KB instead of 58.5 KB of stack |
 | `ibex-demo-system` (Verilator, stock `demo` and patched `demo-pmp`) | FreeRTOS V11.3.3 | `hello` | PASS, 6/6 checks; behind locked PMP on `demo-pmp` |
-| `ibex-demo-system`, `PMP_LOCK=1` (`demo-pmp`) | FreeRTOS V11.3.3 | `isolation` | PASS, 15/15 checks |
+| `ibex-demo-system`, `PMP_LOCK=1` (`demo-pmp`) | FreeRTOS V11.3.3 | `isolation` | PASS, 14/14 checks |
 | `ibex-demo-system`, `PMP_LOCK=1` (`demo-pmp`) | FreeRTOS V11.3.3 | `ota-update` | a full over-the-air update: received over the UART, staged, reset, checked, installed; tampered and rollback updates rejected, old version keeps running |
 
 FreeRTOS context switches (`hello`, one round trip between two tasks through direct-to-task notifications,

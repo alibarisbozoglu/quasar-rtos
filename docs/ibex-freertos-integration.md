@@ -101,7 +101,7 @@ the faulting address in `mtval`, and for a load an untouched destination registe
 - Control: the same app built **without** the lock. Every access then succeeds, which shows the test can see a
   leak.
 
-**Result.** 15/15 checks pass with the lock (Simple System and demo system); without it, all the protection
+**Result.** 14/14 checks pass with the lock (Simple System and demo system); without it, all the protection
 checks fail.
 
 **Finding.** A misaligned store that straddles a protected edge faults and leaves the protected half alone,
