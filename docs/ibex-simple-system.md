@@ -256,7 +256,7 @@ port does the rest.
 - **Yield or block** (`taskYIELD`, `xQueueReceive` with nothing in the queue, `ulTaskNotifyTake`…): the kernel
   executes `ecall`. That's an exception, so it goes to vector `+0x00`, the exception handler. The handler sees
   `mcause = 11` ("environment call") and does the same save, pick and restore. This is the "context switch"
-  in the benchmark: one round trip = 2 of these, 784 cycles on maxperf.
+  in the benchmark: one round trip = 2 of these, 781 cycles on maxperf.
 
 - **Any other exception** (bad address, illegal instruction, PMP fault): the port calls
   `freertos_risc_v_application_exception_handler`, which `platform.c` provides.
@@ -275,15 +275,16 @@ What `platform.c` contains:
     `taskENTER_CRITICAL()` (interrupts off) so lines from two tasks don't interleave.
   - This also avoids needing newlib's thread-safe mode (`configUSE_NEWLIB_REENTRANT 0`).
 - **Exit:** `platform_exit` disables interrupts (`csrc mstatus, 8` clears MIE), prints `exit N`, writes 1 to
-  0x20008, and the simulator stops. `run_sim.sh` then reads the log.
+  0x20008, and the simulator stops. `run_sim.sh` then reads the log. The code `N` only appears in that log
+  line: SIM_CTRL has no way to pass it on, so the simulator itself always exits with status 0.
 - **Cycle counters** (in `platform.h`): `platform_cycles()` and `platform_instret()` read the 64-bit
   `mcycle`/`minstret` CSRs as two 32-bit halves. The "read high, low, high again" loop catches the moment the
   low half overflows between the reads.
 - **Trap reporting:**
   - The port calls `freertos_risc_v_application_exception_handler` for any exception that isn't an `ecall`.
-    Normally it prints `FATAL exception mcause=… mepc=… mtval=…` and exits with code 2. So a crash never
+    Normally it prints `FATAL exception mcause=… mepc=… mtval=…` and ends with `exit 2`. So a crash never
     hangs the simulator; it tells you the cause (what went wrong), the PC (where) and the faulting address.
-  - Unexpected interrupts get the same treatment (exit code 3).
+  - Unexpected interrupts get the same treatment (`exit 3`).
 - **Expected faults (for the PMP test):**
   - A test calls `platform_fault_expect()` first. If a PMP access fault (cause 1, 5 or 7) then happens, the
     handler records it and **returns instead of stopping**.
@@ -292,8 +293,8 @@ What `platform.c` contains:
   - For a fault on a jump into the protected code, `mepc` is the target itself, so the handler rewrites the
     saved return address in the task's stack frame to the saved `ra`, and the task returns to its caller.
 - **FreeRTOS hooks:** `vAssertCalled`, `vApplicationMallocFailedHook` and `vApplicationStackOverflowHook`
-  print a FATAL line and exit with codes 4, 5 and 6. Each failure has its own exit code, so scripts can tell
-  them apart.
+  print a FATAL line and end with `exit 4`, `exit 5` and `exit 6`. Each failure has its own code in the log,
+  so scripts can tell them apart.
 - **newlib syscalls:**
   - Without an OS, newlib's `printf` ends in `_write`, `malloc` in `_sbrk`, and so on. They are implemented
     minimally: `_write` goes to the console, `_sbrk` hands out memory between `_end` and `_heap_end`, and the
@@ -355,7 +356,7 @@ reports whether anything changed. Nothing does.
 3. **Copy, then trim.** `startup.S`, `link.ld` and the flags started from Ibex's own example program, which is
    known to work on this simulator. The extensions header started from FreeRTOS's template.
 4. **Fail loudly.** Every unexpected trap, assert, out-of-memory or stack overflow prints a reason and ends the
-   simulation with its own exit code. In a simulator, a silent hang costs minutes and tells you nothing.
+   simulation with its own `exit N` line. In a simulator, a silent hang costs minutes and tells you nothing.
 5. **Verify with an app that tests the port, not just runs on it.** That's `hello`'s six checks: tick timing
    matches `mcycle`, preemption happens inside the call, time slicing shares the CPU, and the mutex loses no
    updates.

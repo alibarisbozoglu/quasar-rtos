@@ -59,7 +59,7 @@ about 55 KB of stack, above PERF-01 on its own and above the 32 KiB agent region
 
 Plan:
 1. `third_party/dilithium`: pq-crystals/dilithium at d35ba3f (same commit as ibex-pqc), used unchanged.
-2. `agent/mldsa_verify_lowmem.c`: the same verification, row by row. Per row i: expand A[i][j] one at a
+2. `lib/mldsa-lowmem/mldsa_verify_lowmem.c`: the same verification, row by row. Per row i: expand A[i][j] one at a
    time and accumulate A[i]·ẑ; unpack t1[i] from the public key; subtract c·t1[i]·2^d; inverse NTT; apply
    the hints of row i; pack w1[i] and absorb it into SHAKE256. Live: ẑ (L polys), ĉ, two temporaries, one
    SHAKE state: about 10 KB for ML-DSA-65. Hints are validated in full first, exactly as unpack_sig does.

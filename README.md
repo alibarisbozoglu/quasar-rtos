@@ -19,11 +19,15 @@ which is 2 context switches):
 
 | Ibex config | Cycles | Instructions |
 |---|---|---|
-| small | 1,088 | 636 |
-| maxperf | 784 | 636 |
+| small | 1,085 | 636 |
+| maxperf | 781 | 636 |
 
-Locked PMP costs no cycles: on maxperf-pmp, `hello`'s round trip is 784 cycles without the lock and 781
-with it (the 3 cycles come from a different code layout), and both runs take 6,064,154 cycles in total.
+Locked PMP costs no cycles: on maxperf-pmp, `hello`'s round trip is 781 cycles with and without the lock,
+and both runs take 6,063,575 cycles in total, the same as maxperf without PMP. (Before the boot agent, the
+numbers were 1,088 and 784: the code layout changed, not the work done.)
+
+The simulator always exits with status 0 (`simulator rc 0` in the logs), also when a test fails or the agent
+rejects the package: scripts must look for `result PASS`, `exit <code>` or `agent REJECT` in the log.
 
 Data: `results/freertos_ibex.csv`. Program output: `results/logs/`.
 

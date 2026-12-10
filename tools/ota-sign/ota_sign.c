@@ -10,7 +10,10 @@
  *   signature  one bit of the signature flipped                     -> bad signature
  *   manifest   svn changed after signing                            -> bad signature
  *   key        signed with a different key (its own pk in package)  -> key mismatch
- *   rollback   svn below min_svn, correctly signed                  -> rollback
+ *   rollback   svn below min_svn, correctly signed (needs min_svn >= 1) -> rollback
+ * The tool checks the result with the reference verify: the signature must verify over the package's own
+ * manifest and key for none, image, key and rollback, and must not for signature and manifest. Otherwise it
+ * fails (exit 1), so a broken package never reaches a build silently.
  * Parameter set: DILITHIUM_MODE at build time (tools/ota-sign/Makefile).
  */
 #include <stdio.h>
@@ -77,10 +80,16 @@ int main(int argc, char **argv)
     crypto_sign_keypair(pk2, sk2);
     rng_seed("QUASAR signing randomness");
 
+    uint32_t min_svn = (uint32_t)strtoul(argv[4], NULL, 0);
+    if (!strcmp(tamper, "rollback") && min_svn == 0) {
+        fprintf(stderr, "tamper rollback needs min_svn >= 1 (a version below 0 does not exist)\n");
+        return 2;
+    }
+
     /* anchor */
     put32(&anchor.magic, OTA_ANCHOR_MAGIC);
     put32(&anchor.format, OTA_FORMAT);
-    put32(&anchor.min_svn, (uint32_t)strtoul(argv[4], NULL, 0));
+    put32(&anchor.min_svn, min_svn);
     put32(&anchor.alg, OTA_ALG);
     shake256(anchor.pk_hash, OTA_PK_HASH_BYTES, pk, sizeof pk);
 
@@ -107,11 +116,19 @@ int main(int argc, char **argv)
     if (!strcmp(tamper, "manifest"))
         m->svn += 1;
 
-    /* self-check with the reference verify (expected to pass only for none / rollback) */
+    /* Self-check with the reference verify, over the package's own manifest and key. It must pass for none,
+     * image, key and rollback (the signature itself is valid; the agent rejects those for other reasons) and
+     * fail for signature and manifest. */
     int ok = crypto_sign_verify(pkg.sig, siglen, (const uint8_t *)m, sizeof *m, (const uint8_t *)OTA_CONTEXT,
                                 sizeof OTA_CONTEXT - 1, pkg.pk);
+    int must_verify = strcmp(tamper, "signature") && strcmp(tamper, "manifest");
     printf("ota_sign: ML-DSA-%u, image %ld bytes at 0x%lx, svn %u (min %u), tamper %s, package %zu bytes, "
            "reference verify %s\n", OTA_ALG, size, strtoul(argv[2], NULL, 0), m->svn, anchor.min_svn, tamper,
            sizeof pkg, ok == 0 ? "ok" : "fails");
+    if ((ok == 0) != must_verify) {
+        fprintf(stderr, "ota_sign: self-check failed: the reference verify should %s for tamper %s\n",
+                must_verify ? "pass" : "fail", tamper);
+        return 1;
+    }
     return write_file(argv[6], &pkg, sizeof pkg) || write_file(argv[7], &anchor, sizeof anchor);
 }

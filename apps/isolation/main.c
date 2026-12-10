@@ -1,16 +1,16 @@
 /* isolation: is the boot-time agent region protected from FreeRTOS? (T1.2 REQ-OTA-AUTH-04)
  *
- * The boot stage (platform agent.c) runs before main(). In a PMP_LOCK build it locks two PMP entries:
- * the trust anchor (read-only) and the agent region (code, data, secret: no access). FreeRTOS and every
- * task run in M-mode, unchanged. Each check below makes one access from a FreeRTOS task and expects the
- * hardware to refuse it:
- *   locked        the boot stage reports the entries as locked
+ * The boot agent (platform agent_start.S / agent.c) runs before the application. In a PMP_LOCK build it
+ * locks three PMP entries: the trust anchor (R), the agent code (R X) and the agent data with the device
+ * secret and the agent stack (no access). FreeRTOS and every task run in M-mode, unchanged. Each check below
+ * makes one access from a FreeRTOS task and compares the outcome with those permissions:
+ *   locked        the PMP CSRs hold the values the agent should have written (link.ld)
  *   anchor_read   reading the trust anchor works (it is readable, R)
  *   anchor_write  writing it gives a store access fault (mcause 7), the value is unchanged
  *   secret_read   reading the agent secret gives a load access fault (mcause 5), nothing is loaded
  *   secret_write  writing it gives a store access fault (mcause 7)
  *   data_exec     jumping into the agent data region gives an instruction access fault (mcause 1)
- *   tamper        clearing pmpcfg0 / pmpaddr0-1 and setting mseccfg.RLB from M-mode is ignored, and the
+ *   tamper        clearing pmpcfg0 / pmpaddr0-2 and setting mseccfg.RLB from M-mode is ignored, and the
  *                 secret still faults afterwards
  *   other_task    a second, lower-priority task is refused the same way (no task is privileged)
  *   edges_<r>     at both edges of each region (from platform_isolation_regions): byte, halfword and word
@@ -19,7 +19,7 @@
  *                 outside: allowed (stores write back the value that was there)
  *   sweep_<r>     a word load and a word store at every word of each region
  * Also measured: the notification round trip of apps/hello (to compare with the unprotected build), and
- * whether a misaligned store that straddles into the anchor writes its half outside the anchor.
+ * whether a misaligned store across a protected edge writes its half outside the region.
  * Built without PMP_LOCK, the same accesses succeed and the checks fail: that is the comparison.
  */
 #include <stdint.h>

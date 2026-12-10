@@ -47,7 +47,8 @@ typedef struct {
     uint8_t sig[CRYPTO_BYTES];
 } ota_package_t;
 
-/* reasons the agent rejects a package (the simulation exit code is 16 + reason) */
+/* reasons the agent rejects a package: printed as "agent REJECT <text> (reason N)" in the log (the
+ * simulator itself exits with status 0 either way) */
 enum ota_reject {
     OTA_OK = 0,
     OTA_BAD_ANCHOR = 1,                           /* anchor magic / format / algorithm */
