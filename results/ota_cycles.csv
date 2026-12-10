@@ -1,0 +1,5 @@
+running_svn,update_svn,update_tamper,image_bytes,receive_cycles,staged_check_cycles,outcome,copy_cycles,result,source
+1,2,image,13168,81931347,3529871,rejected: image digest does not match the manifest,,REJECTED,results/logs/ota-cycle_v1-to-v2_image.log
+1,2,none,13168,81981192,11370698,installed,159214,PASS,results/logs/ota-cycle_v1-to-v2_none.log
+1,2,signature,13168,81981191,11370160,rejected: ML-DSA signature,,REJECTED,results/logs/ota-cycle_v1-to-v2_signature.log
+3,2,none,13168,81931336,472564,rejected: security version too low,,REJECTED,results/logs/ota-cycle_v3-to-v2_none.log

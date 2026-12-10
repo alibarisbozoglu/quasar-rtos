@@ -1,7 +1,9 @@
 # How FreeRTOS runs on the Ibex Simple System
 
 This document walks through the files in [`platforms/ibex-simple-system/`](../platforms/ibex-simple-system) and
-how they and the FreeRTOS RISC-V port work together.
+how they and the FreeRTOS RISC-V port work together. The boot agent they start with is shared with the demo
+system and lives in [`lib/boot-agent/`](../lib/boot-agent); [`platforms/ibex-demo-system/`](../platforms/ibex-demo-system)
+has the same files with its own memory map, timer address and FreeRTOS heap size.
 
 ## The big picture
 
@@ -13,7 +15,7 @@ There are three layers. Only the middle one is ours.
 | **Platform glue** ([`platforms/ibex-simple-system/`](../platforms/ibex-simple-system)) | Everything FreeRTOS and the apps need to know about *this* machine, plus the boot agent | **us**, about 900 lines |
 | FreeRTOS kernel + RISC-V port | Scheduler, queues, timers, and the generic RISC-V trap and context-switch code | FreeRTOS, unchanged |
 
-The platform has 11 files. Most of them answer five questions FreeRTOS can't answer by itself:
+The platform has 9 files. Most of them answer five questions FreeRTOS can't answer by itself:
 
 - Where is the memory? → `link.ld`
 - How does the CPU start? → `startup.S`
@@ -21,8 +23,9 @@ The platform has 11 files. Most of them answer five questions FreeRTOS can't ans
 - Where is the timer? → `FreeRTOSConfig.h`
 - How do I print, stop or report errors? → `platform.c` and `platform.h`
 
-Plus the boot agent, which verifies the image before it runs (`agent_start.S`, `agent.c`, `agent_regions.c`;
-the application side is `isolation.c`), and the compiler flags (`platform.mk`).
+Plus the compiler flags (`platform.mk`) and the boot agent's console (`agent_console.c`). The boot agent
+itself, which verifies the image before it runs, is in `lib/boot-agent` (`agent_start.S`, `agent.c`,
+`agent_regions.c`); the application side of its lock is `lib/boot-isolation/isolation.c`.
 
 ### The hardware these files target
 
@@ -48,11 +51,11 @@ build:  platform.mk + mk/app.mk  → compile app + platform + agent + kernel →
         → package and anchor written into app.elf
 load:   simulator copies app.elf into RAM
 reset:  CPU starts at 0x100080 → j agent_reset
-        agent (agent_start.S, agent.c), on its own stack:
+        agent (lib/boot-agent), on its own stack:
           check anchor, key hash, version, image digest, ML-DSA signature
           → REJECT and stop, or: wipe its stack, lock PMP, jump to reset_handler
         startup.S: reset_handler
-          zero registers, set gp/sp, set mtvec, clear .bss
+          zero registers, set gp/sp, set mtvec, copy .data from the image, clear .sbss and .bss
           → main()            (app: create tasks, vTaskStartScheduler)
 run:    port sets mtimecmp, enables timer interrupt, jumps into the first task
           every 50,000 cycles: timer interrupt → vector 7 → tick → maybe switch task
@@ -72,11 +75,15 @@ The sections below take each file in the order it comes into play.
 - `PLAT_ARCH = -march=rv32imc_zicsr_zifencei -mabi=ilp32 -mcmodel=medany`. This is the instruction set the
   core supports: 32-bit, multiply, compressed instructions, CSR access. `medany` lets code reach any address
   within ±2 GB, which matters because the agent region sits about 1 MB from the code.
-- `PLAT_SRCS`: our sources (`startup.S`, `platform.c`, `isolation.c`) plus `AGENT_SRCS`: the agent files and
-  the ML-DSA code it needs (`lib/mldsa-lowmem` and six files of the pq-crystals reference).
-- `PLAT_CFLAGS`: include paths for the ML-DSA and OTA headers, `DILITHIUM_MODE` (2, 3 or 5 = ML-DSA-44, -65,
-  -87), and `-fno-tree-loop-distribute-patterns`. That flag stops GCC from turning loops into calls to
-  `memset`/`memcpy`, which live in the application image and would make the agent depend on unverified code.
+- `PLAT_SRCS`: the platform's own sources (`startup.S`, `platform.c`).
+- It then includes [`mk/boot-agent.mk`](../mk/boot-agent.mk), shared by the platforms, which adds:
+  - `AGENT_SRCS`: the agent (`lib/boot-agent`), the platform's `agent_console.c`, and the ML-DSA code it needs
+    (`lib/mldsa-lowmem` and six files of the pq-crystals reference), plus `lib/boot-isolation/isolation.c`;
+  - include paths, `DILITHIUM_MODE` (2, 3 or 5 = ML-DSA-44, -65, -87), and
+    `-fno-tree-loop-distribute-patterns`. That flag stops GCC from turning loops into calls to
+    `memset`/`memcpy`, which live in the application image and would make the agent depend on unverified
+    code;
+  - the build variables and the post-link steps below.
 - `PLAT_LDFLAGS`:
   - `-nostartfiles` means "don't use newlib's crt0, we have our own startup";
   - `-T link.ld` is our memory map;
@@ -88,7 +95,8 @@ The sections below take each file in the order it comes into play.
 - `PLAT_POSTLINK`, run by `mk/app.mk` after linking:
   1. links the agent objects alone (`ld -r`) and fails the build if they reference any symbol outside the
      agent, apart from linker-script addresses and the final jump to `reset_handler`;
-  2. extracts the image (`objcopy -O binary -j .text`) and runs `tools/ota-sign` on it;
+  2. extracts the image (`objcopy -O binary -j .text -j .data`: code, constants and the load image of
+     `.data`) and runs `tools/ota-sign` on it;
   3. writes the package and the anchor into their sections (`objcopy --update-section`).
 
 **How it was written:** the flags match what Ibex's own example programs use
@@ -101,10 +109,10 @@ The linker script turns "a pile of compiled functions and variables" into "this 
 It splits the 1 MiB like this:
 
 ```
-0x100000  .text        the signed image, one output section: vectors (first: Ibex boots at +0x80),
-                       code, constants, initialised data (__global_pointer$ set here)
-          .bss         zeroed variables, incl. the 64 KiB FreeRTOS heap
-          (newlib heap grows up from _end, for malloc inside printf)
+0x100000  image   512 KiB  .text: the signed image. Vectors (first: Ibex boots at +0x80), code, constants,
+                           and right after them the initial values of .data (its load address)
+0x180000  data    400 KiB  .data (run-time copy), .sbss, .bss incl. the 64 KiB FreeRTOS heap;
+                           newlib heap from _end, for malloc inside printf
 0x1E4000  .package    12 KiB  update package: manifest, public key, signature (not protected)
 0x1E7000  .anchor      4 KiB  trust anchor                         → PMP entry 0, R
 0x1E8000  .agent_text 32 KiB  agent code and constants             → PMP entry 1, R X
@@ -113,12 +121,19 @@ It splits the 1 MiB like this:
 0x200000  end of RAM
 ```
 
-Why the image is a single output section: the agent hashes the bytes from `_image_start` to `_image_end`.
-Within one section the alignment padding is part of the section and loaded with it, so the bytes in RAM are
-exactly the bytes `tools/ota-sign` hashed from the ELF.
+The signed image is everything from `_image_start` to `_image_end`: the code and constants, then the
+load image of `.data` (`.data` is linked `> data AT > image`). The application never writes to it.
+`startup.S` copies `.data` to its run-time address in the data region, so after a warm reset (the demo
+system's update path) the image in RAM is still exactly the signed bytes. The first version ran `.data` in
+place, and the image then failed verification after a reset, because the running program had changed its
+globals.
+
+The order inside the data region is `.data`, `.sbss`, `.bss`, with `__global_pointer$` 2 KiB into it, so the
+small variables and the start of `.bss` (FreeRTOS's `pxCurrentTCB`, ready lists) are reachable through `gp`
+in one instruction.
 
 How agent code gets into the agent region: the agent's output sections come first in the script, and they
-select input sections by **object file name** (`*platforms_ibex-simple-system_agent*.o`,
+select input sections by **object file name** (`*lib_boot-agent_*.o`, `*platforms_*_agent_console.c.o`,
 `*third_party_dilithium_ref_*.o`, `*lib_mldsa-lowmem_*.o`). `mk/app.mk` names each object after its source
 path, so these patterns match exactly the agent sources. The image's patterns come later and get everything
 else.
@@ -128,10 +143,10 @@ The important symbols it defines for the other files:
 - `_stack_start` is the top of RAM. `startup.S` loads it into `sp`.
 - `__freertos_irq_stack_top` is the same address. The FreeRTOS port looks for this exact name and uses it as
   the stack for interrupt handlers (see section 6).
-- `_bss_start` / `_bss_end`: `startup.S` zeroes everything between them.
-- `_heap_end` is where newlib's `malloc` must stop. It's the package, so `malloc` can never grow into the
-  agent's regions.
-- `_image_start` / `_image_end`: the bytes the agent hashes.
+- `_data_load`, `_data_start/_end`, `_sbss_start/_end`, `_bss_start/_end`: what `startup.S` copies and clears.
+- `_heap_end` is where newlib's `malloc` must stop: the end of the data region.
+- `_image_start`, `_image_end`: the signed bytes; `_image_limit`: the largest image the agent accepts.
+- `_staging_start`, `_staging_size`: the staging region for received updates (0 here; the demo system has one).
 - `_agent_bss_start/_end`, `_agent_stack_bottom/_top`: the agent's own zeroed data and stack.
 - `_pmpaddr0..2`, `_pmpcfg0`: the PMP values, computed by the linker from the region addresses. The agent
   writes them, and `isolation.c` checks them, so the addresses are written down in one place only.
@@ -192,9 +207,9 @@ The agent jumps here once the image is verified (and, with `PMP_LOCK=1`, the PMP
 3. **`la sp, _stack_start`**: the stack at the top of RAM.
 4. **`mtvec = _vectors_start | 1`**: point traps at the table. The `|1` selects vectored mode, which is what
    Ibex expects. The FreeRTOS port doesn't set `mtvec` itself, so this has to be done here.
-5. **Clear `.bss`.** C requires uninitialised globals to start at 0. `.data` doesn't need copying, because
-   the simulator already loaded the whole image into RAM. With flash, this is where you would copy `.data`
-   from flash to RAM.
+5. **Copy `.data`, clear `.sbss` and `.bss`.** The initial values of the globals are part of the signed image;
+   they're copied to the data region, so the program never changes the signed bytes. C requires uninitialised
+   globals to start at 0, so `.sbss` and `.bss` are cleared.
 6. **`call main`.** If `main` ever returns, write 1 to SIM_CTRL to stop, then `wfi` forever.
 
 **How it was written:** steps 1–5 follow Ibex's `crt0.S`. The vector table is new: Ibex's example table
@@ -301,9 +316,11 @@ What `platform.c` contains:
     rest are stubs.
   - `-nostartfiles` plus these means no libgloss board support package is needed.
 
-## 8. The boot agent: [`agent_start.S`](../platforms/ibex-simple-system/agent_start.S), [`agent.c`](../platforms/ibex-simple-system/agent.c), [`agent_regions.c`](../platforms/ibex-simple-system/agent_regions.c)
+## 8. The boot agent: [`lib/boot-agent/`](../lib/boot-agent) (`agent_start.S`, `agent.c`, `agent_regions.c`) and [`agent_console.c`](../platforms/ibex-simple-system/agent_console.c)
 
 The agent is the update agent of T1.2 AUTH-04: it decides whether the image may run, before any of it runs.
+It is shared by the platforms; each platform adds only `agent_console.c` (two functions: print a character,
+stop) and its memory map.
 
 **`agent_start.S`**, entered from the reset vector:
 1. Clears the registers and sets `sp` to the top of the agent data region. Its own trap vector
@@ -318,8 +335,12 @@ The agent is the update agent of T1.2 AUTH-04: it decides whether the image may 
 6. Jumps to `reset_handler` in the verified image.
 
 **`agent.c`**, `agent_main`:
+0. On a platform with a staging region (the demo system): if the application has staged an update and marked
+   it pending, runs all the checks below on the staged copy. Only if every check passes does it copy the
+   staged image and package over the active ones; otherwise it marks the update rejected and changes nothing
+   (REQ-OTA-AUTH-05). The staged version must not be below the running image's or the anchor's minimum.
 1. Checks the anchor and manifest headers: magic, format, ML-DSA parameter set, and that the manifest's
-   address and size are those of the image in RAM.
+   address is the image region and its size fits in it.
 2. Hashes the package's public key (SHAKE256-256) and compares it with the anchor.
 3. Checks the manifest's security version against the anchor's minimum (rollback).
 4. Hashes the image in RAM (SHAKE256-512) and compares it with the manifest digest.

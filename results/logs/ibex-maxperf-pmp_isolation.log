@@ -1,6 +1,6 @@
-agent ML-DSA-65 package accepted: svn 1, image 18788 bytes
-agent cycles key_hash 352027 image_digest 3264134 mldsa_verify 5982521 total 9599175
-agent memory stack_peak 10324 of 32736 bytes, code+const 14472 bytes, package 5352 bytes
+agent ML-DSA-65 package accepted: svn 1, image 18824 bytes
+agent cycles key_hash 350794 image_digest 3252744 mldsa_verify 5974760 total 9578756
+agent memory stack_peak 10388 of 32736 bytes, code+const 15624 bytes, package 5352 bytes
 FreeRTOS V11.3.3 on ibex-simple-system, isolation test
 check locked       FAIL  NOT locked (build without PMP_LOCK?)
 check anchor_read  ok    no fault, anchor version 1
@@ -8,7 +8,7 @@ check anchor_write FAIL  no fault, anchor version now 99
 check secret_read  FAIL  no fault, register LOADED (0x51554153)
 check secret_write FAIL  no fault
 check other_task   FAIL  priority-1 task: secret LOADED
-bench notify_round_trip cycles 776 instret 631  (per round trip, 1000 runs, 2 switches)
+bench notify_round_trip cycles 778 instret 629  (per round trip, 1000 runs, 2 switches)
   edge anchor store8 at 0x001e7000: no fault mcause 0 mtval 0x00000000
   edge anchor store16 at 0x001e7000: no fault mcause 0 mtval 0x00000000
   edge anchor store32 at 0x001e7000: no fault mcause 0 mtval 0x00000000
@@ -26,9 +26,9 @@ check edges_agent_code FAIL  28 accesses at 0x001e8000 and 0x001f0000, 0 refused
 check edges_agent_data FAIL  28 accesses at 0x001f0000 and 0x001f8000, 0 refused, 9 as expected
 info misaligned store across the anchor lower edge (0x001e6ffe, protected half = 2nd bus access): NO fault, outside half WRITTEN, inside half WRITTEN
 info misaligned store across the agent_data upper edge (0x001f7ffe, protected half = 1st bus access): NO fault, outside half WRITTEN, inside half not readable
-check sweep_anchor FAIL  1024 words x load+store: 0 refused, 1024 wrong from 0x001e7000, 228 cycles per access
-check sweep_agent_code FAIL  8192 words x load+store: 0 refused, 8192 wrong from 0x001e8000, 242 cycles per access
-check sweep_agent_data FAIL  8192 words x load+store: 0 refused, 16384 wrong from 0x001f0000, 198 cycles per access
+check sweep_anchor FAIL  1024 words x load+store: 0 refused, 1024 wrong from 0x001e7000, 225 cycles per access
+check sweep_agent_code FAIL  8192 words x load+store: 0 refused, 8192 wrong from 0x001e8000, 239 cycles per access
+check sweep_agent_data FAIL  8192 words x load+store: 0 refused, 16384 wrong from 0x001f0000, 195 cycles per access
 result FAIL
 exit 1
-simulator rc 0 after 51 s
+simulator rc 0 after 60 s

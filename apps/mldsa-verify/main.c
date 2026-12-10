@@ -20,7 +20,7 @@
 #include "ota_format.h"
 #include "mldsa_verify_lowmem.h"
 
-extern const uint8_t platform_package[];
+extern uint8_t platform_package[];
 
 /* sign.c refers to randombytes (key generation, signing); never called here */
 void randombytes(uint8_t *out, size_t outlen) { (void)out; (void)outlen; platform_exit(9); }

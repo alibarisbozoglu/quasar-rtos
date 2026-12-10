@@ -50,7 +50,19 @@ reset_handler:                                      /* entered from the agent af
   ori t0, t0, 1
   csrw mtvec, t0
 
-  /* clear .bss (.data is loaded in place: the simulator / bootloader writes the whole image to RAM) */
+  /* .data: copy the initial values from the signed image (load address) to the data region */
+  la t0, _data_load
+  la t1, _data_start
+  la t2, _data_end
+3:
+  bgeu t1, t2, 4f
+  lw t3, 0(t0)
+  sw t3, 0(t1)
+  addi t0, t0, 4
+  addi t1, t1, 4
+  j 3b
+4:
+  /* clear .bss and .sbss */
   la t0, _bss_start
   la t1, _bss_end
 1:
@@ -59,6 +71,14 @@ reset_handler:                                      /* entered from the agent af
   addi t0, t0, 4
   j 1b
 2:
+  la t0, _sbss_start
+  la t1, _sbss_end
+5:
+  bgeu t0, t1, 6f
+  sw x0, 0(t0)
+  addi t0, t0, 4
+  j 5b
+6:
   li a0, 0
   li a1, 0
   call main

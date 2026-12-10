@@ -29,15 +29,16 @@ CFLAGS  := $(PLAT_ARCH) $(OPT) -g -Wall -Wextra -Wno-unused-parameter -ffunction
            -I$(APP_DIR) $(APP_CFLAGS) $(PLAT_CFLAGS) -I$(FREERTOS)/include -I$(FREERTOS)/$(FREERTOS_PORT)
 LDFLAGS := $(PLAT_ARCH) $(PLAT_LDFLAGS) -Wl,--gc-sections -Wl,-Map=$(B)/app.map
 
-# PLAT_LINK_DEPS / PLAT_POSTLINK: optional extra prerequisites and steps after linking (platform.mk)
-$(B)/app.elf: $(OBJS) $(PLAT_LINK_DEPS)
+# PLAT_LINK_DEPS / PLAT_POSTLINK: optional extra prerequisites and steps after linking (platform.mk).
+# The ELF also depends on the platform's linker scripts, so a memory-map change relinks.
+$(B)/app.elf: $(OBJS) $(PLAT_LINK_DEPS) $(wildcard $(PLAT_DIR)/*.ld)
 	$(CC) $(LDFLAGS) -o $@ $(OBJS) -lc -lgcc
 	$(PLAT_POSTLINK)
 	$(RV32)objdump -d $@ > $(B)/app.dis
 	$(RV32)size $@
 
 define rule
-$(call obj,$(1)): $(1) $(wildcard $(PLAT_DIR)/*.h $(APP_DIR)/*.h $(APP_DIR)/app.mk) $(PLAT_DIR)/platform.mk | $(B)/obj
+$(call obj,$(1)): $(1) $(wildcard $(PLAT_DIR)/*.h $(APP_DIR)/*.h $(APP_DIR)/app.mk) $(PLAT_DIR)/platform.mk $(ROOT)/mk/boot-agent.mk | $(B)/obj
 	$$(CC) $$(CFLAGS) -c -o $$@ $$<
 endef
 $(foreach s,$(SRCS),$(eval $(call rule,$(s))))

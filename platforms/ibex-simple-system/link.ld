@@ -1,8 +1,9 @@
 /* Ibex Simple System: 1 MiB RAM at 0x100000 (ibex_simple_system.sv).
  *
- *   0x100000  image      signed application image: vectors, code, constants, initialised data (one output
- *                        section, so the bytes the agent hashes are exactly the bytes in RAM); then .bss and
- *                        the newlib heap (_sbrk) up to the package
+ *   0x100000  image     512 KiB  signed application image: vectors, code, constants and the initial values
+ *                                of .data (startup.S copies them to the data region; the image is never
+ *                                written at run time, so it still verifies after a warm reset)
+ *   0x180000  data      400 KiB  .bss (FreeRTOS heap), .data, newlib heap (_sbrk)
  *   0x1E4000  package    12 KiB  update package: manifest, public key, signature (verified data, unprotected)
  *   0x1E7000  anchor      4 KiB  trust anchor                             PMP entry 0: locked R
  *   0x1E8000  agent_text 32 KiB  boot agent code and constants            PMP entry 1: locked R X
@@ -10,17 +11,18 @@
  *   0x1F8000  stack      32 KiB  main()'s stack, then the interrupt stack (__freertos_irq_stack_top)
  *
  * Each PMP region is aligned to its size, so one NAPOT entry covers it. Reset runs the agent first
- * (agent_start.S): it verifies the image against the package and the anchor, locks the PMP entries and
- * jumps to reset_handler (startup.S). Agent objects are selected by their object file names (mk/app.mk names
- * objects after their source path): every source in platform.mk AGENT_SRCS must match one of the three
- * object patterns below.
+ * (lib/boot-agent/agent_start.S): it verifies the image against the package and the anchor, locks the PMP
+ * entries and jumps to reset_handler (startup.S). Agent objects are selected by their object file names
+ * (mk/app.mk names objects after their source path): every source in mk/boot-agent.mk AGENT_SRCS must match
+ * one of the object patterns below.
  */
 OUTPUT_ARCH(riscv)
 ENTRY(_entry_point)
 
 MEMORY
 {
-    ram        : ORIGIN = 0x00100000, LENGTH = 0xE4000   /* 912 KiB */
+    image      : ORIGIN = 0x00100000, LENGTH = 0x80000   /* 512 KiB */
+    data       : ORIGIN = 0x00180000, LENGTH = 0x64000   /* 400 KiB */
     package    : ORIGIN = 0x001E4000, LENGTH = 0x03000   /*  12 KiB */
     anchor     : ORIGIN = 0x001E7000, LENGTH = 0x01000   /*   4 KiB */
     agent_text : ORIGIN = 0x001E8000, LENGTH = 0x08000   /*  32 KiB */
@@ -31,6 +33,9 @@ MEMORY
 _stack_start              = ORIGIN(stack) + LENGTH(stack);
 __freertos_irq_stack_top  = _stack_start;
 _heap_end                 = ORIGIN(package);
+_image_limit              = ORIGIN(data);          /* the agent accepts images up to here */
+_staging_start            = 0;                     /* no staging region (no receive path on this platform) */
+_staging_size             = 0;
 _entry_point              = _vectors_start + 0x80;
 _anchor_start             = ORIGIN(anchor);
 _anchor_size              = LENGTH(anchor);
@@ -57,7 +62,8 @@ SECTIONS
     .agent_text : {
         KEEP(*(.agent_vectors))
         *(.agent_text .agent_text.*)
-        *platforms_ibex-simple-system_agent*.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)
+        *lib_boot-agent_*.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)
+        *platforms_*_agent_console.c.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)
         *third_party_dilithium_ref_*.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)
         *lib_mldsa-lowmem_*.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)
         . = ALIGN(4);
@@ -66,12 +72,14 @@ SECTIONS
 
     .agent : {
         *(.agent_data .agent_data.*)
-        *platforms_ibex-simple-system_agent*.o(.data .data.* .sdata .sdata.*)
+        *lib_boot-agent_*.o(.data .data.* .sdata .sdata.*)
+        *platforms_*_agent_console.c.o(.data .data.* .sdata .sdata.*)
         *third_party_dilithium_ref_*.o(.data .data.* .sdata .sdata.*)
         *lib_mldsa-lowmem_*.o(.data .data.* .sdata .sdata.*)
         . = ALIGN(4);
         _agent_bss_start = .;
-        *platforms_ibex-simple-system_agent*.o(.bss .bss.* .sbss .sbss.* COMMON)
+        *lib_boot-agent_*.o(.bss .bss.* .sbss .sbss.* COMMON)
+        *platforms_*_agent_console.c.o(.bss .bss.* .sbss .sbss.* COMMON)
         *third_party_dilithium_ref_*.o(.bss .bss.* .sbss .sbss.* COMMON)
         *lib_mldsa-lowmem_*.o(.bss .bss.* .sbss .sbss.* COMMON)
         . = ALIGN(16);
@@ -82,7 +90,9 @@ SECTIONS
     .anchor : { KEEP(*(.anchor)) } > anchor
     .package : { KEEP(*(.package)) } > package
 
-    /* the signed image */
+    /* The signed image: code, constants, and the initial values of .data (its load address, right after the
+     * constants). The application never writes to it: startup.S copies .data to its run-time address in the
+     * data region, so after a warm reset the image still verifies. */
     .text : {
         _image_start = .;
         KEEP(*(.vectors))
@@ -93,22 +103,37 @@ SECTIONS
         *(.srodata .srodata.*)
         *(.rodata .rodata.*)
         . = ALIGN(4);
+    } > image
+
+    /* Order in the data region: .data/.sdata (initial values from the image), then .sbss and .bss.
+     * __global_pointer$ is 2 KiB into the region, so the small variables and the start of .bss are reachable
+     * in one instruction. startup.S clears .sbss and .bss. */
+    .data : {
+        _data_start = .;
         *(.data .data.*)
-        __global_pointer$ = . + 0x800;
         *(.sdata .sdata.*)
         . = ALIGN(4);
-        _image_end = .;
-    } > ram
+        _data_end = .;
+    } > data AT > image
+    _data_load = LOADADDR(.data);
+    _image_end = LOADADDR(.data) + SIZEOF(.data);
+    __global_pointer$ = _data_start + 0x800;
+
+    .sbss (NOLOAD) : {
+        _sbss_start = .;
+        *(.sbss .sbss.*)
+        . = ALIGN(4);
+        _sbss_end = .;
+    } > data
 
     .bss (NOLOAD) : {
         . = ALIGN(4);
         _bss_start = .;
-        *(.sbss .sbss.*)
         *(.bss .bss.*)
         *(COMMON)
         . = ALIGN(4);
         _bss_end = .;
-    } > ram
+    } > data
 
     _end = .;
 }

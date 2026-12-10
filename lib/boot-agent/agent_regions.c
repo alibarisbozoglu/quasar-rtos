@@ -3,7 +3,7 @@
  * replaces their contents after linking, which the compiler does not know).
  *
  * The anchor and package placeholders have the exact sizes of their formats; tools/ota-sign writes the real
- * contents into the ELF (platform.mk). A non-zero first byte keeps them out of .bss-like sections. */
+ * contents into the ELF (mk/boot-agent.mk). A non-zero first byte keeps them out of .bss-like sections. */
 #include <stdint.h>
 #include "ota_format.h"
 
@@ -11,7 +11,7 @@ __attribute__((section(".anchor"), used, aligned(4)))
 const uint32_t platform_anchor[sizeof(ota_anchor_t) / 4] = { 0xffffffffu };
 
 __attribute__((section(".package"), used, aligned(4)))
-const uint8_t platform_package[sizeof(ota_package_t)] = { 0xff };
+uint8_t platform_package[sizeof(ota_package_t)] = { 0xff };   /* writable: an installed update replaces it */
 
 /* Device secret (a stand-in for a device key, e.g. the ML-KEM key of REQ-OTA-KEY-03): no access after boot */
 __attribute__((section(".agent_data")))

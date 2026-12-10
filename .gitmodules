@@ -7,3 +7,6 @@
 [submodule "third_party/dilithium"]
 	path = third_party/dilithium
 	url = https://github.com/pq-crystals/dilithium.git
+[submodule "third_party/ibex-demo-system"]
+	path = third_party/ibex-demo-system
+	url = https://github.com/lowRISC/ibex-demo-system.git

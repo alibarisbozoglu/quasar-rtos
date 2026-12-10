@@ -37,6 +37,13 @@ void platform_fault_expect(void);
 /* 1 if an expected fault was taken since platform_fault_expect(); cause/tval = mcause/mtval. */
 int platform_fault_taken(uint32_t *cause, uint32_t *tval);
 
+/* ---- receiving updates. Every platform provides these. */
+/* The staging region for a received update (lib/ota/ota_format.h ota_staging_t), or NULL if the platform has
+ * none; *size gets its size in bytes. */
+void *platform_staging(uint32_t *size);
+/* Reset the core into the boot agent, keeping RAM. Does not return if the platform can; returns -1 if not. */
+int platform_reset(void);
+
 static inline uint64_t platform_cycles(void)
 {
     uint32_t hi, lo, hi2;

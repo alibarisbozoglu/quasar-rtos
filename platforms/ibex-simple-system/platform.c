@@ -155,3 +155,7 @@ void *_sbrk(ptrdiff_t inc)
     heap_ptr = p + inc;
     return p;
 }
+
+/* ---------------------------------------------------------------- receiving updates: not on this platform */
+void *platform_staging(uint32_t *size) { if (size) *size = 0; return NULL; }
+int platform_reset(void) { return -1; }   /* no software reset: the Simple System has no reset controller */

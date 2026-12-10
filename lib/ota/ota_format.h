@@ -47,6 +47,30 @@ typedef struct {
     uint8_t sig[CRYPTO_BYTES];
 } ota_package_t;
 
+/* Staging region (platforms that receive updates): the application writes a received update here and marks
+ * it pending, then resets; the boot agent checks it and installs it or rejects it, and records the outcome.
+ * Layout: this header, then the image (image_size bytes). Not protected: everything in it is checked. */
+#define OTA_STAGING_MAGIC   0x47545351u           /* "QSTG" */
+#define OTA_STAGE_PENDING   0x444e4550u           /* "PEND"  multi-bit state values */
+#define OTA_STAGE_INSTALLED 0x4c54534eu           /* "NSTL" */
+#define OTA_STAGE_REJECTED  0x4a434552u           /* "REJC" */
+typedef struct {
+    uint32_t magic;                               /* OTA_STAGING_MAGIC */
+    uint32_t state;                               /* OTA_STAGE_*, anything else = empty */
+    uint32_t reason;                              /* enum ota_reject when rejected */
+    uint32_t image_size;
+    ota_package_t package;
+    /* image bytes follow (4-byte aligned: sizeof(ota_package_t) is rounded up by the compiler) */
+} ota_staging_t;
+
+/* Update stream over the UART (application <- host, tools/ota-send): this header, then the package
+ * (package_size bytes = sizeof(ota_package_t)), then the image. crc32 (IEEE 802.3) covers package and image;
+ * it only catches transfer errors, the agent does the real checks. */
+#define OTA_STREAM_MAGIC    0x44505551u           /* "QUPD" */
+typedef struct {
+    uint32_t magic, package_size, image_size, crc32;
+} ota_stream_hdr_t;
+
 /* reasons the agent rejects a package: printed as "agent REJECT <text> (reason N)" in the log (the
  * simulator itself exits with status 0 either way) */
 enum ota_reject {

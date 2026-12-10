@@ -1,0 +1,24 @@
+agent ML-DSA-65 package accepted: svn 1, image 13168 bytes
+agent cycles key_hash 472343 image_digest 3056890 mldsa_verify 7840852 total 11370684
+agent memory stack_peak 10388 of 16384 bytes, code+const 15864 bytes, package 5352 bytes
+ota-update: image built as svn 1, manifest svn 1
+ota-update: running svn 1, staging 32768 bytes at 0x10c000
+ota ready
+ota-update: receiving package 5352 + image 13168 bytes
+ota-update: 4096 of 13168 image bytes
+ota-update: 8192 of 13168 image bytes
+ota-update: 12288 of 13168 image bytes
+ota-update: 13168 of 13168 image bytes
+ota-update: received in 81981191 cycles, crc32 0xeca18c98 (ok)
+ota-update: update staged (svn 2), resetting into the boot agent
+agent staged update: svn 2, image 13168 bytes
+agent staged cycles key_hash 472343 image_digest 3056890 mldsa_verify 7840282 total 11370160
+agent staged update REJECT ML-DSA signature (reason 6): keeping the active image
+agent ML-DSA-65 package accepted: svn 1, image 13168 bytes
+agent cycles key_hash 472343 image_digest 3056890 mldsa_verify 7840852 total 11370684
+agent memory stack_peak 10388 of 16384 bytes, code+const 15864 bytes, package 5352 bytes
+ota-update: image built as svn 1, manifest svn 1
+ota-update: update rejected (reason 6), still running svn 1
+result REJECTED
+exit 3
+simulator rc 0 after 160 s

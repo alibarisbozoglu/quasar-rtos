@@ -1,0 +1,29 @@
+#!/bin/sh
+# One over-the-air update cycle on the Ibex demo system (model demo-pmp: PMP, reset controller), Verilator:
+# version 1 of apps/ota-update boots (PMP locked), receives version 2 over the simulated UART, stages it and
+# resets; the boot agent checks the staged update and installs it (or rejects it), then boots.
+# usage: [V1_SVN=1] [UPDATE_SVN=2] run_ota.sh [tamper] [max cycles]
+#        tamper: OTA_TAMPER of the update (default none); V1_SVN: version the device runs; UPDATE_SVN: the update's
+# Builds needed first (with the same versions):
+#   scripts/build.sh ibex-demo-system ota-update PMP_LOCK=1 [OTA_SVN=<V1_SVN>]
+#   scripts/build.sh ibex-demo-system ota-update PMP_LOCK=1 OTA_SVN=<UPDATE_SVN> [OTA_TAMPER=<tamper>]
+# log: $OUT/run/ota-cycle_v<V1_SVN>-to-v<UPDATE_SVN>_<tamper>.log
+. "$(dirname "$0")/env.sh"
+T=${1:-none}; MAX=${2:-600000000}; V1_SVN=${V1_SVN:-1}; UPDATE_SVN=${UPDATE_SVN:-2}
+sfx() { [ "$1" = 1 ] || echo "-svn$1"; }
+V1=$OUT/ibex-demo-system-pmplock$(sfx "$V1_SVN")/ota-update
+V2=$OUT/ibex-demo-system-pmplock$(sfx "$UPDATE_SVN")$( [ "$T" = none ] || echo "-tamper-$T" )/ota-update
+[ -f "$V1/app.elf" ] || { echo "no $V1/app.elf (see header)"; exit 1; }
+[ -f "$V2/package.bin" ] || { echo "no update in $V2 (see header)"; exit 1; }
+N=demo-pmp_ota-update_pmplock$(sfx "$V1_SVN" | tr '-' '_')
+D=$OUT/run/$N
+mkdir -p "$D"
+: > "$D/sim_stdout.log"
+: > "$D/ibex_demo_system.log"
+PMP_LOCK=1 OTA_SVN=$V1_SVN "$ROOT/scripts/run_sim.sh" ota-update demo-pmp "$MAX" > /dev/null &
+SIM=$!
+python3 "$ROOT/tools/ota-send/send_update.py" "$D" "$V2/package.bin" "$V2/image.bin"
+wait $SIM
+L=$OUT/run/ota-cycle_v${V1_SVN}-to-v${UPDATE_SVN}_$T.log
+cp "$OUT/run/$N.log" "$L"
+cat "$L"

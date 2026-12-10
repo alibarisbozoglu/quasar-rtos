@@ -8,10 +8,9 @@
  *   4. PMP_LOCK builds: the three PMP entries are written and locked (values from link.ld). The agent code
  *      region stays R X, so the instructions after the lock can still be fetched; the agent data region is
  *      no longer accessible to anyone, M-mode included, until reset
- *   5. jump to the verified image (reset_handler, startup.S)
- * Nothing here calls code outside the agent regions (checked at link time, platform.mk).
+ *   5. jump to the verified image (reset_handler, the platform's startup.S)
+ * Nothing here calls code outside the agent regions (checked at link time, mk/boot-agent.mk).
  */
-#define SIM_CTRL_CTRL 0x20008
 #define STACK_PAINT   0xA5A5A5A5
 
   /* trap vector for the agent's own lifetime (Ibex: vectored mode, 256-byte aligned base) */
@@ -87,9 +86,4 @@ agent_reset:
 agent_trap:
   la sp, _agent_stack_top
   call agent_trap_report
-  li t0, SIM_CTRL_CTRL
-  li t1, 1
-  sw t1, 0(t0)
-7:
-  wfi
-  j 7b
+  call agent_console_stop         /* platform hook (agent_console.c), does not return */

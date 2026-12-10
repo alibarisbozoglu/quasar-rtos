@@ -111,3 +111,44 @@ Results (2026-12-10), all steps done:
 - Zephyr: a west workspace on /mnt/depo, then Ibex. Check which Ibex boards Zephyr has (OpenTitan
   Earl Grey uses Ibex). The Simple System will probably need its own board and SoC definition.
 - The Ibex demo system on FPGA (`platforms/ibex-demo-system`): UART and timer, same apps.
+
+## 5. Ibex demo system and a full update cycle, Verilator (2026-12-10): done
+
+Goal: the same boot agent and apps on the Ibex demo system (the SoC that runs on the 7-series boards), then a
+real update cycle: receive a package over the UART, reset, let the agent verify and install it.
+
+Facts (ibex-demo-system d37beb7, the commit ibex-pqc uses): 128 KiB RAM at 0x100000, boot at +0x80; UART
+0x80001000 (128-byte FIFOs); timer 0x80002000 with the Simple System's mtime/mtimecmp layout; SIM_CTRL in
+Verilator only; 50 MHz, 115,200 baud; the Verilator UART is uartdpi (a pseudo-terminal plus uart0.log). Its
+Ibex has no PMP, and software cannot reset the core (only the debug module's ndmreset, via JTAG). A locked PMP
+clears only on reset, so installing an update needs a reset that software can trigger: a requirement on the
+QUASAR SoC.
+
+Steps and results:
+1. `third_party/ibex-demo-system` at d37beb7; lowRISC's FuseSoC fork in `build/venv_demo`;
+   `scripts/build_sim.sh demo`.
+2. The boot agent moved to `lib/boot-agent` with its build rules in `mk/boot-agent.mk`; a platform provides
+   its memory map and `agent_console.c`. The Simple System was re-checked.
+3. `platforms/ibex-demo-system`: FreeRTOS on the demo timer, console on SIM_CTRL, 128 KiB map, 20 KiB FreeRTOS
+   heap. hello PASS; its Ibex behaves like small (round trip 1,086 cycles, ML-DSA-65 verify 7.84 M cycles).
+4. PMP and a software reset (user chose a patch applied to a build copy; the submodule stays unchanged):
+   `hw/ibex-demo-system/0001-pmp-and-software-reset.patch`: PMP with 4 regions, and a reset controller at
+   0x80005000 (key 0x5A5A0001; resets the core, keeps RAM). Model `demo-pmp`. isolation 15/15 and hello PASS
+   behind the lock.
+5. Receive path: `apps/ota-update`, `scripts/run_ota.sh`, `tools/ota-send/send_update.py`. v1 -> v2 installed
+   (receive 82.0 M cycles = 1.6 s at 50 MHz for 18.5 KB; staged check 11.4 M; copy 0.16 M). A tampered
+   signature, a tampered image and a rollback (v3 -> v2) are rejected and the old version keeps running.
+
+Found and fixed on the way:
+- The signed image ran `.data` in place, so after a warm reset it no longer verified (the program had changed
+  its globals). `.data` now has its load image in the signed image and is copied to a data region at start.
+- `mk/app.mk` did not relink when a linker script changed; now it does, and `scripts/run_all.sh` rebuilds with
+  `-B`.
+- A gp-relaxation link error with a too-small image region. The data region order `.data`, `.sbss`, `.bss`
+  keeps the context switch at its old cost (782 / 1,086 cycles).
+
+Also new: `scripts/run_all.sh` rebuilds and reruns everything in `results/logs`; `scripts/collect_results.py`
+writes the CSVs from the logs.
+
+Open: the demo system's agent code region has about 400 bytes left (fault hardening needs a larger one); a
+board run; a persistent version counter; A/B slots.

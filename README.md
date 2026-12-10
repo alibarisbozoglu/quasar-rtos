@@ -13,18 +13,23 @@ the cores can be compared.
 | `ibex-simple-system`, `PMP_LOCK=1` (Ibex maxperf-pmp) | FreeRTOS V11.3.3 | `isolation` | PASS, 15/15 checks: FreeRTOS cannot read or write the agent data, write the agent code or the anchor; edges and every word tested |
 | `ibex-simple-system` (all configs) | boot agent | every app | ML-DSA-65 verify of the image before it runs; 5 kinds of tampered package rejected |
 | `ibex-simple-system` (maxperf-pmp, small) | FreeRTOS V11.3.3 | `mldsa-verify` | PASS: low-memory verify = reference verify in result and cycles, 10.4 KB instead of 58.5 KB of stack |
+| `ibex-demo-system` (Verilator, stock `demo` and patched `demo-pmp`) | FreeRTOS V11.3.3 | `hello` | PASS, 6/6 checks; behind locked PMP on `demo-pmp` |
+| `ibex-demo-system`, `PMP_LOCK=1` (`demo-pmp`) | FreeRTOS V11.3.3 | `isolation` | PASS, 15/15 checks |
+| `ibex-demo-system`, `PMP_LOCK=1` (`demo-pmp`) | FreeRTOS V11.3.3 | `ota-update` | a full over-the-air update: received over the UART, staged, reset, checked, installed; tampered and rollback updates rejected, old version keeps running |
 
 FreeRTOS context switches (`hello`, one round trip between two tasks through direct-to-task notifications,
 which is 2 context switches):
 
 | Ibex config | Cycles | Instructions |
 |---|---|---|
-| small | 1,085 | 636 |
-| maxperf | 781 | 636 |
+| small | 1,086 | 635 |
+| maxperf | 782 | 634 |
+| demo system (behaves like small) | 1,086 | 635 |
 
-Locked PMP costs no cycles: on maxperf-pmp, `hello`'s round trip is 781 cycles with and without the lock,
-and both runs take 6,063,575 cycles in total, the same as maxperf without PMP. (Before the boot agent, the
-numbers were 1,088 and 784: the code layout changed, not the work done.)
+Locked PMP costs no cycles: on maxperf-pmp, `hello`'s round trip is 782 cycles with and without the lock,
+and both runs take 6,063,581 cycles in total, the same as maxperf without PMP; on the demo system 1,086 cycles
+with and without. (Earlier versions measured 1,085–1,088 and 781–784: the code layout changed, not the work
+done.)
 
 The simulator always exits with status 0 (`simulator rc 0` in the logs), also when a test fails or the agent
 rejects the package: scripts must look for `result PASS`, `exit <code>` or `agent REJECT` in the log.
@@ -60,7 +65,8 @@ This is the same method as the T1.5 core evaluation.
 Every build now boots through an update agent before any application code runs:
 
 ```
-reset (0x100080) ─ j agent_reset ─► agent (agent_start.S, agent.c; own stack in the agent data region)
+reset (0x100080) ─ j agent_reset ─► agent (lib/boot-agent; own stack in the agent data region)
+    0. a staged update (demo system): the same checks on it, install only if all pass (see below)
     1. anchor and manifest sane          (magic, format, ML-DSA parameter set, image address and size)
     2. SHAKE256(public key) = anchor key hash                    REQ-OTA-KEY-02
     3. manifest security version >= anchor minimum               rollback
@@ -74,7 +80,9 @@ reset (0x100080) ─ j agent_reset ─► agent (agent_start.S, agent.c; own sta
 - The reset vector's jump is the only application instruction that runs before verification. On a board the
   boot address would be the agent's own ROM.
 - The signed message is a manifest (`lib/ota/ota_format.h`): load address, size and SHAKE256-512 digest of
-  the image, a security version. `tools/ota-sign` signs the linked image after linking and writes the package
+  the image, a security version. The image is code, constants and the initial values of `.data`; startup copies
+  `.data` to the data region, so the application never writes to the signed bytes and the image still verifies
+  after a warm reset (the first version ran `.data` in place, and the update test caught it). `tools/ota-sign` signs the linked image after linking and writes the package
   (manifest, public key, signature) and the trust anchor (public-key hash, minimum version) into the ELF.
 - The signing key is derived from a fixed seed: a demo key, not a secret.
 - The verifier is `lib/mldsa-lowmem`: the reference verification computed one row of the matrix at a time.
@@ -83,27 +91,31 @@ reset (0x100080) ─ j agent_reset ─► agent (agent_start.S, agent.c; own sta
   bit-identical results: `lib/mldsa-lowmem/test` checks it against the reference on the host, 1,000 key pairs
   per parameter set, about 27,000 valid and corrupted inputs each, 0 mismatches.
 - The agent is self-contained: the build fails if any agent object references code outside the agent
-  (`platform.mk`, after linking). It prints its own lines (`agent …`) without libc.
+  (`mk/boot-agent.mk`, after linking). It prints its own lines (`agent …`) through the platform's
+  `agent_console.c`, without libc. The same agent (`lib/boot-agent`) runs on both platforms; a platform
+  provides only its memory map (`link.ld`) and that console.
 
-**Results** (Verilator, image 18,768 bytes, `hello`; `results/ota_boot.csv`):
+**Results** (Verilator, `hello`, image 18,804 bytes; `results/ota_boot.csv`):
 
 | Core | ML-DSA | Key hash | Image digest | ML-DSA verify | Total | Agent stack peak | Package |
 |---|---|---:|---:|---:|---:|---:|---:|
-| maxperf-pmp, PMP locked | 44 | 0.24 M | 3.26 M | 3.56 M | 7.06 M | 9,348 B | 3,820 B |
-| maxperf-pmp, PMP locked | **65** | 0.35 M | 3.26 M | **5.98 M** | 9.60 M | **10,324 B** | 5,352 B |
-| maxperf-pmp, PMP locked | 87 | 0.47 M | 3.25 M | 10.15 M | 13.87 M | 12,388 B | 7,308 B |
-| maxperf (no PMP) | 65 | 0.35 M | 3.26 M | 5.98 M | 9.60 M | 10,324 B | 5,352 B |
-| small (no PMP) | 65 | 0.47 M | 4.39 M | 7.85 M | 12.71 M | 10,324 B | 5,352 B |
+| maxperf-pmp, PMP locked | 44 | 0.23 M | 3.25 M | 3.56 M | 7.04 M | 9,412 B | 3,820 B |
+| maxperf-pmp, PMP locked | **65** | 0.35 M | 3.25 M | **5.97 M** | 9.58 M | **10,388 B** | 5,352 B |
+| maxperf-pmp, PMP locked | 87 | 0.47 M | 3.25 M | 10.15 M | 13.87 M | 12,452 B | 7,308 B |
+| maxperf (no PMP) | 65 | 0.35 M | 3.25 M | 5.97 M | 9.58 M | 10,388 B | 5,352 B |
+| small (no PMP) | 65 | 0.47 M | 4.38 M | 7.84 M | 12.69 M | 10,388 B | 5,352 B |
+| demo system, PMP locked (`demo-pmp`) | 65 | 0.47 M | 4.38 M | 7.84 M | 12.69 M | 10,388 B | 5,352 B |
 
-Cycles in millions. Agent code and constants: 14.5 KB.
+Cycles in millions. Agent code and constants: 15.6–15.9 KB.
 
-- **PERF-02 (verify < 150 ms).** ML-DSA-65 on maxperf: 120 ms at 50 MHz, 71 ms at 84.6 MHz (Fmax with 4 PMP
-  regions). The minimum clock for 150 ms is 39.9 MHz on maxperf and 52.3 MHz on small (157 ms at 50 MHz, so
-  small needs a little more than 50 MHz). ML-DSA-87 needs 67.6 MHz on maxperf, ML-DSA-44 23.7 MHz.
-- **PERF-01 (whole update process < 50 kB RAM).** Agent stack 10.3 KB plus the package 5.4 KB: 15.7 KB for
-  ML-DSA-65, 19.7 KB for ML-DSA-87. With the reference verify (58.5 KB of stack) the limit would be broken.
-- **Image hashing will dominate.** SHAKE256 in C costs 174 cycles per byte on maxperf (234 on small). This
-  image is 18.8 KB; a 256 KiB image would take 46 M cycles, about 0.9 s at 50 MHz, eight times the
+- **PERF-02 (verify < 150 ms).** ML-DSA-65 on maxperf: 119 ms at 50 MHz, 71 ms at 84.6 MHz (Fmax with 4 PMP
+  regions). The minimum clock for 150 ms is 39.8 MHz on maxperf and 52.3 MHz on small and on the demo
+  system's Ibex (157 ms at its 50 MHz, so it misses the target slightly). ML-DSA-87 needs 67.6 MHz on
+  maxperf, ML-DSA-44 23.7 MHz.
+- **PERF-01 (whole update process < 50 kB RAM).** Agent stack 10.4 KB plus the package 5.4 KB: 15.7 KB for
+  ML-DSA-65, 19.8 KB for ML-DSA-87. With the reference verify (58.5 KB of stack) the limit would be broken.
+- **Image hashing will dominate.** SHAKE256 in C costs 173 cycles per byte on maxperf (233 on small). This
+  image is 18.8 KB; a 256 KiB image would take 45 M cycles, about 0.9 s at 50 MHz, eight times the
   signature check. A Keccak accelerator (HORCRUX has one) or hashing while receiving would help.
 - PMP costs no cycles: maxperf and maxperf-pmp give identical numbers.
 
@@ -112,10 +124,10 @@ peak stack from FreeRTOS's stack watermark; `results/mldsa_verify_ref_vs_lowmem.
 
 | Core | Verify | Cycles | Peak stack | Valid / tampered signature |
 |---|---|---:|---:|---|
-| maxperf-pmp | reference (pq-crystals) | 6,002,078 | 58,492 B | accepted / rejected |
-| maxperf-pmp | low-memory | 6,001,101 | 10,364 B | accepted / rejected |
-| small | reference | 7,887,636 | 58,492 B | accepted / rejected |
-| small | low-memory | 7,886,570 | 10,364 B | accepted / rejected |
+| maxperf-pmp | reference (pq-crystals) | 5,992,695 | 58,492 B | accepted / rejected |
+| maxperf-pmp | low-memory | 5,992,979 | 10,364 B | accepted / rejected |
+| small | reference | 7,878,067 | 58,492 B | accepted / rejected |
+| small | low-memory | 7,878,231 | 10,364 B | accepted / rejected |
 
 **Tampered packages** (`OTA_TAMPER=…`, maxperf-pmp, PMP locked): all rejected, and the application never
 starts.
@@ -126,14 +138,63 @@ starts.
 | `signature` (one bit flipped) | `REJECT ML-DSA signature` |
 | `manifest` (security version changed after signing) | `REJECT ML-DSA signature` |
 | `key` (signed with another key, its public key in the package) | `REJECT public key does not match the anchor` |
-| `rollback` (correctly signed, version below the anchor minimum) | `REJECT security version below the anchor minimum` |
+| `rollback` (correctly signed, version below the anchor minimum) | `REJECT security version too low` |
 
 Not done yet:
 - Fault-attack hardening of the decisions (REQ-OTA-PHY-01).
 - A persistent version counter: the anchor's minimum stands in for it.
 - Decryption (CONF-01, a MAY).
-- A/B slots and recovery.
+- A/B slots and recovery: a rejected update keeps the old image, but there is no second slot to fall back to
+  if the active image itself is damaged.
+- The agent code region on the demo system (16 KiB) has about 400 bytes left: fault hardening will need a
+  larger region there.
 - Receiving the image (the package is linked into the ELF here).
+
+### Ibex demo system and a full over-the-air update (Verilator)
+
+`platforms/ibex-demo-system` runs the same agent and apps on the Ibex demo system
+(`third_party/ibex-demo-system`, the SoC that runs on the 7-series boards): 128 KiB RAM, UART, timer, 50 MHz.
+Its Ibex behaves like `small` (same cycles). Memory map:
+
+```
+0x100000  24 KiB  signed image          0x114000  16 KiB  agent code   (PMP R X)
+0x106000  24 KiB  .data, .bss, heaps    0x118000  16 KiB  agent data   (PMP ---)
+0x10C000  32 KiB  staging               0x11C000   8 KiB  package
+                                        0x11E000   1 KiB  anchor       (PMP R)
+                                        0x11F000   4 KiB  main / interrupt stack
+```
+
+The stock demo system has no PMP, and software cannot reset its core (only the JTAG debug module can). An
+installed update needs both: the lock, and a reset back into the agent (a locked PMP clears only on reset).
+`hw/ibex-demo-system/0001-pmp-and-software-reset.patch` adds them: PMP with 4 regions, and a reset controller at
+0x80005000 that resets the core when the key 0x5A5A0001 is written, keeping RAM and peripherals. The patch is
+applied to a copy (`scripts/build_sim.sh demo-pmp`); the submodule stays unchanged. **A QUASAR SoC with a
+locked boot agent needs such a software-triggered reset (or a watchdog).**
+
+The update cycle (`apps/ota-update`, `scripts/run_ota.sh`, host side `tools/ota-send/send_update.py`):
+
+1. Version 1 boots (agent verifies it, PMP locked) and prints `ota ready`.
+2. The host writes the update into the simulated UART (uartdpi pseudo-terminal): header (magic, sizes, CRC32),
+   package, image. The app stores it in the staging region, checks the CRC, marks it pending and resets the
+   core through the reset controller.
+3. The agent finds the pending update and checks the staged copy: key, version (not below the running image's
+   or the anchor's minimum), digest, signature. Only if all pass does it copy image and package over the active
+   ones (REQ-OTA-AUTH-05); otherwise it marks the update rejected and changes nothing. Then it verifies the
+   active image as on every boot, locks PMP and starts it.
+4. The app reports what happened.
+
+Results (`results/ota_cycles.csv`, image 13,168 bytes, package 5,352 bytes):
+
+| Running | Update | Receive (UART, 115,200 baud) | Staged check | Outcome |
+|---|---|---:|---:|---|
+| v1 | v2 | 82.0 M cycles (1.6 s at 50 MHz) | 11.4 M cycles | installed (copy 0.16 M cycles); v2 runs, built as v2 |
+| v1 | v2, signature bit flipped | 82.0 M | 11.4 M | rejected: ML-DSA signature; v1 keeps running |
+| v1 | v2, image byte changed | 81.9 M | 3.5 M | rejected: image digest; v1 keeps running |
+| v3 | v2, correctly signed | 81.9 M | 0.5 M | rejected: security version too low; v3 keeps running |
+
+The rollback case runs version 3 against a correctly signed version 2, so only the "not below the running
+version" rule can reject it (the anchor's minimum is 1). Without a persistent counter, the active manifest
+stands in for one.
 
 ### Boot-time isolation (T1.2 REQ-OTA-AUTH-04)
 
@@ -196,13 +257,19 @@ What this covers and what it does not:
 | `third_party/FreeRTOS-Kernel` | submodule, FreeRTOS/FreeRTOS-Kernel at V11.3.3. Used unchanged. |
 | `third_party/ibex` | submodule, lowRISC/ibex at c06c5bde (same commit as horcrux-core-evaluation). Used unchanged. |
 | `third_party/dilithium` | submodule, pq-crystals/dilithium at d35ba3f (same commit as ibex-pqc), FIPS 204 ML-DSA reference. Used unchanged. |
+| `third_party/ibex-demo-system` | submodule, lowRISC/ibex-demo-system at d37beb7 (same commit as ibex-pqc). Used unchanged; `hw/` patches a copy. |
+| `hw/ibex-demo-system/` | RTL patch for the demo system: PMP and a software core reset (`scripts/build_sim.sh demo-pmp`) |
+| `lib/boot-agent/` | the boot agent, shared by the platforms (`agent_start.S`, `agent.c`, `agent_regions.c`) |
+| `lib/boot-isolation/` | application side of the lock (`isolation.c`: lock check, region list) |
 | `lib/mldsa-lowmem/` | low-memory ML-DSA verify, and its host test against the reference (`test/`, `make`) |
-| `lib/ota/` | trust anchor and update package format (`ota_format.h`) |
+| `lib/ota/` | trust anchor, update package, staging and UART stream formats (`ota_format.h`) |
 | `tools/ota-sign/` | host tool: signs the application image, writes the package and the anchor |
+| `tools/ota-send/` | host tool: sends an update into the simulated UART |
 | `platforms/<name>/` | everything for one core or board: `FreeRTOSConfig.h`, the FreeRTOS RISC-V chip extensions header, startup code and vector table, linker script, console and exit (`platform.c`, `platform.h`), compiler flags (`platform.mk`) |
 | `apps/<name>/` | test programs, platform independent (they only use `platform.h` and the FreeRTOS API) |
 | `mk/app.mk` | builds one app for one platform: the app's sources, the platform's sources and the FreeRTOS kernel |
-| `scripts/` | `build_sim.sh`, `build.sh`, `run_sim.sh`, `synth_ibex.sh`, `env.sh` |
+| `mk/boot-agent.mk` | boot agent build rules shared by the platforms: sources, flags, variants, self-containment check, signing |
+| `scripts/` | `build_sim.sh`, `build.sh`, `run_sim.sh`, `run_ota.sh`, `run_all.sh` (rebuilds and reruns everything in `results/logs`, then `collect_results.py` writes the CSVs), `synth_ibex.sh`, `env.sh` |
 | `synth/` | out-of-context Vivado flow for the Ibex core (`ibex_ooc_top.sv`, `ibex_ooc.tcl`) |
 | `results/` | results and logs |
 | `build/` | generated (gitignored); set `OUT=` in `local.env` to put it on another disk |
@@ -227,14 +294,16 @@ mtime/mtimecmp timer at 0x30000 that counts one per clock cycle. FreeRTOS's own 
   `heap_4` (64 KiB).
 - Software built for rv32imc (Ibex's `small` and `maxperf` configs both run it) with the RV32 GCC and
   newlib-nano.
-- A boot agent before the application (`agent_start.S`, `agent.c`, `agent_regions.c`, see above). With
-  `PMP_LOCK=1` it uses the PMP CSRs, so that build needs an Ibex with PMP (`maxperf-pmp`); on `small` or
-  `maxperf` those CSRs are illegal instructions.
-- Linker regions: image and RAM 0x100000–0x1E3FFF, package 0x1E4000 (12 KiB), anchor 0x1E7000 (4 KiB), agent
-  code 0x1E8000 (32 KiB), agent data 0x1F0000 (32 KiB), stack 0x1F8000 (32 KiB).
+- The boot agent before the application (`lib/boot-agent`, see above). With `PMP_LOCK=1` it uses the PMP
+  CSRs, so that build needs an Ibex with PMP (`maxperf-pmp`); on `small` or `maxperf` those CSRs are illegal
+  instructions.
+- Linker regions: signed image 0x100000 (512 KiB), data 0x180000 (400 KiB: `.data`, `.bss`, heaps), package
+  0x1E4000 (12 KiB), anchor 0x1E7000 (4 KiB), agent code 0x1E8000 (32 KiB), agent data 0x1F0000 (32 KiB),
+  stack 0x1F8000 (32 KiB). No staging region and no reset controller, so no receive path here.
 - Build variables (`scripts/build.sh … VAR=value`, the same for `scripts/run_sim.sh` as environment
   variables): `PMP_LOCK=1`, `DILITHIUM_MODE=2|3|5` (ML-DSA-44/65/87, default 3), `OTA_TAMPER=none|image|
   signature|manifest|key|rollback`, `OTA_SVN`, `OTA_MIN_SVN`. Each combination builds into its own directory.
+  The same for `ibex-demo-system`.
 
 ### `hello`
 
@@ -258,7 +327,7 @@ Requirements: Verilator 5, FuseSoC, and an RV32 GCC with newlib and an `rv32imc`
 prefix in `local.env`, e.g. `RV32=/opt/riscv32/bin/riscv32-unknown-elf-`.
 
 ```sh
-git submodule update --init third_party/FreeRTOS-Kernel third_party/ibex third_party/dilithium
+git submodule update --init third_party/FreeRTOS-Kernel third_party/ibex third_party/dilithium third_party/ibex-demo-system
 scripts/build_sim.sh small                      # or maxperf; a few minutes
 scripts/build.sh ibex-simple-system hello
 scripts/run_sim.sh hello small                  # log: build/run/ibex-small_hello.log, about 12 s
@@ -280,6 +349,16 @@ PMP_LOCK=1 scripts/run_sim.sh mldsa-verify maxperf-pmp
 # a tampered package must be rejected
 scripts/build.sh ibex-simple-system hello PMP_LOCK=1 OTA_TAMPER=signature
 PMP_LOCK=1 OTA_TAMPER=signature scripts/run_sim.sh hello maxperf-pmp
+
+# demo system: models (the first creates build/venv_demo with lowRISC's FuseSoC fork), then an update cycle
+scripts/build_sim.sh demo
+scripts/build_sim.sh demo-pmp                    # with hw/ibex-demo-system/*.patch
+scripts/build.sh ibex-demo-system ota-update PMP_LOCK=1
+scripts/build.sh ibex-demo-system ota-update PMP_LOCK=1 OTA_SVN=2
+scripts/run_ota.sh                               # about 3 min; log: build/run/ota-cycle_v1-to-v2_none.log
+
+# everything in results/ again (about 30 min)
+scripts/run_all.sh
 ```
 
 ## Adding things
@@ -288,7 +367,8 @@ PMP_LOCK=1 OTA_TAMPER=signature scripts/run_sim.sh hello maxperf-pmp
   `apps/<name>/app.mk` can set `APP_CFLAGS` (e.g. `-DconfigTOTAL_HEAP_SIZE=...`) and `APP_EXTRA_SRCS`.
   Don't name app files after agent sources: the linker places objects whose names match the agent patterns
   in the agent region.
-- **A new core or board:** create `platforms/<name>/` with the same files as `ibex-simple-system`, plus a run
-  script for its simulator or board.
+- **A new core or board:** create `platforms/<name>/` with the same files as `ibex-demo-system` (including
+  `agent_console.c` and a `link.ld` with the agent regions and object patterns), include `mk/boot-agent.mk`
+  from its `platform.mk`, and add its simulator or board to `scripts/run_sim.sh`.
 - **Zephyr:** planned as a west workspace under `third_party/`, using its own board files per platform. Its
   workspace is large, so it should live on another disk.
