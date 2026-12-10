@@ -26,7 +26,7 @@ typedef struct {
     uint8_t r, w, x;
 } platform_region_t;
 int platform_isolation_regions(platform_region_t *out, int max);
-extern const uint32_t platform_anchor[];    /* trust anchor (lib/ota/ota_format.h): read-only once locked;
+extern uint32_t platform_anchor[];          /* trust anchor (lib/ota/ota_format.h): read-only once locked;
                                                word 1 is the format version (1) */
 extern uint32_t platform_agent_secret[8];   /* device secret in the agent data region: no access once locked */
 

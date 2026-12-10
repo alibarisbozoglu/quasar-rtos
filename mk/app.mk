@@ -25,7 +25,10 @@ SRCS        := $(PLAT_SRCS) $(KERNEL_SRCS) $(APP_SRCS)
 obj = $(B)/obj/$(subst /,_,$(patsubst $(ROOT)/%,%,$(patsubst $(FREERTOS)/%,kernel/%,$(1)))).o
 OBJS        := $(foreach s,$(SRCS),$(call obj,$(s)))
 
+# -ffile-prefix-map: __FILE__ (configASSERT) and debug info name sources relative to the repository, so the
+# image, and with it every cycle count, is the same wherever the repository is checked out
 CFLAGS  := $(PLAT_ARCH) $(OPT) -g -Wall -Wextra -Wno-unused-parameter -ffunction-sections -fdata-sections \
+           -ffile-prefix-map=$(ROOT)/= \
            -I$(APP_DIR) $(APP_CFLAGS) $(PLAT_CFLAGS) -I$(FREERTOS)/include -I$(FREERTOS)/$(FREERTOS_PORT)
 LDFLAGS := $(PLAT_ARCH) $(PLAT_LDFLAGS) -Wl,--gc-sections -Wl,-Map=$(B)/app.map
 

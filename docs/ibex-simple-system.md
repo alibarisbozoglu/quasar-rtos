@@ -271,7 +271,7 @@ port does the rest.
 - **Yield or block** (`taskYIELD`, `xQueueReceive` with nothing in the queue, `ulTaskNotifyTake`…): the kernel
   executes `ecall`. That's an exception, so it goes to vector `+0x00`, the exception handler. The handler sees
   `mcause = 11` ("environment call") and does the same save, pick and restore. This is the "context switch"
-  in the benchmark: one round trip = 2 of these, 781 cycles on maxperf.
+  in the benchmark: one round trip = 2 of these, 782 cycles on maxperf.
 
 - **Any other exception** (bad address, illegal instruction, PMP fault): the port calls
   `freertos_risc_v_application_exception_handler`, which `platform.c` provides.

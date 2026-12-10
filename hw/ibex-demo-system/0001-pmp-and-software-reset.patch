@@ -1,5 +1,5 @@
 --- a/rtl/system/ibex_demo_system.sv	2026-07-16 19:58:51.000000000 +0300
-+++ b/rtl/system/ibex_demo_system.sv	2026-12-10 15:42:33.414500197 +0300
++++ b/rtl/system/ibex_demo_system.sv	2026-12-10 17:44:01.267124442 +0300
 @@ -71,6 +71,12 @@
    parameter logic [31:0] SIM_CTRL_START = 32'h20000;
    parameter logic [31:0] SIM_CTRL_MASK  = ~(SIM_CTRL_SIZE-1);
@@ -43,7 +43,7 @@
  
    bus #(
      .NrDevices    ( NrDevices ),
-@@ -231,7 +241,28 @@
+@@ -231,7 +241,33 @@
  
    assign core_instr_rdata = core_instr_sel_dbg ? dbg_device_rdata : mem_instr_rdata;
  
@@ -51,11 +51,15 @@
 +  // QUASAR: software core reset. A write of RSTCTRL_KEY holds the core in reset for 16 cycles; RAM and
 +  // peripherals keep their state, so a received update survives and the core restarts at the boot address
 +  // with its CSRs (PMP included) reset. Other values are ignored, reads return 0.
++  // The reset comes from a flip-flop (sw_rst_nq), not from the counter comparison: a comparison can glitch
++  // while the counter changes, and on an FPGA that glitch would reach Ibex's asynchronous reset.
 +  logic [4:0] sw_rst_cnt;
++  logic       sw_rst_nq;
 +  logic       rstctrl_rvalid;
 +  always_ff @(posedge clk_sys_i or negedge rst_sys_ni) begin
 +    if (!rst_sys_ni) begin
 +      sw_rst_cnt     <= '0;
++      sw_rst_nq      <= 1'b1;
 +      rstctrl_rvalid <= 1'b0;
 +    end else begin
 +      rstctrl_rvalid <= device_req[RstCtrl];
@@ -64,16 +68,17 @@
 +      end else if (sw_rst_cnt != '0) begin
 +        sw_rst_cnt <= sw_rst_cnt - 5'd1;
 +      end
++      sw_rst_nq <= (sw_rst_cnt == '0);
 +    end
 +  end
 +  assign device_rvalid[RstCtrl] = rstctrl_rvalid;
 +  assign device_rdata[RstCtrl]  = '0;
 +
-+  assign rst_core_n = rst_sys_ni & ~ndmreset_req & (sw_rst_cnt == '0);
++  assign rst_core_n = rst_sys_ni & ~ndmreset_req & sw_rst_nq;
  
    ibex_top #(
      .RegFile         ( RegFile                                 ),
-@@ -241,7 +272,11 @@
+@@ -241,7 +277,11 @@
      .DbgTriggerEn    ( DbgTriggerEn                            ),
      .DbgHwBreakNum   ( DbgHwBreakNum                           ),
      .DmHaltAddr      ( DEBUG_START + dm::HaltAddress[31:0]     ),

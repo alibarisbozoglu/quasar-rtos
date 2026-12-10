@@ -1,6 +1,6 @@
-agent ML-DSA-65 package accepted: svn 1, image 18804 bytes
-agent cycles key_hash 350794 image_digest 3252328 mldsa_verify 5974437 total 9578017
-agent memory stack_peak 10388 of 32768 bytes, code+const 15624 bytes, package 5352 bytes
+agent ML-DSA-65 package accepted: svn 1, image 18656 bytes
+agent cycles key_hash 350794 image_digest 3228691 mldsa_verify 5974554 total 9554496
+agent memory stack_peak 10388 of 32768 bytes, code+const 15824 bytes, package 5352 bytes
 FreeRTOS V11.3.3 on ibex-simple-system, tick 1000 Hz = 50000 cycles
 check tick     ok    50 ticks = 50 ticks, 2499996 cycles (expected 2500000)
 check queue    ok    20 of 20 values in order
@@ -14,4 +14,4 @@ info controller stack high-water mark 276 words of 512
 info total 6063581 cycles, 121 ticks
 result PASS
 exit 0
-simulator rc 0 after 52 s
+simulator rc 0 after 61 s

@@ -104,7 +104,8 @@ SECTIONS
         . = ALIGN(4);
         *(.srodata .srodata.*)
         *(.rodata .rodata.*)
-        . = ALIGN(4);
+        . = ALIGN(8);                   /* = the strictest .data alignment, so .data's load image follows
+                                           without a gap (a gap would be hashed but never loaded) */
     } > image
 
     /* Order in the data region: .data/.sdata (initial values from the image), then .sbss and .bss.

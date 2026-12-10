@@ -95,18 +95,18 @@ reset (0x100080) ─ j agent_reset ─► agent (lib/boot-agent; own stack in th
   `agent_console.c`, without libc. The same agent (`lib/boot-agent`) runs on both platforms; a platform
   provides only its memory map (`link.ld`) and that console.
 
-**Results** (Verilator, `hello`, image 18,804 bytes; `results/ota_boot.csv`):
+**Results** (Verilator, `hello`, image 18,656 bytes; `results/ota_boot.csv`):
 
 | Core | ML-DSA | Key hash | Image digest | ML-DSA verify | Total | Agent stack peak | Package |
 |---|---|---:|---:|---:|---:|---:|---:|
-| maxperf-pmp, PMP locked | 44 | 0.23 M | 3.25 M | 3.56 M | 7.04 M | 9,412 B | 3,820 B |
-| maxperf-pmp, PMP locked | **65** | 0.35 M | 3.25 M | **5.97 M** | 9.58 M | **10,388 B** | 5,352 B |
-| maxperf-pmp, PMP locked | 87 | 0.47 M | 3.25 M | 10.15 M | 13.87 M | 12,452 B | 7,308 B |
-| maxperf (no PMP) | 65 | 0.35 M | 3.25 M | 5.97 M | 9.58 M | 10,388 B | 5,352 B |
-| small (no PMP) | 65 | 0.47 M | 4.38 M | 7.84 M | 12.69 M | 10,388 B | 5,352 B |
-| demo system, PMP locked (`demo-pmp`) | 65 | 0.47 M | 4.38 M | 7.84 M | 12.69 M | 10,388 B | 5,352 B |
+| maxperf-pmp, PMP locked | 44 | 0.23 M | 3.23 M | 3.56 M | 7.02 M | 9,412 B | 3,820 B |
+| maxperf-pmp, PMP locked | **65** | 0.35 M | 3.23 M | **5.97 M** | 9.55 M | **10,388 B** | 5,352 B |
+| maxperf-pmp, PMP locked | 87 | 0.47 M | 3.23 M | 10.15 M | 13.84 M | 12,452 B | 7,308 B |
+| maxperf (no PMP) | 65 | 0.35 M | 3.23 M | 5.97 M | 9.55 M | 10,388 B | 5,352 B |
+| small (no PMP) | 65 | 0.47 M | 4.35 M | 7.84 M | 12.66 M | 10,388 B | 5,352 B |
+| demo system, PMP locked (`demo-pmp`) | 65 | 0.47 M | 4.35 M | 7.84 M | 12.66 M | 10,388 B | 5,352 B |
 
-Cycles in millions. Agent code and constants: 15.6–15.9 KB.
+Cycles in millions. Agent code and constants: 15.8–16.1 KB.
 
 - **PERF-02 (verify < 150 ms).** ML-DSA-65 on maxperf: 119 ms at 50 MHz, 71 ms at 84.6 MHz (Fmax with 4 PMP
   regions). The minimum clock for 150 ms is 39.8 MHz on maxperf and 52.3 MHz on small and on the demo
@@ -124,10 +124,10 @@ peak stack from FreeRTOS's stack watermark; `results/mldsa_verify_ref_vs_lowmem.
 
 | Core | Verify | Cycles | Peak stack | Valid / tampered signature |
 |---|---|---:|---:|---|
-| maxperf-pmp | reference (pq-crystals) | 5,992,695 | 58,492 B | accepted / rejected |
-| maxperf-pmp | low-memory | 5,992,979 | 10,364 B | accepted / rejected |
-| small | reference | 7,878,067 | 58,492 B | accepted / rejected |
-| small | low-memory | 7,878,231 | 10,364 B | accepted / rejected |
+| maxperf-pmp | reference (pq-crystals) | 5,992,614 | 58,492 B | accepted / rejected |
+| maxperf-pmp | low-memory | 5,992,881 | 10,364 B | accepted / rejected |
+| small | reference | 7,877,896 | 58,492 B | accepted / rejected |
+| small | low-memory | 7,878,050 | 10,364 B | accepted / rejected |
 
 **Tampered packages** (`OTA_TAMPER=…`, maxperf-pmp, PMP locked): all rejected, and the application never
 starts.
@@ -142,11 +142,13 @@ starts.
 
 Not done yet:
 - Fault-attack hardening of the decisions (REQ-OTA-PHY-01).
-- A persistent version counter: the anchor's minimum stands in for it.
+- A persistent version counter. The anchor's minimum stands in for it: the agent raises it when it installs
+  an update, and only the agent can write it (PMP read-only afterwards). It lives in RAM, so it lasts until
+  power-off; on a device it would be a monotonic counter in OTP or flash.
 - Decryption (CONF-01, a MAY).
 - A/B slots and recovery: a rejected update keeps the old image, but there is no second slot to fall back to
   if the active image itself is damaged.
-- The agent code region on the demo system (16 KiB) has about 400 bytes left: fault hardening will need a
+- The agent code region on the demo system (16 KiB) has about 300 bytes left: fault hardening will need a
   larger region there.
 - Receiving the image (the package is linked into the ELF here).
 
@@ -183,18 +185,28 @@ The update cycle (`apps/ota-update`, `scripts/run_ota.sh`, host side `tools/ota-
    active image as on every boot, locks PMP and starts it.
 4. The app reports what happened.
 
-Results (`results/ota_cycles.csv`, image 13,168 bytes, package 5,352 bytes):
+Results (`results/ota_cycles.csv`, image 13,024 bytes, package 5,352 bytes):
 
 | Running | Update | Receive (UART, 115,200 baud) | Staged check | Outcome |
 |---|---|---:|---:|---|
-| v1 | v2 | 82.0 M cycles (1.6 s at 50 MHz) | 11.4 M cycles | installed (copy 0.16 M cycles); v2 runs, built as v2 |
-| v1 | v2, signature bit flipped | 82.0 M | 11.4 M | rejected: ML-DSA signature; v1 keeps running |
-| v1 | v2, image byte changed | 81.9 M | 3.5 M | rejected: image digest; v1 keeps running |
-| v3 | v2, correctly signed | 81.9 M | 0.5 M | rejected: security version too low; v3 keeps running |
+| v1 | v2 | 81.4 M cycles (1.6 s at 50 MHz) | 11.3 M cycles | installed (copy 0.17 M cycles), anchor minimum raised to 2; v2 runs, built as v2 |
+| v1 | v2, signature bit flipped | 81.3 M | 11.3 M | rejected: ML-DSA signature; v1 keeps running |
+| v1 | v2, image byte changed | 81.4 M | 3.5 M | rejected: image digest; v1 keeps running |
+| v3 | v2, correctly signed | 81.3 M | 0.5 M | rejected: security version too low; v3 keeps running |
+
+The receive time varies by about 0.06 % between runs: it depends on when the host writes into the simulated
+UART.
 
 The rollback case runs version 3 against a correctly signed version 2, so only the "not below the running
-version" rule can reject it (the anchor's minimum is 1). Without a persistent counter, the active manifest
-stands in for one.
+version" rule can reject it (the anchor's minimum is 1).
+
+Rollback through the active slot: code running in the application could write an older, validly signed
+package and image directly into the active slot (it is unprotected RAM) and reset. To close this, the agent
+raises the anchor's minimum version to the installed version when it installs an update (`agent anchor minimum
+version raised to 2` in the log); the anchor is read-only for everyone else once PMP is locked. An older image
+in the active slot then fails the version check of every boot, the same check the Simple System's `rollback`
+tamper test exercises. The minimum lives in RAM and lasts until power-off; on a device it would be a monotonic
+counter in OTP or flash.
 
 ### Boot-time isolation (T1.2 REQ-OTA-AUTH-04)
 

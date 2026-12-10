@@ -36,7 +36,7 @@ void agent_console_putc(char c);
 void agent_console_stop(void) __attribute__((noreturn));
 
 /* ---------------------------------------------------------------- regions (agent_regions.c) */
-extern const uint32_t platform_anchor[];
+extern uint32_t platform_anchor[];                /* min_svn raised when an update is installed */
 extern uint8_t platform_package[];                /* written when a staged update is installed */
 
 extern char _image_start[], _image_limit[], _agent_stack_bottom[], _agent_stack_top[];
@@ -191,8 +191,8 @@ static void put_cycles(const char *what, const step_cycles_t *c, uint32_t total)
 /* A staged update (platforms with a staging region): all checks on the staged copy first; only if they pass
  * is it copied over the active image and package (REQ-OTA-AUTH-05: nothing is written to the active slot
  * before every check has passed). The minimum version is the higher of the anchor's and the active image's,
- * so an update cannot go back (without a persistent counter, the active manifest stands in for one). */
-static void install_staged(const ota_anchor_t *anchor, ota_package_t *active)
+ * so an update cannot go back. After an install the anchor's minimum is raised to the new version. */
+static void install_staged(ota_anchor_t *anchor, ota_package_t *active)
 {
     ota_staging_t *st = (ota_staging_t *)_staging_start;
     if ((uint32_t)(uintptr_t)_staging_size < sizeof *st || st->magic != OTA_STAGING_MAGIC ||
@@ -238,11 +238,21 @@ static void install_staged(const ota_anchor_t *anchor, ota_package_t *active)
     put_s("agent staged update installed (copy ");
     put_u(cycles() - t0);
     put_s(" cycles)\n");
+    /* Raise the anchor's minimum to the installed version: an older, validly signed image written into the
+     * active slot later (by code running in the application) then fails the version check of every boot. The
+     * anchor is read-only for everyone else once PMP is locked. On a device this would be a monotonic counter
+     * in OTP or flash; here it lives in RAM and lasts until power-off. */
+    if (pkg->manifest.svn > anchor->min_svn) {
+        anchor->min_svn = pkg->manifest.svn;
+        put_s("agent anchor minimum version raised to ");
+        put_u(anchor->min_svn);
+        put_s("\n");
+    }
 }
 
 int agent_main(void)
 {
-    const ota_anchor_t *anchor = (const ota_anchor_t *)platform_anchor;
+    ota_anchor_t *anchor = (ota_anchor_t *)platform_anchor;
     ota_package_t *pkg = (ota_package_t *)platform_package;
     step_cycles_t c = { 0, 0, 0 };
 

@@ -180,24 +180,24 @@ On Ibex, same key and signature (`apps/mldsa-verify`):
 
 | Core | Verify | Cycles | Peak stack |
 |---|---|---:|---:|
-| maxperf | reference (pq-crystals) | 5,992,695 | 58,492 B |
-| maxperf | low-memory | 5,992,979 | 10,364 B |
-| small | reference | 7,878,067 | 58,492 B |
-| small | low-memory | 7,878,231 | 10,364 B |
+| maxperf | reference (pq-crystals) | 5,992,614 | 58,492 B |
+| maxperf | low-memory | 5,992,881 | 10,364 B |
+| small | reference | 7,877,896 | 58,492 B |
+| small | low-memory | 7,878,050 | 10,364 B |
 
 Same cycles, 5.6 times less stack.
 
 ### Results
 
-Boot agent, image of 18,804 bytes (`results/ota_boot.csv`):
+Boot agent, image of 18,656 bytes (`results/ota_boot.csv`):
 
 | Core | ML-DSA | Image digest | ML-DSA verify | Total | Agent stack peak | Package |
 |---|---|---:|---:|---:|---:|---:|
-| maxperf, PMP locked | 44 | 3.25 M | 3.56 M | 7.04 M | 9,412 B | 3,820 B |
-| maxperf, PMP locked | **65** | 3.25 M | **5.97 M** | 9.58 M | **10,388 B** | 5,352 B |
-| maxperf, PMP locked | 87 | 3.25 M | 10.15 M | 13.87 M | 12,452 B | 7,308 B |
-| small | 65 | 4.38 M | 7.84 M | 12.69 M | 10,388 B | 5,352 B |
-| demo system, PMP locked | 65 | 4.38 M | 7.84 M | 12.69 M | 10,388 B | 5,352 B |
+| maxperf, PMP locked | 44 | 3.23 M | 3.56 M | 7.02 M | 9,412 B | 3,820 B |
+| maxperf, PMP locked | **65** | 3.23 M | **5.97 M** | 9.55 M | **10,388 B** | 5,352 B |
+| maxperf, PMP locked | 87 | 3.23 M | 10.15 M | 13.84 M | 12,452 B | 7,308 B |
+| small | 65 | 4.35 M | 7.84 M | 12.66 M | 10,388 B | 5,352 B |
+| demo system, PMP locked | 65 | 4.35 M | 7.84 M | 12.66 M | 10,388 B | 5,352 B |
 
 (Cycles in millions.)
 
@@ -261,16 +261,19 @@ watchdog).**
    and starts it.
 4. The application reports what happened.
 
-Results (`results/ota_cycles.csv`, image 13,168 bytes):
+Results (`results/ota_cycles.csv`, image 13,024 bytes):
 
 | Running | Update | Receive at 115,200 baud | Staged check | Outcome |
 |---|---|---:|---:|---|
-| v1 | v2 | 82.0 M cycles (1.6 s) | 11.4 M | installed; v2 runs and reports it was built as v2 |
-| v1 | v2 with a flipped signature bit | 82.0 M | 11.4 M | rejected (signature); v1 keeps running |
-| v1 | v2 with a changed image byte | 81.9 M | 3.5 M | rejected (digest); v1 keeps running |
-| v3 | v2, correctly signed | 81.9 M | 0.5 M | rejected (version too low); v3 keeps running |
+| v1 | v2 | 81.4 M cycles (1.6 s) | 11.3 M | installed, anchor minimum raised to 2; v2 runs and reports it was built as v2 |
+| v1 | v2 with a flipped signature bit | 81.3 M | 11.3 M | rejected (signature); v1 keeps running |
+| v1 | v2 with a changed image byte | 81.4 M | 3.5 M | rejected (digest); v1 keeps running |
+| v3 | v2, correctly signed | 81.3 M | 0.5 M | rejected (version too low); v3 keeps running |
 
-The rollback case is set up so that only the "not below the running version" rule can reject it.
+The rollback case is set up so that only the "not below the running version" rule can reject it. A rollback
+through the active slot (code in the application writing an older, validly signed image there directly) is
+handled by the anchor: the agent raises its minimum version when it installs an update, and the anchor is
+read-only for everyone else once PMP is locked.
 
 ---
 
@@ -301,9 +304,12 @@ a real platform.
 
 - **Board run.** Everything is simulation; the demo system is the step to an Arty or CW305/CW312 board.
 - **Fault-attack hardening** of the agent's decisions (REQ-OTA-PHY-01, a MUST): redundant checks, multi-bit
-  decision values, control-flow checks. The demo system's agent code region has only about 400 bytes left, so
+  decision values, control-flow checks. The demo system's agent code region has only about 300 bytes left, so
   it will need a larger region.
-- **Persistent version counter.** The anchor's minimum and the running image's version stand in for it.
+- **Persistent version counter.** The anchor's minimum stands in for it. The agent raises it to the installed
+  version on every install, so an older image written into the active slot later fails the boot check; only
+  the agent can write it (PMP read-only afterwards). It lives in RAM, so it lasts until power-off; on a device
+  it would be a monotonic counter in OTP or flash.
 - **A/B slots and recovery.** A rejected update keeps the old image, but there is no second copy if the active
   image itself is damaged.
 - **Decryption** (CONF-01, a MAY).

@@ -1,7 +1,8 @@
 /* QUASAR OTA demo format: trust anchor and update package (shared by tools/ota-sign and the boot agent).
  *
  * Trust anchor (immutable, PMP read-only after boot): hash of the release public key and the lowest
- * accepted security version (REQ-OTA-KEY-02; the minimum version stands in for a persistent counter).
+ * accepted security version (REQ-OTA-KEY-02). The minimum version stands in for a monotonic counter: the boot
+ * agent raises it when it installs an update (in RAM here, so until power-off; OTP or flash on a device).
  *
  * Update package: a manifest signed with ML-DSA (FIPS 204) under a dedicated context string
  * (REQ-OTA-AUTH-01/02), the public key it verifies against, and the signature. The manifest binds the image

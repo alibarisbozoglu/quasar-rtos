@@ -1,6 +1,6 @@
-agent ML-DSA-65 package accepted: svn 1, image 19044 bytes
-agent cycles key_hash 472343 image_digest 4439579 mldsa_verify 7840668 total 12753189
-agent memory stack_peak 10388 of 16352 bytes, code+const 15864 bytes, package 5352 bytes
+agent ML-DSA-65 package accepted: svn 1, image 18896 bytes
+agent cycles key_hash 472343 image_digest 4379894 mldsa_verify 7840824 total 12693659
+agent memory stack_peak 10388 of 16352 bytes, code+const 16080 bytes, package 5352 bytes
 FreeRTOS V11.3.3 on ibex-demo-system, isolation test
 check locked       ok    anchor R, agent code R X, agent data ---
 check anchor_read  ok    no fault, anchor version 1

@@ -6,6 +6,9 @@ Goal (T1.5, ITU part of the low-end / high-end split): on the low-end candidates
 3. user mode and embedded TLS tests with Zephyr,
 4. feasibility of side-channel analysis.
 
+Sections 1 to 5 are a dated journal: their numbers are as measured at the time. Current numbers are in
+README.md and results/ (regenerated together by scripts/run_all.sh).
+
 ## Structure (agreed 2026-12-08)
 
 - One repo, `~/gstl/quasar-rtos`.

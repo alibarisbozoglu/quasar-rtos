@@ -5,8 +5,9 @@
 #        build_sim.sh demo [jobs]                             Ibex demo system (third_party/ibex-demo-system)
 #        build_sim.sh demo-pmp [jobs]                         the demo system with hw/ibex-demo-system/*.patch
 #                                                             (PMP, software core reset), applied to a copy in
-#                                                             $OUT/src/ibex-demo-system-pmp (the submodule is
-#                                                             not changed; delete the copy after editing a patch)
+#                                                             $OUT/src/ibex-demo-system-pmp-<patch checksum>
+#                                                             (the submodule is not changed; a changed patch
+#                                                             gets a new copy)
 # Output: $OUT/sim/ibex-<config>/.../Vibex_simple_system, or $OUT/sim/<demo|demo-pmp>/sim-verilator/Vtop_verilator
 set -e
 . "$(dirname "$0")/env.sh"
@@ -20,7 +21,8 @@ if [ "$CFG" = demo ] || [ "$CFG" = demo-pmp ]; then
   [ -x "$V/bin/fusesoc" ] || { python3 -m venv "$V" && "$V/bin/pip" install -q -r "$DEMO/python-requirements.txt"; }
   SRC=$DEMO
   if [ "$CFG" = demo-pmp ]; then
-    SRC=$OUT/src/ibex-demo-system-pmp
+    SUM=$(cat "$ROOT"/hw/ibex-demo-system/*.patch | sha256sum | cut -c1-12)
+    SRC=$OUT/src/ibex-demo-system-pmp-$SUM
     if [ ! -d "$SRC" ]; then
       mkdir -p "$SRC"
       git -C "$DEMO" archive HEAD | tar -x -C "$SRC"
