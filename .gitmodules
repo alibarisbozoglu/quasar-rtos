@@ -4,3 +4,6 @@
 [submodule "third_party/ibex"]
 	path = third_party/ibex
 	url = https://github.com/lowRISC/ibex.git
+[submodule "third_party/dilithium"]
+	path = third_party/dilithium
+	url = https://github.com/pq-crystals/dilithium.git
