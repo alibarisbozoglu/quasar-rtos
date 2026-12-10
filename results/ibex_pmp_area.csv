@@ -1,0 +1,5 @@
+config,pmp_regions,lut,ff,dsp,bram,wns_ns,fmax_mhz,dynamic_power_w,pmp_csr_lut,critical_path_end,method
+maxperf,0,3552,2030,4,0,-6.713,85.4,0.065,0,core_busy_q (clock enable),"ibex_top OOC, xc7a100tftg256-2, 5 ns, Vivado 2026.1 post-route; Fmax = 1000/(5 - WNS); power vectorless at 200 MHz"
+maxperf-pmp PMPNumRegions=4,4,4971,2182,4,0,-6.822,84.6,0.084,1260,core_busy_q (clock enable),same
+maxperf-pmp PMPNumRegions=8,8,6458,2334,4,0,-7.259,81.6,0.105,2649,load_store_unit pmp_err_q,same
+maxperf-pmp,16,9254,2636,4,0,-8.381,74.7,0.109,5449,load_store_unit pmp_err_q,same

@@ -1,0 +1,64 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Thu Dec 10 12:57:35 2026
+| Host         : fedora running 64-bit unknown
+| Command      : report_utilization -hierarchical -hierarchical_depth 4 -file /home/baris/gstl/quasar-rtos/build/synth/maxperf-pmp-PMPNumRegions8/util_hier_route.rpt
+| Design       : ibex_ooc_top
+| Device       : xc7a100tftg256-2
+| Speed File   : -2
+| Design State : Routed
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++------------------------------------------------------+------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|                       Instance                       |            Module            | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++------------------------------------------------------+------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| ibex_ooc_top                                         |                        (top) |       6458 |       6458 |       0 |    0 | 2334 |      0 |      0 |          4 |
+|   (ibex_ooc_top)                                     |                        (top) |          0 |          0 |       0 |    0 |    0 |      0 |      0 |          0 |
+|   u_core                                             |                     ibex_top |       6458 |       6458 |       0 |    0 | 2334 |      0 |      0 |          4 |
+|     u_ibex_core                                      |                    ibex_core |       5910 |       5910 |       0 |    0 | 1341 |      0 |      0 |          4 |
+|       wb_stage_i                                     |                ibex_wb_stage |        166 |        166 |       0 |    0 |   73 |      0 |      0 |          0 |
+|       cs_registers_i                                 |            ibex_cs_registers |       2761 |       2761 |       0 |    0 |  738 |      0 |      0 |          0 |
+|         minstret_counter_i                           | ibex_counter__parameterized0 |          9 |          9 |       0 |    0 |   64 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[0].u_pmp_addr_csr |     ibex_csr__parameterized0 |        223 |        223 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[0].u_pmp_cfg_csr  |                     ibex_csr |         84 |         84 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[1].u_pmp_addr_csr |   ibex_csr__parameterized0_0 |        116 |        116 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[1].u_pmp_cfg_csr  |                   ibex_csr_1 |        213 |        213 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[2].u_pmp_addr_csr |   ibex_csr__parameterized0_2 |        134 |        134 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[2].u_pmp_cfg_csr  |                   ibex_csr_3 |        198 |        198 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[3].u_pmp_addr_csr |   ibex_csr__parameterized0_4 |        130 |        130 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[3].u_pmp_cfg_csr  |                   ibex_csr_5 |        207 |        207 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[4].u_pmp_addr_csr |   ibex_csr__parameterized0_6 |        144 |        144 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[4].u_pmp_cfg_csr  |                   ibex_csr_7 |        191 |        191 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[5].u_pmp_addr_csr |   ibex_csr__parameterized0_8 |        123 |        123 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[5].u_pmp_cfg_csr  |                   ibex_csr_9 |        216 |        216 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[6].u_pmp_addr_csr |  ibex_csr__parameterized0_10 |        141 |        141 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[6].u_pmp_cfg_csr  |                  ibex_csr_11 |        198 |        198 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[7].u_pmp_addr_csr |  ibex_csr__parameterized0_12 |        130 |        130 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[7].u_pmp_cfg_csr  |                  ibex_csr_13 |        201 |        201 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         mcycle_counter_i                             |                 ibex_counter |          1 |          1 |       0 |    0 |   64 |      0 |      0 |          0 |
+|       ex_block_i                                     |                ibex_ex_block |        533 |        533 |       0 |    0 |   74 |      0 |      0 |          4 |
+|         gen_multdiv_fast.multdiv_i                   |            ibex_multdiv_fast |        371 |        371 |       0 |    0 |   74 |      0 |      0 |          4 |
+|         alu_i                                        |                     ibex_alu |        154 |        154 |       0 |    0 |    0 |      0 |      0 |          0 |
+|       id_stage_i                                     |                ibex_id_stage |        441 |        441 |       0 |    0 |   83 |      0 |      0 |          0 |
+|         (id_stage_i)                                 |                ibex_id_stage |         33 |         33 |       0 |    0 |   68 |      0 |      0 |          0 |
+|         controller_i                                 |              ibex_controller |        408 |        408 |       0 |    0 |   15 |      0 |      0 |          0 |
+|       if_stage_i                                     |                ibex_if_stage |       2124 |       2124 |       0 |    0 |  305 |      0 |      0 |          0 |
+|         (if_stage_i)                                 |                ibex_if_stage |       1243 |       1243 |       0 |    0 |   93 |      0 |      0 |          0 |
+|         compressed_decoder_i                         |      ibex_compressed_decoder |        190 |        190 |       0 |    0 |   13 |      0 |      0 |          0 |
+|         gen_prefetch_buffer.prefetch_buffer_i        |         ibex_prefetch_buffer |        694 |        694 |       0 |    0 |  199 |      0 |      0 |          0 |
+|       load_store_unit_i                              |         ibex_load_store_unit |        147 |        147 |       0 |    0 |   68 |      0 |      0 |          0 |
+|     gen_regfile_ff.register_file_i                   |        ibex_register_file_ff |        540 |        540 |       0 |    0 |  992 |      0 |      0 |          0 |
++------------------------------------------------------+------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+
