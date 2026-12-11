@@ -1,8 +1,10 @@
-core,ml_dsa,key_hash_cycles,image_bytes,image_digest_cycles,mldsa_verify_cycles,total_cycles,agent_stack_peak_bytes,agent_code_const_bytes,package_bytes,source
-maxperf-pmp (PMP locked),44,234629,18656,3228691,3557325,7021102,9412,16004,3820,results/logs/ibex-maxperf-pmp_hello_pmplock_mldsa44.log
-maxperf-pmp (PMP locked),65,350794,18656,3228691,5974554,9554496,10388,15872,5352,results/logs/ibex-maxperf-pmp_hello_pmplock.log
-maxperf-pmp (PMP locked),87,466959,18656,3228692,10146273,13842367,12452,15824,7308,results/logs/ibex-maxperf-pmp_hello_pmplock_mldsa87.log
-maxperf (no PMP),65,350794,18656,3228691,5974554,9554496,10388,15824,5352,results/logs/ibex-maxperf_hello.log
-small (no PMP),65,472343,18656,4345648,7840864,12659453,10388,15824,5352,results/logs/ibex-small_hello.log
-demo system (no PMP),65,472343,18664,4345860,7840598,12659399,10388,16032,5352,results/logs/demo_hello.log
-demo system with patch (PMP locked),65,472343,18664,4345860,7840598,12659399,10388,16080,5352,results/logs/demo-pmp_hello_pmplock.log
+core,ml_dsa,verify,key_hash_cycles,image_bytes,image_digest_cycles,mldsa_verify_cycles,total_cycles,agent_stack_peak_bytes,agent_code_const_bytes,package_bytes,source
+maxperf-pmp (PMP locked),44,lowmem,234629,18656,3228691,3557325,7021102,9412,16004,3820,results/logs/ibex-maxperf-pmp_hello_pmplock_mldsa44.log
+maxperf-pmp (PMP locked),65,lowmem,350794,18656,3228691,5974554,9554496,10388,15872,5352,results/logs/ibex-maxperf-pmp_hello_pmplock.log
+maxperf-pmp (PMP locked),87,lowmem,466959,18656,3228692,10146273,13842367,12452,15824,7308,results/logs/ibex-maxperf-pmp_hello_pmplock_mldsa87.log
+maxperf (no PMP),65,lowmem,350794,18656,3228691,5974554,9554496,10388,15824,5352,results/logs/ibex-maxperf_hello.log
+small (no PMP),65,lowmem,472343,18656,4345648,7840864,12659453,10388,15824,5352,results/logs/ibex-small_hello.log
+demo system (no PMP),65,lowmem,472343,18664,4345860,7840598,12659399,10388,16032,5352,results/logs/demo_hello.log
+demo system with patch (PMP locked),65,lowmem,472343,18664,4345860,7840598,12659399,10388,16080,5352,results/logs/demo-pmp_hello_pmplock.log
+demo system with patch (PMP locked),44,ref,316769,18664,4357912,4664274,9339553,37204,16572,3820,results/logs/demo-pmp_hello_pmplock_mldsa44_ref.log
+demo system with patch (PMP locked),65,ref,473579,18664,4357912,7849679,12681768,58740,16432,5352,results/logs/demo-pmp_hello_pmplock_ref.log

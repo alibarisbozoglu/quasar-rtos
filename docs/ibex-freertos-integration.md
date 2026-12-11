@@ -134,6 +134,19 @@ the right configuration. In software, PMP costs no cycles: the locked and unlock
 (Our `maxperf` comes out at 3,552 LUT against 2,914 in the T1.5 workbook. Our wrapper keeps all interrupts and
 the debug request as ports; compare the rows with each other.)
 
+**The demo system's Ibex** (`results/ibex_pmp_area_demo.csv`, reports in `results/synth/demo-pmp*`): the same flow
+with the demo system's parameters (`small` + `RegFile=FPGA`, `MHPMCounterNum=10`, `DbgTriggerEn=1`; e.g.
+`SET="RegFile=ibex_pkg::RegFileFPGA MHPMCounterNum=10 DbgTriggerEn=1 PMPEnable=1" scripts/synth_ibex.sh small`):
+
+| PMP regions | LUT | FF | Fmax | Extra LUT | Fmax change |
+|---:|---:|---:|---:|---:|---:|
+| none | 3,073 | 1,396 | 74.8 MHz | – | – |
+| 4 | 4,644 | 1,550 | 74.3 MHz | +1,571 | −0.7 % |
+| 8 | 5,986 | 1,702 | 74.5 MHz | +2,913 | −0.4 % |
+| 16 | 9,078 | 2,006 | 74.3 MHz | +6,005 | −0.7 % |
+
+Here the critical path is always the ten performance counters (DSP counters), so PMP does not change Fmax.
+
 ---
 
 ## 5. ML-DSA verification in the boot agent
@@ -246,7 +259,10 @@ can). Installing an update needs both: the agent's lock, and a reset back into t
 clears only on reset. `hw/ibex-demo-system/0001-pmp-and-software-reset.patch` adds PMP with 4 regions and a
 reset controller (writing a key to 0x80005000 resets the core and keeps RAM). It is applied to a copy at build
 time; the submodule stays unchanged. **A QUASAR SoC with a locked boot agent needs such a reset (or a
-watchdog).**
+watchdog).** The patch also doubles the RAM to 256 KiB, so the update agent can run the reference ML-DSA verify
+(about 58 KB of stack): `MLDSA_VERIFY=ref` with `platforms/ibex-demo-system/link-mldsa-ref.ld` (32 KiB agent
+code, 64 KiB agent data). ML-DSA-65: 7.85 M cycles, 58.7 KB of stack, so 64.1 KB with the package, above
+PERF-01; ML-DSA-87 does not fit into 64 KiB.
 
 ### The update cycle
 

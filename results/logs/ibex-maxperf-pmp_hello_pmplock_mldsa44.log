@@ -14,4 +14,4 @@ info controller stack high-water mark 276 words of 512
 info total 6063581 cycles, 121 ticks
 result PASS
 exit 0
-simulator rc 0 after 38 s
+simulator rc 0 after 43 s

@@ -27,7 +27,11 @@
 #include "params.h"
 #include "fips202.h"
 #include "ota_format.h"
+#ifdef AGENT_MLDSA_REF
+#include "sign.h"                                /* reference verify (agent_mldsa_ref.c), MLDSA_VERIFY=ref */
+#else
 #include "mldsa_verify_lowmem.h"
+#endif
 
 #define STACK_PAINT   0xA5A5A5A5u
 
@@ -149,8 +153,13 @@ static enum ota_reject check_package(const ota_anchor_t *anchor, const ota_packa
         return OTA_DIGEST_MISMATCH;
 
     c0 = cycles();
+#ifdef AGENT_MLDSA_REF
+    int r = crypto_sign_verify(pkg->sig, CRYPTO_BYTES, (const uint8_t *)m, sizeof *m,
+                               (const uint8_t *)OTA_CONTEXT, sizeof OTA_CONTEXT - 1, pkg->pk);
+#else
     int r = mldsa_verify_lowmem(pkg->sig, CRYPTO_BYTES, (const uint8_t *)m, sizeof *m,
                                 (const uint8_t *)OTA_CONTEXT, sizeof OTA_CONTEXT - 1, pkg->pk);
+#endif
     c->sig = cycles() - c0;
     return r == 0 ? OTA_OK : OTA_BAD_SIGNATURE;
 }

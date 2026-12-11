@@ -57,7 +57,9 @@ This is the same method as the T1.5 core evaluation.
 - This `maxperf` has 3,552 LUT, while the T1.5 workbook (colleague's run) has 2,914 at a similar Fmax (84.1 MHz).
   The wrapper here keeps all interrupts and the debug request as ports. Compare the rows with each other, not
   with the workbook.
-- Data: `results/ibex_pmp_area.csv`, Vivado reports in `results/synth/`. Power (`power_route.rpt`) is vectorless,
+- Data: `results/ibex_pmp_area.csv`, Vivado reports in `results/synth/`. The demo system's Ibex configuration
+  (0/4/8/16 regions: +1,571 LUT for 4, Fmax 74.3–74.8 MHz, limited by its performance counters):
+  `results/ibex_pmp_area_demo.csv`. Power (`power_route.rpt`) is vectorless,
   at the 200 MHz constraint.
 
 ### Secure boot: ML-DSA verify in the boot agent (T1.2 AUTH-01..05, PERF-01, PERF-02)
@@ -171,7 +173,19 @@ installed update needs both: the lock, and a reset back into the agent (a locked
 `hw/ibex-demo-system/0001-pmp-and-software-reset.patch` adds them: PMP with 4 regions, and a reset controller at
 0x80005000 that resets the core when the key 0x5A5A0001 is written, keeping RAM and peripherals. The patch is
 applied to a copy (`scripts/build_sim.sh demo-pmp`); the submodule stays unchanged. **A QUASAR SoC with a
-locked boot agent needs such a software-triggered reset (or a watchdog).**
+locked boot agent needs such a software-triggered reset (or a watchdog).** The patch also doubles the RAM to
+256 KiB (64 of the XC7A100T's 135 block RAMs; it would not fit on an A35T), for the variant below.
+
+**Reference ML-DSA verify in the update agent (`MLDSA_VERIFY=ref`, demo system only).** The pq-crystals
+reference verify (`lib/boot-agent/agent_mldsa_ref.c`, the reference code unchanged) instead of the low-memory one.
+It needs about 58 KB of stack, so `platforms/ibex-demo-system/link-mldsa-ref.ld` gives the update agent 32 KiB
+for code and 64 KiB for data in the 256 KiB of the patched system (same layout as above up to 0x114000, then
+package 0x114000, anchor 0x116000, stack 0x117000, agent code 0x118000, agent data 0x120000). Built and run as
+`scripts/build.sh ibex-demo-system hello PMP_LOCK=1 MLDSA_VERIFY=ref` and
+`PMP_LOCK=1 MLDSA_VERIFY=ref scripts/run_sim.sh hello demo-pmp`. Results (`results/ota_boot.csv`, verify `ref`):
+ML-DSA-65 verify 7.85 M cycles, update agent stack 58.7 KB (+ 5.4 KB package: above the 50 kB of PERF-01);
+ML-DSA-44 37.2 KB of stack; ML-DSA-87 overflows the 64 KiB region (the update agent traps, expected in
+`run_all.sh`). Isolation 14/14 and all five tamper modes as with the low-memory verify.
 
 The update cycle (`apps/ota-update`, `scripts/run_ota.sh`, host side `tools/ota-send/send_update.py`):
 

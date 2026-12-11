@@ -5,7 +5,8 @@
 #          demo, demo-pmp:      Ibex demo system, stock or with hw/ibex-demo-system patches (PMP, reset)
 #                               (build: scripts/build.sh ibex-demo-system <app>)
 #        PMP_LOCK=1 run_sim.sh <app> maxperf-pmp      runs the PMP_LOCK build of the app
-#        PMP_LOCK, DILITHIUM_MODE, OTA_SVN and OTA_TAMPER select the build variant, as in mk/boot-agent.mk
+#        PMP_LOCK, DILITHIUM_MODE, MLDSA_VERIFY, OTA_SVN and OTA_TAMPER select the build variant, as in
+#        mk/boot-agent.mk
 # log: $OUT/run/<ibex-config|demo>_<app>[_variant].log (program output, UART output on the demo system, and
 #      the simulator's exit status, which is 0 also when a test fails); the end is printed
 . "$(dirname "$0")/env.sh"
@@ -22,6 +23,7 @@ fi
 V=
 [ "${PMP_LOCK:-0}" = 1 ] && V=-pmplock
 case "${DILITHIUM_MODE:-3}" in 2) V=$V-mldsa44;; 5) V=$V-mldsa87;; esac
+[ "${MLDSA_VERIFY:-lowmem}" = ref ] && V=$V-ref
 [ "${OTA_SVN:-1}" != 1 ] && V=$V-svn$OTA_SVN
 [ "${OTA_TAMPER:-none}" != none ] && V=$V-tamper-$OTA_TAMPER
 S=$(echo "$V" | tr '-' '_')

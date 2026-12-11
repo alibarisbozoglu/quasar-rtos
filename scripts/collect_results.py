@@ -40,6 +40,10 @@ APP_LOGS = [
     ("ibex-maxperf-pmp_isolation", "ibex-simple-system", "maxperf-pmp", "isolation"),
     ("ibex-maxperf-pmp_isolation_pmplock", "ibex-simple-system-pmplock", "maxperf-pmp", "isolation"),
     ("demo-pmp_isolation_pmplock", "ibex-demo-system-pmplock", "demo-pmp", "isolation"),
+    # reference ML-DSA verify in the update agent (MLDSA_VERIFY=ref, 256 KiB demo system)
+    ("demo-pmp_hello_pmplock_ref", "ibex-demo-system-pmplock-ref", "demo-pmp", "hello"),
+    ("demo-pmp_isolation_ref", "ibex-demo-system-ref", "demo-pmp", "isolation"),
+    ("demo-pmp_isolation_pmplock_ref", "ibex-demo-system-pmplock-ref", "demo-pmp", "isolation"),
 ]
 
 
@@ -71,21 +75,23 @@ def agent_lines(t):
 
 def ota_boot():
     runs = [
-        ("maxperf-pmp (PMP locked)", "ibex-maxperf-pmp_hello_pmplock_mldsa44"),
-        ("maxperf-pmp (PMP locked)", "ibex-maxperf-pmp_hello_pmplock"),
-        ("maxperf-pmp (PMP locked)", "ibex-maxperf-pmp_hello_pmplock_mldsa87"),
-        ("maxperf (no PMP)", "ibex-maxperf_hello"),
-        ("small (no PMP)", "ibex-small_hello"),
-        ("demo system (no PMP)", "demo_hello"),
-        ("demo system with patch (PMP locked)", "demo-pmp_hello_pmplock"),
+        ("maxperf-pmp (PMP locked)", "lowmem", "ibex-maxperf-pmp_hello_pmplock_mldsa44"),
+        ("maxperf-pmp (PMP locked)", "lowmem", "ibex-maxperf-pmp_hello_pmplock"),
+        ("maxperf-pmp (PMP locked)", "lowmem", "ibex-maxperf-pmp_hello_pmplock_mldsa87"),
+        ("maxperf (no PMP)", "lowmem", "ibex-maxperf_hello"),
+        ("small (no PMP)", "lowmem", "ibex-small_hello"),
+        ("demo system (no PMP)", "lowmem", "demo_hello"),
+        ("demo system with patch (PMP locked)", "lowmem", "demo-pmp_hello_pmplock"),
+        ("demo system with patch (PMP locked)", "ref", "demo-pmp_hello_pmplock_mldsa44_ref"),
+        ("demo system with patch (PMP locked)", "ref", "demo-pmp_hello_pmplock_ref"),
     ]
     rows = []
-    for core, log in runs:
+    for core, verify, log in runs:
         if not has(log):
             continue
         a, c, m = agent_lines(text(log))
-        rows.append([core, a[1], c[1], a[3], c[2], c[3], c[4], m[1], m[2], m[3], f"results/logs/{log}.log"])
-    write("ota_boot.csv", ["core", "ml_dsa", "key_hash_cycles", "image_bytes", "image_digest_cycles",
+        rows.append([core, a[1], verify, c[1], a[3], c[2], c[3], c[4], m[1], m[2], m[3], f"results/logs/{log}.log"])
+    write("ota_boot.csv", ["core", "ml_dsa", "verify", "key_hash_cycles", "image_bytes", "image_digest_cycles",
                            "mldsa_verify_cycles", "total_cycles", "agent_stack_peak_bytes",
                            "agent_code_const_bytes", "package_bytes", "source"], rows)
 

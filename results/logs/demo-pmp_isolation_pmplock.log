@@ -21,4 +21,4 @@ check sweep_agent_code ok    4096 words x load+store: 4096 refused, 0 wrong, 393
 check sweep_agent_data ok    4096 words x load+store: 8192 refused, 0 wrong, 450 cycles per access
 result PASS
 exit 0
-simulator rc 0 after 41 s
+simulator rc 0 after 55 s

@@ -27,6 +27,16 @@ PMP_LOCK=1 | ibex-simple-system | mldsa-verify | maxperf-pmp
  | ibex-demo-system | hello | demo
 PMP_LOCK=1 | ibex-demo-system | hello | demo-pmp
 PMP_LOCK=1 | ibex-demo-system | isolation | demo-pmp
+PMP_LOCK=1 MLDSA_VERIFY=ref | ibex-demo-system | hello | demo-pmp
+PMP_LOCK=1 MLDSA_VERIFY=ref DILITHIUM_MODE=2 | ibex-demo-system | hello | demo-pmp
+PMP_LOCK=1 MLDSA_VERIFY=ref DILITHIUM_MODE=5 | ibex-demo-system | hello | demo-pmp
+MLDSA_VERIFY=ref | ibex-demo-system | isolation | demo-pmp
+PMP_LOCK=1 MLDSA_VERIFY=ref | ibex-demo-system | isolation | demo-pmp
+PMP_LOCK=1 MLDSA_VERIFY=ref OTA_TAMPER=image | ibex-demo-system | hello | demo-pmp
+PMP_LOCK=1 MLDSA_VERIFY=ref OTA_TAMPER=signature | ibex-demo-system | hello | demo-pmp
+PMP_LOCK=1 MLDSA_VERIFY=ref OTA_TAMPER=manifest | ibex-demo-system | hello | demo-pmp
+PMP_LOCK=1 MLDSA_VERIFY=ref OTA_TAMPER=key | ibex-demo-system | hello | demo-pmp
+PMP_LOCK=1 MLDSA_VERIFY=ref OTA_TAMPER=rollback | ibex-demo-system | hello | demo-pmp
 "
 mkdir -p "$OUT/run"; touch "$OUT/run/.run_all_start"     # only logs written after this are collected
 echo "$RUNS" | while IFS='|' read -r vars plat app model; do
@@ -48,6 +58,7 @@ find "$OUT/run" -maxdepth 1 -name '*.log' -newer "$OUT/run/.run_all_start" | whi
   cp "$f" results/logs/
 done
 grep -L "result PASS\|agent REJECT\|result REJECTED" results/logs/*.log | sed 's/^/no PASS or REJECT line: /'
+# expected: demo-pmp_hello_pmplock_mldsa87_ref (the reference ML-DSA-87 verify overflows the 64 KiB agent region)
 grep -l "result FAIL" results/logs/*.log | sed 's/^/FAIL (expected only for the unprotected isolation runs): /'
 
 python3 "$ROOT/scripts/collect_results.py"

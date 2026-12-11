@@ -31,4 +31,4 @@ check sweep_agent_code FAIL  8192 words x load+store: 0 refused, 8192 wrong from
 check sweep_agent_data FAIL  8192 words x load+store: 0 refused, 16384 wrong from 0x001f0000, 245 cycles per access
 result FAIL
 exit 1
-simulator rc 0 after 54 s
+simulator rc 0 after 58 s

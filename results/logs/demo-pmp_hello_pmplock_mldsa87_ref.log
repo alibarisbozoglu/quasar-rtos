@@ -1,0 +1,2 @@
+agent TRAP mcause=2 mepc=0x0011bea6 mtval=0x00000000
+simulator rc 0 after 13 s

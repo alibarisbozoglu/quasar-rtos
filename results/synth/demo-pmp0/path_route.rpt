@@ -1,0 +1,121 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Fri Dec 11 11:21:08 2026
+| Host         : fedora running 64-bit unknown
+| Command      : report_timing -max_paths 1 -nworst 1 -file /home/baris/gstl/quasar-rtos/build/synth/small-RegFileibex_pkg::RegFileFPGA-MHPMCounterNum10-DbgTriggerEn1-PMPEnable0/path_route.rpt
+| Design       : ibex_ooc_top
+| Device       : 7a100t-ftg256
+| Speed File   : -2  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (VIOLATED) :        -8.362ns  (required time - arrival time)
+  Source:                 u_core/u_ibex_core/if_stage_i/g_instr_rdata_nr.instr_rdata_id_o_reg[13]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_core/u_ibex_core/cs_registers_i/gen_cntrs[9].gen_imp.mcounters_variable_i/g_cnt_dsp.counter_q_reg[20]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
+  Data Path Delay:        13.242ns  (logic 5.201ns (39.276%)  route 8.041ns (60.724%))
+  Logic Levels:           23  (CARRY4=6 DSP48E1=1 LUT2=2 LUT3=2 LUT4=1 LUT5=3 LUT6=8)
+  Clock Path Skew:        -0.054ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.228ns = ( 7.228 - 5.000 ) 
+    Source Clock Delay      (SCD):    2.399ns
+    Clock Pessimism Removal (CPR):    0.117ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk_i
+                         net (fo=1, unset)            0.787     0.787    u_core/core_clock_gate_i/clk_i
+    BUFGCTRL_X0Y16       BUFGCTRL (Prop_bufgctrl_I0_O)
+                                                      0.081     0.868 r  u_core/core_clock_gate_i/gen_gate.gen_bufgce.u_bufgce/O
+                         net (fo=1483, routed)        1.531     2.399    u_core/u_ibex_core/if_stage_i/clk
+    SLICE_X22Y37         FDRE                                         r  u_core/u_ibex_core/if_stage_i/g_instr_rdata_nr.instr_rdata_id_o_reg[13]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X22Y37         FDRE (Prop_fdre_C_Q)         0.379     2.778 f  u_core/u_ibex_core/if_stage_i/g_instr_rdata_nr.instr_rdata_id_o_reg[13]/Q
+                         net (fo=46, routed)          0.747     3.525    u_core/u_ibex_core/if_stage_i/gen_prefetch_buffer.prefetch_buffer_i/fifo_i/debug_mode_q_i_6_0[8]
+    SLICE_X15Y37         LUT2 (Prop_lut2_I0_O)        0.105     3.630 f  u_core/u_ibex_core/if_stage_i/gen_prefetch_buffer.prefetch_buffer_i/fifo_i/id_fsm_q_i_6/O
+                         net (fo=5, routed)           0.391     4.021    u_core/u_ibex_core/if_stage_i/gen_prefetch_buffer.prefetch_buffer_i_n_172
+    SLICE_X18Y37         LUT6 (Prop_lut6_I0_O)        0.105     4.126 r  u_core/u_ibex_core/if_stage_i/counter_upd_i_243/O
+                         net (fo=1, routed)           0.382     4.508    u_core/u_ibex_core/if_stage_i/counter_upd_i_243_n_0
+    SLICE_X18Y35         LUT6 (Prop_lut6_I0_O)        0.105     4.613 f  u_core/u_ibex_core/if_stage_i/counter_upd_i_146/O
+                         net (fo=8, routed)           0.491     5.104    u_core/u_ibex_core/if_stage_i/counter_upd_i_146_n_0
+    SLICE_X18Y34         LUT2 (Prop_lut2_I0_O)        0.105     5.209 f  u_core/u_ibex_core/if_stage_i/adder_result_ext_o_carry__6_i_24/O
+                         net (fo=30, routed)          0.775     5.984    u_core/u_ibex_core/if_stage_i/adder_result_ext_o_carry__6_i_24_n_0
+    SLICE_X17Y31         LUT5 (Prop_lut5_I4_O)        0.105     6.089 r  u_core/u_ibex_core/if_stage_i/adder_result_ext_o_carry__0_i_12/O
+                         net (fo=9, routed)           0.329     6.418    u_core/u_ibex_core/ex_block_i/gen_multdiv_fast.multdiv_i/alu_operand_a_ex[3]
+    SLICE_X17Y31         LUT6 (Prop_lut6_I5_O)        0.105     6.523 r  u_core/u_ibex_core/ex_block_i/gen_multdiv_fast.multdiv_i/adder_result_ext_o_carry__0_i_4/O
+                         net (fo=2, routed)           0.482     7.005    u_core/u_ibex_core/if_stage_i/addr_last_q_reg[30][3]
+    SLICE_X16Y33         LUT5 (Prop_lut5_I1_O)        0.105     7.110 r  u_core/u_ibex_core/if_stage_i/adder_result_ext_o_carry__0_i_8/O
+                         net (fo=1, routed)           0.000     7.110    u_core/u_ibex_core/ex_block_i/alu_i/addr_last_q_reg[6][0]
+    SLICE_X16Y33         CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.440     7.550 r  u_core/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__0/CO[3]
+                         net (fo=1, routed)           0.000     7.550    u_core/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__0_n_0
+    SLICE_X16Y34         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.648 r  u_core/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__1/CO[3]
+                         net (fo=1, routed)           0.000     7.648    u_core/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__1_n_0
+    SLICE_X16Y35         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.746 r  u_core/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__2/CO[3]
+                         net (fo=1, routed)           0.000     7.746    u_core/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__2_n_0
+    SLICE_X16Y36         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.844 r  u_core/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__3/CO[3]
+                         net (fo=1, routed)           0.000     7.844    u_core/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__3_n_0
+    SLICE_X16Y37         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.942 r  u_core/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__4/CO[3]
+                         net (fo=1, routed)           0.000     7.942    u_core/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__4_n_0
+    SLICE_X16Y38         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.214     8.156 f  u_core/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__5/O[2]
+                         net (fo=8, routed)           0.753     8.908    u_core/u_ibex_core/ex_block_i/alu_i/gen_intermediate_val_reg[0].imd_val_q_reg[0][26][2]
+    SLICE_X19Y39         LUT4 (Prop_lut4_I2_O)        0.253     9.161 r  u_core/u_ibex_core/ex_block_i/alu_i/FSM_sequential_md_state_q[2]_i_12/O
+                         net (fo=1, routed)           0.224     9.385    u_core/u_ibex_core/ex_block_i/alu_i/FSM_sequential_md_state_q[2]_i_12_n_0
+    SLICE_X19Y40         LUT5 (Prop_lut5_I4_O)        0.105     9.490 r  u_core/u_ibex_core/ex_block_i/alu_i/FSM_sequential_md_state_q[2]_i_11/O
+                         net (fo=1, routed)           0.232     9.722    u_core/u_ibex_core/ex_block_i/alu_i/FSM_sequential_md_state_q[2]_i_11_n_0
+    SLICE_X19Y42         LUT6 (Prop_lut6_I5_O)        0.105     9.827 r  u_core/u_ibex_core/ex_block_i/alu_i/FSM_sequential_md_state_q[2]_i_8/O
+                         net (fo=1, routed)           0.113     9.940    u_core/u_ibex_core/ex_block_i/alu_i/FSM_sequential_md_state_q[2]_i_8_n_0
+    SLICE_X19Y42         LUT6 (Prop_lut6_I5_O)        0.105    10.045 r  u_core/u_ibex_core/ex_block_i/alu_i/FSM_sequential_md_state_q[2]_i_4/O
+                         net (fo=6, routed)           0.251    10.296    u_core/u_ibex_core/if_stage_i/gen_prefetch_buffer.prefetch_buffer_i/fifo_i/alu_is_equal_result
+    SLICE_X18Y41         LUT6 (Prop_lut6_I4_O)        0.105    10.401 f  u_core/u_ibex_core/if_stage_i/gen_prefetch_buffer.prefetch_buffer_i/fifo_i/instr_valid_id_q_i_7/O
+                         net (fo=3, routed)           0.243    10.644    u_core/u_ibex_core/if_stage_i/gen_prefetch_buffer.prefetch_buffer_i/fifo_i/id_fsm_q_reg
+    SLICE_X23Y41         LUT6 (Prop_lut6_I2_O)        0.105    10.749 r  u_core/u_ibex_core/if_stage_i/gen_prefetch_buffer.prefetch_buffer_i/fifo_i/g_instr_rdata_nr.instr_rdata_id_o[31]_i_14/O
+                         net (fo=6, routed)           0.243    10.992    u_core/u_ibex_core/if_stage_i/csr_op_en
+    SLICE_X23Y41         LUT3 (Prop_lut3_I1_O)        0.105    11.097 f  u_core/u_ibex_core/if_stage_i/counter_upd_i_5/O
+                         net (fo=21, routed)          0.432    11.529    u_core/u_ibex_core/if_stage_i/counter_upd_i_5_n_0
+    SLICE_X19Y41         LUT3 (Prop_lut3_I0_O)        0.105    11.634 f  u_core/u_ibex_core/if_stage_i/counter_upd_i_38/O
+                         net (fo=34, routed)          0.574    12.208    u_core/u_ibex_core/if_stage_i/counter_upd_i_38_n_0
+    SLICE_X14Y36         LUT6 (Prop_lut6_I0_O)        0.105    12.313 r  u_core/u_ibex_core/if_stage_i/counter_upd_i_2__6/O
+                         net (fo=2, routed)           0.742    13.055    u_core/u_ibex_core/cs_registers_i/gen_cntrs[9].gen_imp.mcounters_variable_i/counter_upd_0[0]
+    DSP48_X0Y10          DSP48E1 (Prop_dsp48e1_OPMODE[1]_P[20])
+                                                      1.948    15.003 r  u_core/u_ibex_core/cs_registers_i/gen_cntrs[9].gen_imp.mcounters_variable_i/counter_upd/P[20]
+                         net (fo=1, routed)           0.638    15.641    u_core/u_ibex_core/cs_registers_i/gen_cntrs[9].gen_imp.mcounters_variable_i/counter_upd_n_85
+    SLICE_X10Y25         FDRE                                         r  u_core/u_ibex_core/cs_registers_i/gen_cntrs[9].gen_imp.mcounters_variable_i/g_cnt_dsp.counter_q_reg[20]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        5.000     5.000 r  <hidden>
+                                                      0.000     5.000 r  clk_i
+                         net (fo=1, unset)            0.748     5.748    u_core/core_clock_gate_i/clk_i
+    BUFGCTRL_X0Y16       BUFGCTRL (Prop_bufgctrl_I0_O)
+                                                      0.077     5.825 r  u_core/core_clock_gate_i/gen_gate.gen_bufgce.u_bufgce/O
+                         net (fo=1483, routed)        1.403     7.228    u_core/u_ibex_core/cs_registers_i/gen_cntrs[9].gen_imp.mcounters_variable_i/clk
+    SLICE_X10Y25         FDRE                                         r  u_core/u_ibex_core/cs_registers_i/gen_cntrs[9].gen_imp.mcounters_variable_i/g_cnt_dsp.counter_q_reg[20]/C
+                         clock pessimism              0.117     7.345    <hidden>
+                         clock uncertainty           -0.035     7.310    <hidden>
+    SLICE_X10Y25         FDRE (Setup_fdre_C_D)       -0.031     7.279    u_core/u_ibex_core/cs_registers_i/gen_cntrs[9].gen_imp.mcounters_variable_i/g_cnt_dsp.counter_q_reg[20]
+  -------------------------------------------------------------------
+                         required time                          7.279    <hidden>
+                         arrival time                         -15.641    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -8.362    <hidden>
+
+
+
+

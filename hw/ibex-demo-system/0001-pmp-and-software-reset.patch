@@ -1,6 +1,16 @@
 --- a/rtl/system/ibex_demo_system.sv	2026-07-16 19:58:51.000000000 +0300
-+++ b/rtl/system/ibex_demo_system.sv	2026-12-10 17:44:01.267124442 +0300
-@@ -71,6 +71,12 @@
++++ b/rtl/system/ibex_demo_system.sv	2026-12-11 11:28:13.718319724 +0300
+@@ -38,7 +38,8 @@
+   input  logic        td_i,     // JTAG test data input pad
+   output logic        td_o      // JTAG test data output pad
+ );
+-  localparam logic [31:0] MEM_SIZE      = 128 * 1024; // 128 KiB
++  // QUASAR: 256 KiB, so the update agent can run the reference ML-DSA verify (about 58 KB of stack)
++  localparam logic [31:0] MEM_SIZE      = 256 * 1024; // 256 KiB
+   localparam logic [31:0] MEM_START     = 32'h00100000;
+   localparam logic [31:0] MEM_MASK      = ~(MEM_SIZE-1);
+ 
+@@ -71,6 +72,12 @@
    parameter logic [31:0] SIM_CTRL_START = 32'h20000;
    parameter logic [31:0] SIM_CTRL_MASK  = ~(SIM_CTRL_SIZE-1);
  
@@ -13,7 +23,7 @@
    // Debug functionality is optional.
    localparam bit DBG = 1;
    localparam int unsigned DbgHwBreakNum = (DBG == 1) ?    2 :    0;
-@@ -89,10 +95,11 @@
+@@ -89,10 +96,11 @@
      Timer,
      Spi,
      SimCtrl,
@@ -26,7 +36,7 @@
    localparam int NrHosts   = DBG ? 2 : 1;
  
    // Interrupts.
-@@ -164,6 +171,8 @@
+@@ -164,6 +172,8 @@
    assign cfg_device_addr_mask[Spi]     = SPI_MASK;
    assign cfg_device_addr_base[SimCtrl] = SIM_CTRL_START;
    assign cfg_device_addr_mask[SimCtrl] = SIM_CTRL_MASK;
@@ -35,7 +45,7 @@
  
    if (DBG) begin : g_dbg_device_cfg
      assign cfg_device_addr_base[DbgDev] = DEBUG_START;
-@@ -178,6 +187,7 @@
+@@ -178,6 +188,7 @@
    assign device_err[Uart]    = 1'b0;
    assign device_err[Spi]     = 1'b0;
    assign device_err[SimCtrl] = 1'b0;
@@ -43,7 +53,7 @@
  
    bus #(
      .NrDevices    ( NrDevices ),
-@@ -231,7 +241,33 @@
+@@ -231,7 +242,33 @@
  
    assign core_instr_rdata = core_instr_sel_dbg ? dbg_device_rdata : mem_instr_rdata;
  
@@ -78,7 +88,7 @@
  
    ibex_top #(
      .RegFile         ( RegFile                                 ),
-@@ -241,7 +277,11 @@
+@@ -241,7 +278,11 @@
      .DbgTriggerEn    ( DbgTriggerEn                            ),
      .DbgHwBreakNum   ( DbgHwBreakNum                           ),
      .DmHaltAddr      ( DEBUG_START + dm::HaltAddress[31:0]     ),
