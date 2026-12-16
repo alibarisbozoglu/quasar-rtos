@@ -396,5 +396,5 @@ scripts/run_all.sh
 - **A new core or board:** create `platforms/<name>/` with the same files as `ibex-demo-system` (including
   `agent_console.c` and a `link.ld` with the agent regions and object patterns), include `mk/boot-agent.mk`
   from its `platform.mk`, and add its simulator or board to `scripts/run_sim.sh`.
-- **Zephyr:** planned as a west workspace under `third_party/`, using its own board files per platform. Its
-  workspace is large, so it should live on another disk.
+- **Zephyr:** runs on the Ibex demo system (minimal test, no user mode yet); see [zephyr/README.md](zephyr/README.md).
+  A new app is a directory under `zephyr/apps/`, a new core needs its own SoC and board under `zephyr/`.

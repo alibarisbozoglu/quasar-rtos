@@ -1,0 +1,7 @@
+config UART_IBEX_DEMO
+	bool "Ibex demo system UART"
+	default y
+	depends on SERIAL && DT_HAS_LOWRISC_IBEX_DEMO_UART_ENABLED
+	select SERIAL_HAS_DRIVER
+	help
+	  Polled driver for the Ibex demo system UART. The baud rate is fixed in the RTL (115,200).

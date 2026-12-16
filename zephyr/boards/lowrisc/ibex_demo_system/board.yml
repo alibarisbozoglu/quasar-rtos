@@ -1,0 +1,6 @@
+board:
+  name: ibex_demo_system
+  full_name: Ibex demo system
+  vendor: lowrisc
+  socs:
+  - name: ibex_demo_system

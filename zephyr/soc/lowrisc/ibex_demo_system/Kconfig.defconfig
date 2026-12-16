@@ -1,0 +1,14 @@
+if SOC_IBEX_DEMO_SYSTEM
+
+config SYS_CLOCK_HW_CYCLES_PER_SEC
+	default 50000000
+
+# 0-15 standard interrupts (7 = machine timer), 16-30 Ibex fast interrupts (16 = UART)
+config NUM_IRQS
+	default 32
+
+# boot_header.S comes first in the image
+config ROM_START_OFFSET
+	default 0x100
+
+endif

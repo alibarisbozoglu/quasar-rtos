@@ -1,0 +1,63 @@
+/* Ibex demo system (third_party/ibex-demo-system/rtl/system/ibex_demo_system.sv) */
+#include <freq.h>
+
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+	compatible = "lowrisc,ibex-demo-system";
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		timebase-frequency = <DT_FREQ_M(50)>;
+
+		cpu@0 {
+			device_type = "cpu";
+			reg = <0>;
+			status = "okay";
+			compatible = "lowrisc,ibex", "riscv";
+			clock-frequency = <DT_FREQ_M(50)>;
+			riscv,isa-base = "rv32i";
+			riscv,isa-extensions = "i", "m", "c", "zicsr", "zifencei";
+
+			hlic: interrupt-controller {
+				#interrupt-cells = <1>;
+				interrupt-controller;
+				compatible = "riscv,cpu-intc";
+			};
+		};
+	};
+
+	soc {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		compatible = "simple-bus";
+		ranges;
+
+		/* 128 KiB in the stock system, used for code and data; the core boots at +0x80 */
+		ram0: memory@100000 {
+			device_type = "memory";
+			reg = <0x100000 0x20000>;
+		};
+
+		uart0: serial@80001000 {
+			compatible = "lowrisc,ibex-demo-uart";
+			reg = <0x80001000 0x1000>;
+			status = "disabled";
+		};
+
+		/* counts clock cycles */
+		mtimer: timer@80002000 {
+			compatible = "riscv,machine-timer";
+			reg = <0x80002000 0x8>, <0x80002008 0x8>;
+			reg-names = "mtime", "mtimecmp";
+			interrupts-extended = <&hlic 7>;
+		};
+
+		sim_ctrl: sim-ctrl@20000 {
+			compatible = "lowrisc,ibex-sim-ctrl";
+			reg = <0x20000 0x400>;
+			status = "disabled";
+		};
+	};
+};

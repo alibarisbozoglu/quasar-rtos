@@ -1,0 +1,11 @@
+description: |
+  Simulation control block of the Ibex Verilator models. Writing 1 to offset 8 ends the simulation.
+  Exists only in simulation, not on an FPGA.
+
+compatible: "lowrisc,ibex-sim-ctrl"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true

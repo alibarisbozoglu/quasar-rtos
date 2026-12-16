@@ -1,0 +1,10 @@
+# quasar-rtos as a Zephyr module: SoC, board and UART driver for the Ibex demo system (paths relative to the
+# repository root). Used through ZEPHYR_MODULES by scripts/build_zephyr.sh; Zephyr itself is not changed.
+name: quasar-rtos
+build:
+  cmake: zephyr
+  kconfig: zephyr/Kconfig
+  settings:
+    board_root: zephyr
+    soc_root: zephyr
+    dts_root: zephyr

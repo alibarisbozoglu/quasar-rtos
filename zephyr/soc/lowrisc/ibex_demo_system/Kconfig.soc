@@ -1,0 +1,5 @@
+config SOC_IBEX_DEMO_SYSTEM
+	bool
+
+config SOC
+	default "ibex_demo_system" if SOC_IBEX_DEMO_SYSTEM

@@ -1,0 +1,1 @@
+KEEP(*(.boot_header.*))

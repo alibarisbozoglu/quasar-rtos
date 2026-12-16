@@ -1,0 +1,9 @@
+description: Ibex demo system UART (baud rate fixed in the RTL)
+
+compatible: "lowrisc,ibex-demo-uart"
+
+include: uart-controller.yaml
+
+properties:
+  reg:
+    required: true

@@ -28,6 +28,8 @@ case "${DILITHIUM_MODE:-3}" in 2) V=$V-mldsa44;; 5) V=$V-mldsa87;; esac
 [ "${OTA_TAMPER:-none}" != none ] && V=$V-tamper-$OTA_TAMPER
 S=$(echo "$V" | tr '-' '_')
 ELF=$OUT/$P$V/$A/app.elf
+# Zephyr apps: run_sim.sh zephyr-<app> demo (scripts/build_zephyr.sh <app>)
+case $A in zephyr-*) ELF=$OUT/zephyr-$P/${A#zephyr-}/zephyr/zephyr.elf;; esac
 [ -f "$ELF" ] || { echo "no $ELF (scripts/build.sh $P $A with the same variables)"; exit 1; }
 D=$OUT/run/${N}_$A$S; L=$OUT/run/${N}_$A$S.log
 mkdir -p "$D" && cd "$D" || exit 1

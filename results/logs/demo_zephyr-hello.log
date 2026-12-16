@@ -1,0 +1,16 @@
+--- uart0 ---
+*** Booting Zephyr OS build v4.5.0 ***
+Zephyr 4.5.0 on ibex_demo_system, tick 1000 Hz = 50000 cycles
+check tick     ok    50 ticks = 50 ticks, 2499712 cycles (expected 2500000)
+info idle: core clock on for 2881 cycles of 50 idle ticks, asleep for the rest
+check queue    ok    20 of 20 values in order
+check timer    ok    fired after 8 ticks (period 7)
+check preempt  ok    higher-priority thread ran before the give returned
+bench sem_round_trip cycles 4758 instret 2328  (per round trip, 1000 runs, 2 switches)
+check slice    ok    20 ticks: 52923 / 48297 iterations
+check mutex    ok    counter 1000 (expected 1000)
+info main stack unused 1532 of 2048 bytes
+result PASS
+exit 0
+--- end uart0 ---
+simulator rc 0 after 29 s

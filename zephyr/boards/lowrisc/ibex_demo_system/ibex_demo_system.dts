@@ -1,0 +1,22 @@
+/dts-v1/;
+
+#include <lowrisc/ibex_demo_system.dtsi>
+
+/ {
+	model = "Ibex demo system";
+
+	chosen {
+		zephyr,console = &uart0;
+		zephyr,sram = &ram0;
+	};
+};
+
+&uart0 {
+	status = "okay";
+	current-speed = <115200>;
+};
+
+/* Verilator model only */
+&sim_ctrl {
+	status = "okay";
+};

@@ -1,0 +1,1 @@
+add_subdirectory_ifdef(CONFIG_UART_IBEX_DEMO drivers/serial)
