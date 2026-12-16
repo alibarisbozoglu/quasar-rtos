@@ -84,6 +84,7 @@ def ota_boot():
         ("demo system with patch (PMP locked)", "lowmem", "demo-pmp_hello_pmplock"),
         ("demo system with patch (PMP locked)", "ref", "demo-pmp_hello_pmplock_mldsa44_ref"),
         ("demo system with patch (PMP locked)", "ref", "demo-pmp_hello_pmplock_ref"),
+        ("demo system with patch (PMP locked)", "ref", "demo-pmp_hello_pmplock_mldsa87_ref"),
     ]
     rows = []
     for core, verify, log in runs:

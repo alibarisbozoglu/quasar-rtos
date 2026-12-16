@@ -58,7 +58,6 @@ find "$OUT/run" -maxdepth 1 -name '*.log' -newer "$OUT/run/.run_all_start" | whi
   cp "$f" results/logs/
 done
 grep -L "result PASS\|agent REJECT\|result REJECTED" results/logs/*.log | sed 's/^/no PASS or REJECT line: /'
-# expected: demo-pmp_hello_pmplock_mldsa87_ref (the reference ML-DSA-87 verify overflows the 64 KiB agent region)
 grep -l "result FAIL" results/logs/*.log | sed 's/^/FAIL (expected only for the unprotected isolation runs): /'
 
 python3 "$ROOT/scripts/collect_results.py"

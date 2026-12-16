@@ -6,4 +6,4 @@ bench verify_reference cycles 7877896 stack 58492 bytes  valid->0 tampered->-1 (
 bench verify_lowmem cycles 7878050 stack 10364 bytes  valid->0 tampered->-1 (tampered: 7877530 cycles)
 result PASS
 exit 0
-simulator rc 0 after 118 s
+simulator rc 0 after 115 s

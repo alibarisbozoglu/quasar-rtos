@@ -9,8 +9,8 @@
  *   0x116000  anchor      1 KiB  trust anchor                             PMP entry 0: locked R
  *   0x117000  stack       4 KiB  main()'s stack, then the interrupt stack (__freertos_irq_stack_top)
  *   0x118000  agent_text 32 KiB  boot agent code and constants            PMP entry 1: locked R X
- *   0x120000  agent      64 KiB  boot agent data, device secret, stack    PMP entry 2: locked ---
- *   0x130000                     end (64 KiB of the 256 KiB unused)
+ *   0x120000  agent     128 KiB  boot agent data, device secret, stack    PMP entry 2: locked ---
+ *   0x140000                     end of RAM (the ML-DSA-87 reference verify needs more than 64 KiB)
  *
  * Each PMP region is aligned to its size (one NAPOT entry each). Reset runs the boot agent first
  * (lib/boot-agent/agent_start.S), which verifies the image and jumps to reset_handler (startup.S). Agent
@@ -29,9 +29,10 @@ MEMORY
     anchor     : ORIGIN = 0x00116000, LENGTH = 0x00400   /*  1 KiB */
     stack      : ORIGIN = 0x00117000, LENGTH = 0x01000   /*  4 KiB */
     agent_text : ORIGIN = 0x00118000, LENGTH = 0x08000   /* 32 KiB */
-    agent      : ORIGIN = 0x00120000, LENGTH = 0x10000   /* 64 KiB */
+    agent      : ORIGIN = 0x00120000, LENGTH = 0x20000   /* 128 KiB */
 }
 
+_ram_end                  = ORIGIN(agent) + LENGTH(agent);   /* = 0x140000, end of the 256 KiB (apps/isolation) */
 _stack_start              = ORIGIN(stack) + LENGTH(stack);
 __freertos_irq_stack_top  = _stack_start;
 _heap_end                 = ORIGIN(staging);

@@ -11,7 +11,7 @@
 DILITHIUM_MODE ?= 3
 DILITHIUM_REF  := $(ROOT)/third_party/dilithium/ref
 # MLDSA_VERIFY: lowmem (lib/mldsa-lowmem, about 10 KB of stack) or ref (the pq-crystals reference verify,
-# about 58 KB of stack; needs a platform with a larger agent region, see platforms/ibex-demo-system/platform.mk)
+# about 58 KB of stack for ML-DSA-65; needs a platform with a larger agent region, see platforms/ibex-demo-system/platform.mk)
 MLDSA_VERIFY   ?= lowmem
 ifeq ($(MLDSA_VERIFY),ref)
 AGENT_VERIFY_SRCS := $(ROOT)/lib/boot-agent/agent_mldsa_ref.c

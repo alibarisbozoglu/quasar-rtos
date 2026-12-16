@@ -8,3 +8,4 @@ demo system (no PMP),65,lowmem,472343,18664,4345860,7840598,12659399,10388,16032
 demo system with patch (PMP locked),65,lowmem,472343,18664,4345860,7840598,12659399,10388,16080,5352,results/logs/demo-pmp_hello_pmplock.log
 demo system with patch (PMP locked),44,ref,316769,18664,4357912,4664274,9339553,37204,16572,3820,results/logs/demo-pmp_hello_pmplock_mldsa44_ref.log
 demo system with patch (PMP locked),65,ref,473579,18664,4357912,7849679,12681768,58740,16432,5352,results/logs/demo-pmp_hello_pmplock_ref.log
+demo system with patch (PMP locked),87,ref,628733,18664,4345861,13358444,18333622,93588,16496,7308,results/logs/demo-pmp_hello_pmplock_mldsa87_ref.log

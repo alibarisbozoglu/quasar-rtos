@@ -179,13 +179,13 @@ locked boot agent needs such a software-triggered reset (or a watchdog).** The p
 **Reference ML-DSA verify in the update agent (`MLDSA_VERIFY=ref`, demo system only).** The pq-crystals
 reference verify (`lib/boot-agent/agent_mldsa_ref.c`, the reference code unchanged) instead of the low-memory one.
 It needs about 58 KB of stack, so `platforms/ibex-demo-system/link-mldsa-ref.ld` gives the update agent 32 KiB
-for code and 64 KiB for data in the 256 KiB of the patched system (same layout as above up to 0x114000, then
+for code and 128 KiB for data (up to the end of RAM, 0x140000) in the 256 KiB of the patched system (same layout as above up to 0x114000, then
 package 0x114000, anchor 0x116000, stack 0x117000, agent code 0x118000, agent data 0x120000). Built and run as
 `scripts/build.sh ibex-demo-system hello PMP_LOCK=1 MLDSA_VERIFY=ref` and
 `PMP_LOCK=1 MLDSA_VERIFY=ref scripts/run_sim.sh hello demo-pmp`. Results (`results/ota_boot.csv`, verify `ref`):
 ML-DSA-65 verify 7.85 M cycles, update agent stack 58.7 KB (+ 5.4 KB package: above the 50 kB of PERF-01);
-ML-DSA-44 37.2 KB of stack; ML-DSA-87 overflows the 64 KiB region (the update agent traps, expected in
-`run_all.sh`). Isolation 14/14 and all five tamper modes as with the low-memory verify.
+ML-DSA-44 4.66 M cycles, 37.2 KB of stack; ML-DSA-87 13.36 M cycles, 93.6 KB of stack. Isolation 14/14 (the edge
+test leaves out accesses above the end of RAM, `_ram_end`) and all five tamper modes as with the low-memory verify.
 
 The update cycle (`apps/ota-update`, `scripts/run_ota.sh`, host side `tools/ota-send/send_update.py`):
 

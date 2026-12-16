@@ -59,7 +59,7 @@ ibex-simple-system,small,isolation,anchor_write,FAIL,
 ibex-simple-system,small,isolation,secret_read,FAIL,
 ibex-simple-system,small,isolation,secret_write,FAIL,
 ibex-simple-system,small,isolation,other_task,FAIL,
-ibex-simple-system,small,isolation,notify_round_trip_cycles,,1079
+ibex-simple-system,small,isolation,notify_round_trip_cycles,,1080
 ibex-simple-system,small,isolation,notify_round_trip_instret,,630
 ibex-simple-system,small,isolation,edges_anchor,FAIL,
 ibex-simple-system,small,isolation,edges_agent_code,FAIL,
@@ -74,7 +74,7 @@ ibex-simple-system,maxperf-pmp,isolation,anchor_write,FAIL,
 ibex-simple-system,maxperf-pmp,isolation,secret_read,FAIL,
 ibex-simple-system,maxperf-pmp,isolation,secret_write,FAIL,
 ibex-simple-system,maxperf-pmp,isolation,other_task,FAIL,
-ibex-simple-system,maxperf-pmp,isolation,notify_round_trip_cycles,,778
+ibex-simple-system,maxperf-pmp,isolation,notify_round_trip_cycles,,779
 ibex-simple-system,maxperf-pmp,isolation,notify_round_trip_instret,,629
 ibex-simple-system,maxperf-pmp,isolation,edges_anchor,FAIL,
 ibex-simple-system,maxperf-pmp,isolation,edges_agent_code,FAIL,
@@ -132,7 +132,7 @@ ibex-demo-system-ref,demo-pmp,isolation,anchor_write,FAIL,
 ibex-demo-system-ref,demo-pmp,isolation,secret_read,FAIL,
 ibex-demo-system-ref,demo-pmp,isolation,secret_write,FAIL,
 ibex-demo-system-ref,demo-pmp,isolation,other_task,FAIL,
-ibex-demo-system-ref,demo-pmp,isolation,notify_round_trip_cycles,,1079
+ibex-demo-system-ref,demo-pmp,isolation,notify_round_trip_cycles,,1080
 ibex-demo-system-ref,demo-pmp,isolation,notify_round_trip_instret,,630
 ibex-demo-system-ref,demo-pmp,isolation,edges_anchor,FAIL,
 ibex-demo-system-ref,demo-pmp,isolation,edges_agent_code,FAIL,

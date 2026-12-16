@@ -9,7 +9,7 @@ ota-update: 4096 of 13024 image bytes
 ota-update: 8192 of 13024 image bytes
 ota-update: 12288 of 13024 image bytes
 ota-update: 13024 of 13024 image bytes
-ota-update: received in 81319025 cycles, crc32 0x1868d42a (ok)
+ota-update: received in 81319030 cycles, crc32 0x1868d42a (ok)
 ota-update: update staged (svn 2), resetting into the boot agent
 agent staged update: svn 2, image 13024 bytes
 agent staged cycles key_hash 472343 image_digest 3025188 mldsa_verify 7840322 total 11338498
@@ -21,4 +21,4 @@ ota-update: image built as svn 1, manifest svn 1
 ota-update: update rejected (reason 6), still running svn 1
 result REJECTED
 exit 3
-simulator rc 0 after 163 s
+simulator rc 0 after 165 s

@@ -1,5 +1,5 @@
-agent ML-DSA-65 package accepted: svn 1, image 18896 bytes
-agent cycles key_hash 350794 image_digest 3254220 mldsa_verify 5974392 total 9579863
+agent ML-DSA-65 package accepted: svn 1, image 18840 bytes
+agent cycles key_hash 350794 image_digest 3253072 mldsa_verify 5974630 total 9578953
 agent memory stack_peak 10388 of 32736 bytes, code+const 15872 bytes, package 5352 bytes
 FreeRTOS V11.3.3 on ibex-simple-system, isolation test
 check locked       ok    anchor R, agent code R X, agent data ---
@@ -16,9 +16,9 @@ check edges_agent_code ok    28 accesses at 0x001e8000 and 0x001f0000, 18 refuse
 check edges_agent_data ok    28 accesses at 0x001f0000 and 0x001f8000, 19 refused, 28 as expected
 info misaligned store across the anchor lower edge (0x001e6ffe, protected half = 2nd bus access): store fault, outside half WRITTEN, inside half unchanged
 info misaligned store across the agent_data upper edge (0x001f7ffe, protected half = 1st bus access): store fault, outside half WRITTEN, inside half not readable
-check sweep_anchor ok    1024 words x load+store: 1024 refused, 0 wrong, 294 cycles per access
-check sweep_agent_code ok    8192 words x load+store: 8192 refused, 0 wrong, 308 cycles per access
-check sweep_agent_data ok    8192 words x load+store: 16384 refused, 0 wrong, 335 cycles per access
+check sweep_anchor ok    1024 words x load+store: 1024 refused, 0 wrong, 293 cycles per access
+check sweep_agent_code ok    8192 words x load+store: 8192 refused, 0 wrong, 307 cycles per access
+check sweep_agent_data ok    8192 words x load+store: 16384 refused, 0 wrong, 334 cycles per access
 result PASS
 exit 0
-simulator rc 0 after 80 s
+simulator rc 0 after 79 s

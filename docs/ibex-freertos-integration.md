@@ -261,8 +261,8 @@ reset controller (writing a key to 0x80005000 resets the core and keeps RAM). It
 time; the submodule stays unchanged. **A QUASAR SoC with a locked boot agent needs such a reset (or a
 watchdog).** The patch also doubles the RAM to 256 KiB, so the update agent can run the reference ML-DSA verify
 (about 58 KB of stack): `MLDSA_VERIFY=ref` with `platforms/ibex-demo-system/link-mldsa-ref.ld` (32 KiB agent
-code, 64 KiB agent data). ML-DSA-65: 7.85 M cycles, 58.7 KB of stack, so 64.1 KB with the package, above
-PERF-01; ML-DSA-87 does not fit into 64 KiB.
+code, 128 KiB agent data). ML-DSA-65: 7.85 M cycles, 58.7 KB of stack, so 64.1 KB with the package, above
+PERF-01; ML-DSA-44: 37.2 KB of stack; ML-DSA-87: 13.36 M cycles, 93.6 KB of stack.
 
 ### The update cycle
 

@@ -234,6 +234,14 @@ static int check_access(uintptr_t a, int size, int store, probe_t *out)
            (store || r.value == POISON);
 }
 
+/* End of RAM, if the linker script defines it (link-mldsa-ref.ld: the agent data region ends there). Accesses
+ * above it would be bus errors, not PMP decisions, so the edge test leaves them out. */
+extern char _ram_end[] __attribute__((weak));
+static int in_ram(uintptr_t a, int sz)
+{
+    return !_ram_end || a + (uintptr_t)sz <= (uintptr_t)_ram_end;
+}
+
 static void test_edges(const platform_region_t *g)
 {
     static const int sizes[3] = { 1, 2, 4 };
@@ -246,6 +254,8 @@ static void test_edges(const platform_region_t *g)
             uintptr_t addrs[2] = { edge - (uintptr_t)sz, edge };   /* last bytes before, first bytes after */
             for (int j = 0; j < 2; j++)
                 for (int st = 0; st < 2; st++) {
+                    if (!in_ram(addrs[j], sz))
+                        continue;
                     probe_t r;
                     int ok = check_access(addrs[j], sz, st, &r);
                     n++;
@@ -258,7 +268,7 @@ static void test_edges(const platform_region_t *g)
                 }
         }
         /* a misaligned word across the edge: 2 bytes on each side */
-        for (int st = 0; st < 2; st++) {
+        for (int st = 0; st < 2 && in_ram(edge - 2, 4); st++) {
             probe_t r;
             int ok = check_access(edge - 2, 4, st, &r);
             n++;
@@ -282,6 +292,11 @@ static void info_split_store(const platform_region_t *g, int upper)
 {
     uintptr_t a = upper ? g->base + g->size - 2 : g->base - 2;
     uintptr_t out = upper ? a + 2 : a, in = upper ? a : a + 2;
+    if (!in_ram(a, 4)) {
+        platform_printf("info misaligned store across the %s %s edge: skipped, the edge is the end of RAM\n",
+                        g->name, upper ? "upper" : "lower");
+        return;
+    }
     uint32_t out_before = load_n(out, 2), in_before = g->r ? load_n(in, 2) : 0;
     taskENTER_CRITICAL();
     probe_t r = probe(a, 4, 1, 0x5A5A5A5Au);
