@@ -25,7 +25,7 @@ extern uint8_t platform_package[];
 /* sign.c refers to randombytes (key generation, signing); never called here */
 void randombytes(uint8_t *out, size_t outlen) { (void)out; (void)outlen; platform_exit(9); }
 
-#define STACK_WORDS (80 * 1024 / 4)
+#define STACK_WORDS ((DILITHIUM_MODE == 5 ? 96 : 80) * 1024 / 4)
 static TaskHandle_t ctrl;
 static int failures;
 static uint8_t badsig[CRYPTO_BYTES];

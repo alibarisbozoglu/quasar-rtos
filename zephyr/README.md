@@ -23,6 +23,7 @@ repository is used as a Zephyr module (`module.yml`); Zephyr itself is unchanged
 | `boards/lowrisc/ibex_demo_system` | board: console on the UART, code and data in RAM |
 | `drivers/serial/uart_ibex_demo.c` | polled UART driver |
 | `apps/hello` | the kernel checks |
+| `apps/mldsa-verify` | reference ML-DSA verify in a kernel thread and in a user thread |
 | `apps/usermode` | PMP isolation of user threads, and how many PMP entries it takes |
 
 The timer needs no new code: Zephyr's `riscv,machine-timer` driver works with it. The compiler is the same RV32
@@ -65,3 +66,27 @@ scripts/run_sim.sh zephyr-usermode demo-pmp8
 | 4 | `CONFIG_PMP_POWER_OF_TWO_ALIGNMENT=y` | 9/9, 3 entries used | `demo-pmp_zephyr-usermode_pow2.log` |
 
 What this means for area: [docs/rtos-area.md](../docs/rtos-area.md).
+
+## ML-DSA verify
+
+The pq-crystals reference verify, with the GCC and flags of the FreeRTOS builds, on the patched demo system (256 KiB
+RAM). "User thread" runs it in U-mode, confined by PMP to its own stack and one partition (8 regions).
+
+| | Update agent (bare metal, with FreeRTOS) | Zephyr kernel thread, no PMP | Zephyr kernel thread, PMP build | Zephyr user thread | Peak stack (user thread) |
+|---|---:|---:|---:|---:|---:|
+| ML-DSA-44 | 4,664,274 | 4,689,633 | 4,719,700 | 4,723,458 | 36,852 B |
+| ML-DSA-65 | 7,849,679 | 7,823,145 | 7,870,731 | 7,875,084 | 58,388 B |
+| ML-DSA-87 | 13,358,444 | 13,338,602 | 13,403,130 | 13,408,660 | 93,476 B |
+
+- Cycles. The valid signature is accepted and one with a flipped bit is rejected in every case.
+- All within 1.3 % of the update agent. The user thread costs 4-6 k cycles more than a kernel thread in the same build
+  (under 0.1 %). Zephyr's counts include starting the thread and waiting for its end.
+- The package is signed over another image than the agent's, so small differences to the agent are expected.
+- This is the verify only: no image hash, key hash, rollback check or locked anchor, which the update agent has.
+
+```sh
+VARIANT=65 scripts/build_zephyr.sh mldsa-verify -DDILITHIUM_MODE=3                                  # kernel thread
+VARIANT=65-user scripts/build_zephyr.sh mldsa-verify -DDILITHIUM_MODE=3 -DEXTRA_CONF_FILE=user.conf # both
+scripts/run_sim.sh zephyr-mldsa-verify-65 demo-pmp
+scripts/run_sim.sh zephyr-mldsa-verify-65-user demo-pmp8
+```

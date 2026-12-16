@@ -1,0 +1,4 @@
+/* 256 KiB RAM: needs a patched demo system (demo-pmp, demo-pmp8, ...), for the stack of ML-DSA-87 */
+&ram0 {
+	reg = <0x100000 0x40000>;
+};

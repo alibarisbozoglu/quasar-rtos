@@ -1,0 +1,8 @@
+--- uart0 ---
+*** Booting Zephyr OS build v4.5.0 ***
+Zephyr 4.5.0, ML-DSA-87 reference verify, package 7308 bytes
+bench verify_kernel cycles 13338602 stack 93536 of 98304 bytes  valid->0 tampered->-1 (tampered: 13337901 cycles)
+result PASS
+exit 0
+--- end uart0 ---
+simulator rc 0 after 64 s
