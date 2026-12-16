@@ -1,0 +1,53 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Wed Dec 16 14:34:55 2026
+| Host         : fedora running 64-bit unknown
+| Command      : report_utilization -hierarchical -hierarchical_depth 6 -file /home/baris/gstl/quasar-rtos/build/synth/small-RegFileibex_pkg::RegFileFPGA-MHPMCounterNum10-DbgTriggerEn1-PMPEnable1-PMPNumRegions16-hier/util_hier_route.rpt
+| Design       : ibex_ooc_top
+| Device       : xc7a100tftg256-2
+| Speed File   : -2
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++---------------------------------------------------+------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|                      Instance                     |            Module            | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++---------------------------------------------------+------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| ibex_ooc_top                                      |                        (top) |       9201 |       9157 |      44 |    0 | 2008 |      0 |      0 |         10 |
+|   (ibex_ooc_top)                                  |                        (top) |          0 |          0 |       0 |    0 |    0 |      0 |      0 |          0 |
+|   u_core                                          |                     ibex_top |       9201 |       9157 |      44 |    0 | 2008 |      0 |      0 |         10 |
+|     u_ibex_core                                   |                    ibex_core |       9090 |       9090 |       0 |    0 | 2007 |      0 |      0 |         10 |
+|       load_store_unit_i                           |         ibex_load_store_unit |        159 |        159 |       0 |    0 |   68 |      0 |      0 |          0 |
+|       cs_registers_i                              |            ibex_cs_registers |       1884 |       1884 |       0 |    0 | 1497 |      0 |      0 |          9 |
+|         (cs_registers_i)                          |            ibex_cs_registers |       1690 |       1690 |       0 |    0 |   14 |      0 |      0 |          0 |
+|         mcycle_counter_i                          | ibex_counter__parameterized1 |         51 |         51 |       0 |    0 |   64 |      0 |      0 |          0 |
+|         minstret_counter_i                        | ibex_counter__parameterized2 |         50 |         50 |       0 |    0 |   64 |      0 |      0 |          0 |
+|       ex_block_i                                  |                ibex_ex_block |        884 |        884 |       0 |    0 |   75 |      0 |      0 |          1 |
+|         (ex_block_i)                              |                ibex_ex_block |         83 |         83 |       0 |    0 |    0 |      0 |      0 |          0 |
+|         alu_i                                     |                     ibex_alu |        292 |        292 |       0 |    0 |    0 |      0 |      0 |          0 |
+|         gen_multdiv_fast.multdiv_i                |            ibex_multdiv_fast |        509 |        509 |       0 |    0 |   75 |      0 |      0 |          1 |
+|       g_pmp.pmp_i                                 |                     ibex_pmp |       5284 |       5284 |       0 |    0 |    0 |      0 |      0 |          0 |
+|       id_stage_i                                  |                ibex_id_stage |        433 |        433 |       0 |    0 |   84 |      0 |      0 |          0 |
+|         (id_stage_i)                              |                ibex_id_stage |        157 |        157 |       0 |    0 |   69 |      0 |      0 |          0 |
+|         controller_i                              |              ibex_controller |        163 |        163 |       0 |    0 |   15 |      0 |      0 |          0 |
+|         decoder_i                                 |                 ibex_decoder |        113 |        113 |       0 |    0 |    0 |      0 |      0 |          0 |
+|       if_stage_i                                  |                ibex_if_stage |        413 |        413 |       0 |    0 |  283 |      0 |      0 |          0 |
+|         (if_stage_i)                              |                ibex_if_stage |         72 |         72 |       0 |    0 |   84 |      0 |      0 |          0 |
+|         compressed_decoder_i                      |      ibex_compressed_decoder |        149 |        149 |       0 |    0 |    0 |      0 |      0 |          0 |
+|         gen_prefetch_buffer.prefetch_buffer_i     |         ibex_prefetch_buffer |        192 |        192 |       0 |    0 |  199 |      0 |      0 |          0 |
+|           (gen_prefetch_buffer.prefetch_buffer_i) |         ibex_prefetch_buffer |         76 |         76 |       0 |    0 |   66 |      0 |      0 |          0 |
+|           fifo_i                                  |              ibex_fetch_fifo |        116 |        116 |       0 |    0 |  133 |      0 |      0 |          0 |
+|     gen_regfile_fpga.register_file_i              |      ibex_register_file_fpga |        109 |         65 |      44 |    0 |    0 |      0 |      0 |          0 |
++---------------------------------------------------+------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

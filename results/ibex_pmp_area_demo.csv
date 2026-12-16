@@ -3,3 +3,4 @@ demo system Ibex,0,3073,1396,10,0,-8.362,74.8,0.066,mhpmcounter (DSP counter),"i
 demo system Ibex PMPNumRegions=4,4,4644,1550,10,0,-8.455,74.3,0.089,mhpmcounter (DSP counter),same
 demo system Ibex PMPNumRegions=8,8,5986,1702,10,0,-8.431,74.5,0.107,mhpmcounter (DSP counter),same
 demo system Ibex PMPNumRegions=16,16,9078,2006,10,0,-8.468,74.3,0.130,mhpmcounter (DSP counter),same
+demo system Ibex PMPNumRegions=12,12,7257,1854,10,0,-9.020,71.3,0.117,see results/synth/demo-pmp12,same

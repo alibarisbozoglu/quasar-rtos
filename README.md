@@ -62,6 +62,8 @@ This is the same method as the T1.5 core evaluation.
   `results/ibex_pmp_area_demo.csv`. Power (`power_route.rpt`) is vectorless,
   at the 200 MHz constraint.
 
+Area per RTOS setup, per module and for the whole demo system: [docs/rtos-area.md](docs/rtos-area.md).
+
 ### Secure boot: ML-DSA verify in the boot agent (T1.2 AUTH-01..05, PERF-01, PERF-02)
 
 Every build now boots through an update agent before any application code runs:
@@ -396,5 +398,5 @@ scripts/run_all.sh
 - **A new core or board:** create `platforms/<name>/` with the same files as `ibex-demo-system` (including
   `agent_console.c` and a `link.ld` with the agent regions and object patterns), include `mk/boot-agent.mk`
   from its `platform.mk`, and add its simulator or board to `scripts/run_sim.sh`.
-- **Zephyr:** runs on the Ibex demo system (minimal test, no user mode yet); see [zephyr/README.md](zephyr/README.md).
+- **Zephyr:** runs on the Ibex demo system (kernel checks, user mode with PMP); see [zephyr/README.md](zephyr/README.md).
   A new app is a directory under `zephyr/apps/`, a new core needs its own SoC and board under `zephyr/`.

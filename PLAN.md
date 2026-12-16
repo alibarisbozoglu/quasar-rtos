@@ -112,7 +112,8 @@ Results (2026-12-10), all steps done:
 - `apps/rtos-bench`: interrupt latency, context switch with a yield, and a semaphore ping-pong, to compare
   the cores.
 - Zephyr: minimal test on the Ibex demo system done (2026-12-16, `zephyr/README.md`). Upstream only has OpenTitan
-  Earl Grey, so it has its own SoC and board; no west workspace. Next: user mode with PMP on `demo-pmp`.
+  Earl Grey, so it has its own SoC and board; no west workspace. User mode with PMP tested with 4, 8
+  and 16 regions; area in `docs/rtos-area.md`.
 - The Ibex demo system on FPGA (`platforms/ibex-demo-system`): UART and timer, same apps.
 
 ## 5. Ibex demo system and a full update cycle, Verilator (2026-12-10): done

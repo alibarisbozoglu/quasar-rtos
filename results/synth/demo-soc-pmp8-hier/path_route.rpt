@@ -1,0 +1,137 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Wed Dec 16 14:48:54 2026
+| Host         : fedora running 64-bit unknown
+| Command      : report_timing -max_paths 1 -nworst 1 -file /home/baris/gstl/quasar-rtos/build/synth/demo-soc-pmp8-hier/path_route.rpt
+| Design       : ibex_demo_system
+| Device       : 7a100t-ftg256
+| Speed File   : -2  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (VIOLATED) :        -0.899ns  (required time - arrival time)
+  Source:                 u_top/u_ibex_core/if_stage_i/g_instr_rdata_nr.instr_rdata_id_o_reg[1]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Destination:            u_spi/u_tx_fifo/gen_normal_fifo.gen_depth_gt1.storage_reg[118][1]/CE
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            20.000ns  (clk rise@20.000ns - clk rise@0.000ns)
+  Data Path Delay:        19.068ns  (logic 5.031ns (26.385%)  route 14.037ns (73.616%))
+  Logic Levels:           31  (CARRY4=10 LUT2=2 LUT3=2 LUT4=2 LUT5=4 LUT6=11)
+  Clock Path Skew:        -1.627ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.748ns = ( 20.748 - 20.000 ) 
+    Source Clock Delay      (SCD):    2.375ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk_sys_i
+                         net (fo=4718, unset)         0.787     0.787    u_top/core_clock_gate_i/gen_xilinx.u_impl_xilinx/clk_i
+    BUFGCTRL_X0Y16       BUFGCTRL (Prop_bufgctrl_I0_O)
+                                                      0.081     0.868 r  u_top/core_clock_gate_i/gen_xilinx.u_impl_xilinx/gen_gate.gen_bufgce.u_bufgce/O
+                         net (fo=1766, routed)        1.507     2.375    u_top/u_ibex_core/if_stage_i/clk_i
+    SLICE_X45Y25         FDRE                                         r  u_top/u_ibex_core/if_stage_i/g_instr_rdata_nr.instr_rdata_id_o_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X45Y25         FDRE (Prop_fdre_C_Q)         0.379     2.754 f  u_top/u_ibex_core/if_stage_i/g_instr_rdata_nr.instr_rdata_id_o_reg[1]/Q
+                         net (fo=9, routed)           0.479     3.233    u_top/u_ibex_core/id_stage_i/decoder_i/instr_rdata_i[1]
+    SLICE_X45Y25         LUT2 (Prop_lut2_I1_O)        0.105     3.338 r  u_top/u_ibex_core/id_stage_i/decoder_i/imm_b_mux_sel_o[2]_INST_0_i_3/O
+                         net (fo=14, routed)          0.440     3.778    u_top/u_ibex_core/id_stage_i/decoder_i/imm_b_mux_sel_o[2]_INST_0_i_3_n_0
+    SLICE_X46Y24         LUT6 (Prop_lut6_I1_O)        0.105     3.883 r  u_top/u_ibex_core/id_stage_i/decoder_i/alu_op_a_mux_sel_o[1]_INST_0_i_2/O
+                         net (fo=1, routed)           0.258     4.141    u_top/u_ibex_core/id_stage_i/decoder_i/alu_op_a_mux_sel_o[1]_INST_0_i_2_n_0
+    SLICE_X47Y24         LUT6 (Prop_lut6_I1_O)        0.105     4.246 r  u_top/u_ibex_core/id_stage_i/decoder_i/alu_op_a_mux_sel_o[1]_INST_0/O
+                         net (fo=38, routed)          1.113     5.359    u_top/u_ibex_core/id_stage_i/alu_op_a_mux_sel_dec[1]
+    SLICE_X48Y30         LUT6 (Prop_lut6_I2_O)        0.105     5.464 r  u_top/u_ibex_core/id_stage_i/alu_operand_a_ex_o[4]_INST_0_i_1/O
+                         net (fo=1, routed)           0.243     5.707    u_top/u_ibex_core/id_stage_i/alu_operand_a_ex_o[4]_INST_0_i_1_n_0
+    SLICE_X48Y28         LUT6 (Prop_lut6_I0_O)        0.105     5.812 r  u_top/u_ibex_core/id_stage_i/alu_operand_a_ex_o[4]_INST_0/O
+                         net (fo=8, routed)           0.461     6.274    u_top/u_ibex_core/ex_block_i/alu_i/operand_a_i[4]
+    SLICE_X49Y28         LUT3 (Prop_lut3_I2_O)        0.105     6.379 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[3]_INST_0_i_3/O
+                         net (fo=1, routed)           0.526     6.904    u_top/u_ibex_core/ex_block_i/alu_i/adder_in_a[5]
+    SLICE_X47Y28         CARRY4 (Prop_carry4_DI[1]_CO[3])
+                                                      0.418     7.322 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[3]_INST_0/CO[3]
+                         net (fo=1, routed)           0.000     7.322    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[3]_INST_0_n_0
+    SLICE_X47Y29         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.420 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[7]_INST_0/CO[3]
+                         net (fo=1, routed)           0.000     7.420    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[7]_INST_0_n_0
+    SLICE_X47Y30         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.518 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[11]_INST_0/CO[3]
+                         net (fo=1, routed)           0.000     7.518    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[11]_INST_0_n_0
+    SLICE_X47Y31         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.616 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[15]_INST_0/CO[3]
+                         net (fo=1, routed)           0.000     7.616    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[15]_INST_0_n_0
+    SLICE_X47Y32         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.714 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[19]_INST_0/CO[3]
+                         net (fo=1, routed)           0.000     7.714    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[19]_INST_0_n_0
+    SLICE_X47Y33         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.812 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[23]_INST_0/CO[3]
+                         net (fo=1, routed)           0.000     7.812    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[23]_INST_0_n_0
+    SLICE_X47Y34         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.214     8.026 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_o[27]_INST_0/O[2]
+                         net (fo=58, routed)          1.035     9.061    u_top/u_ibex_core/g_pmp.pmp_i/pmp_req_addr_i[2][29]
+    SLICE_X53Y46         LUT6 (Prop_lut6_I0_O)        0.253     9.314 r  u_top/u_ibex_core/g_pmp.pmp_i/pmp_req_err_o[2]_INST_0_i_251/O
+                         net (fo=1, routed)           0.568     9.882    u_top/u_ibex_core/g_pmp.pmp_i/pmp_req_err_o[2]_INST_0_i_251_n_0
+    SLICE_X51Y40         CARRY4 (Prop_carry4_DI[1]_CO[3])
+                                                      0.418    10.300 r  u_top/u_ibex_core/g_pmp.pmp_i/pmp_req_err_o[2]_INST_0_i_74/CO[3]
+                         net (fo=1, routed)           0.814    11.114    u_top/u_ibex_core/g_pmp.pmp_i/region_match_gt[2]_7
+    SLICE_X55Y39         LUT5 (Prop_lut5_I3_O)        0.105    11.219 r  u_top/u_ibex_core/g_pmp.pmp_i/pmp_req_err_o[2]_INST_0_i_29/O
+                         net (fo=2, routed)           0.572    11.792    u_top/u_ibex_core/g_pmp.pmp_i/pmp_req_err_o[2]_INST_0_i_29_n_0
+    SLICE_X56Y40         LUT4 (Prop_lut4_I0_O)        0.105    11.897 f  u_top/u_ibex_core/g_pmp.pmp_i/pmp_req_err_o[2]_INST_0_i_22/O
+                         net (fo=1, routed)           0.689    12.586    u_top/u_ibex_core/g_pmp.pmp_i/pmp_req_err_o[2]_INST_0_i_22_n_0
+    SLICE_X58Y41         LUT6 (Prop_lut6_I0_O)        0.105    12.691 r  u_top/u_ibex_core/g_pmp.pmp_i/pmp_req_err_o[2]_INST_0_i_5/O
+                         net (fo=1, routed)           0.458    13.148    u_top/u_ibex_core/g_pmp.pmp_i/pmp_req_err_o[2]_INST_0_i_5_n_0
+    SLICE_X59Y40         LUT5 (Prop_lut5_I4_O)        0.105    13.253 r  u_top/u_ibex_core/g_pmp.pmp_i/pmp_req_err_o[2]_INST_0/O
+                         net (fo=2, routed)           0.245    13.498    u_top/u_ibex_core/pmp_req_err[2]
+    SLICE_X59Y38         LUT2 (Prop_lut2_I1_O)        0.105    13.603 f  u_top/u_ibex_core/data_req_o_INST_0/O
+                         net (fo=200, routed)         0.738    14.342    u_bus/host_req_i[0]
+    SLICE_X60Y39         LUT5 (Prop_lut5_I4_O)        0.105    14.447 r  u_bus/device_req_o[0]_INST_0_i_35/O
+                         net (fo=7, routed)           0.433    14.880    u_bus/device_req_o[0]_INST_0_i_35_n_0
+    SLICE_X57Y38         LUT6 (Prop_lut6_I5_O)        0.105    14.985 r  u_bus/device_req_o[4]_INST_0_i_41/O
+                         net (fo=1, routed)           0.000    14.985    u_bus/device_req_o[4]_INST_0_i_41_n_0
+    SLICE_X57Y38         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.457    15.442 r  u_bus/device_req_o[4]_INST_0_i_16/CO[3]
+                         net (fo=1, routed)           0.000    15.442    u_bus/device_req_o[4]_INST_0_i_16_n_0
+    SLICE_X57Y39         CARRY4 (Prop_carry4_CI_CO[1])
+                                                      0.132    15.574 r  u_bus/device_req_o[4]_INST_0_i_5/CO[1]
+                         net (fo=47, routed)          0.883    16.458    u_bus/device_sel_req15_out
+    SLICE_X57Y34         LUT6 (Prop_lut6_I1_O)        0.275    16.733 f  u_bus/device_addr_o[5][11]_INST_0_i_1/O
+                         net (fo=20, routed)          0.499    17.231    u_bus/device_addr_o[5][11]_INST_0_i_1_n_0
+    SLICE_X57Y31         LUT4 (Prop_lut4_I1_O)        0.105    17.336 f  u_bus/device_addr_o[5][5]_INST_0/O
+                         net (fo=1, routed)           0.873    18.209    u_spi/device_addr_i[5]
+    SLICE_X51Y22         LUT6 (Prop_lut6_I0_O)        0.105    18.314 r  u_spi/u_tx_fifo_i_4/O
+                         net (fo=1, routed)           0.225    18.538    u_spi/u_tx_fifo_i_4_n_0
+    SLICE_X51Y21         LUT6 (Prop_lut6_I2_O)        0.105    18.643 r  u_spi/u_tx_fifo_i_3/O
+                         net (fo=2, routed)           0.493    19.137    u_spi/u_tx_fifo_i_3_n_0
+    SLICE_X41Y21         LUT5 (Prop_lut5_I2_O)        0.105    19.242 r  u_spi/u_tx_fifo_i_1/O
+                         net (fo=1, routed)           0.347    19.589    u_spi/u_tx_fifo/wvalid_i
+    SLICE_X41Y21         LUT3 (Prop_lut3_I0_O)        0.105    19.694 r  u_spi/u_tx_fifo/gen_normal_fifo.u_fifo_cnt_i_1/O
+                         net (fo=129, routed)         0.864    20.558    u_spi/u_tx_fifo/gen_normal_fifo.fifo_incr_wptr
+    SLICE_X40Y13         LUT6 (Prop_lut6_I0_O)        0.105    20.663 r  u_spi/u_tx_fifo/gen_normal_fifo.gen_depth_gt1.storage[118][7]_i_1/O
+                         net (fo=8, routed)           0.780    21.443    u_spi/u_tx_fifo/gen_normal_fifo.gen_depth_gt1.storage[118][7]_i_1_n_0
+    SLICE_X23Y5          FDRE                                         r  u_spi/u_tx_fifo/gen_normal_fifo.gen_depth_gt1.storage_reg[118][1]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       20.000    20.000 r  <hidden>
+                                                      0.000    20.000 r  clk_sys_i
+                         net (fo=4718, unset)         0.748    20.748    u_spi/u_tx_fifo/clk_i
+    SLICE_X23Y5          FDRE                                         r  u_spi/u_tx_fifo/gen_normal_fifo.gen_depth_gt1.storage_reg[118][1]/C
+                         clock pessimism              0.000    20.748    <hidden>
+                         clock uncertainty           -0.035    20.712    <hidden>
+    SLICE_X23Y5          FDRE (Setup_fdre_C_CE)      -0.168    20.544    u_spi/u_tx_fifo/gen_normal_fifo.gen_depth_gt1.storage_reg[118][1]
+  -------------------------------------------------------------------
+                         required time                         20.544    <hidden>
+                         arrival time                         -21.443    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -0.899    <hidden>
+
+
+
+

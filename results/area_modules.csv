@@ -1,0 +1,68 @@
+what,pmp_regions,module,lut,ff,bram36,dsp
+core,0,PMP checker,0,0,0,0
+core,0,CSRs (with PMP registers),1214,886,0.0,9
+core,0,instruction fetch,427,283,0.0,0
+core,0,decode + controller,459,84,0.0,0
+core,0,ALU + multiplier/divider,886,75,0.0,1
+core,0,load/store unit,154,67,0.0,0
+core,0,register file,109,0,0.0,0
+core,0,other,35,1,0.0,0
+core,0,total,3284,1396,0.0,10
+core,4,PMP checker,1290,0,0.0,0
+core,4,CSRs (with PMP registers),1564,1041,0.0,9
+core,4,instruction fetch,433,283,0.0,0
+core,4,decode + controller,461,84,0.0,0
+core,4,ALU + multiplier/divider,886,75,0.0,1
+core,4,load/store unit,161,68,0.0,0
+core,4,register file,109,0,0.0,0
+core,4,other,35,1,0.0,0
+core,4,total,4939,1552,0.0,10
+core,8,PMP checker,2723,0,0.0,0
+core,8,CSRs (with PMP registers),1394,1193,0.0,9
+core,8,instruction fetch,419,283,0.0,0
+core,8,decode + controller,461,84,0.0,0
+core,8,ALU + multiplier/divider,886,75,0.0,1
+core,8,load/store unit,158,68,0.0,0
+core,8,register file,109,0,0.0,0
+core,8,other,36,1,0.0,0
+core,8,total,6186,1704,0.0,10
+core,12,PMP checker,3964,0,0.0,0
+core,12,CSRs (with PMP registers),1479,1345,0.0,9
+core,12,instruction fetch,418,283,0.0,0
+core,12,decode + controller,458,84,0.0,0
+core,12,ALU + multiplier/divider,885,75,0.0,1
+core,12,load/store unit,151,68,0.0,0
+core,12,register file,109,0,0.0,0
+core,12,other,37,1,0.0,0
+core,12,total,7501,1856,0.0,10
+core,16,PMP checker,5284,0,0.0,0
+core,16,CSRs (with PMP registers),1884,1497,0.0,9
+core,16,instruction fetch,413,283,0.0,0
+core,16,decode + controller,433,84,0.0,0
+core,16,ALU + multiplier/divider,884,75,0.0,1
+core,16,load/store unit,159,68,0.0,0
+core,16,register file,109,0,0.0,0
+core,16,other,35,1,0.0,0
+core,16,total,9201,2008,0.0,10
+demo system,4,Ibex core,4161,1527,0.0,10
+demo system,4,debug module,1178,894,0.0,0
+demo system,4,UART,955,2138,0.0,0
+demo system,4,SPI,507,1053,0.0,0
+demo system,4,PWM,225,301,0.0,0
+demo system,4,bus,446,6,0.0,0
+demo system,4,GPIO,153,123,0.0,0
+demo system,4,timer,122,163,0.0,0
+demo system,4,RAM 256 KiB,57,67,64.0,0
+demo system,4,other,49,10,0.0,0
+demo system,4,total,7853,6282,64.0,10
+demo system,8,Ibex core,5657,1679,0.0,10
+demo system,8,debug module,1210,894,0.0,0
+demo system,8,UART,956,2138,0.0,0
+demo system,8,SPI,505,1053,0.0,0
+demo system,8,PWM,238,301,0.0,0
+demo system,8,bus,452,6,0.0,0
+demo system,8,GPIO,154,123,0.0,0
+demo system,8,timer,124,163,0.0,0
+demo system,8,RAM 256 KiB,62,67,64.0,0
+demo system,8,other,51,10,0.0,0
+demo system,8,total,9409,6434,64.0,10

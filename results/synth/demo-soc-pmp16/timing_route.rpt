@@ -1,0 +1,510 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Wed Dec 16 14:44:48 2026
+| Host         : fedora running 64-bit unknown
+| Command      : report_timing_summary -file /home/baris/gstl/quasar-rtos/build/synth/demo-soc-pmp16/timing_route.rpt
+| Design       : ibex_demo_system
+| Device       : 7a100t-ftg256
+| Speed File   : -2  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  No
+  Borrow Time for Max Delay Exceptions       :  Yes
+  Merge Timing Exceptions                    :  Yes
+  Inter-SLR Compensation                     :  Conservative
+
+  Corner  Analyze    Analyze    
+  Name    Max Paths  Min Paths  
+  ------  ---------  ---------  
+  Slow    Yes        Yes        
+  Fast    Yes        Yes        
+
+
+------------------------------------------------------------------------------------------------
+| Report Methodology
+| ------------------
+------------------------------------------------------------------------------------------------
+
+No report available as report_methodology has not been run prior. Run report_methodology on the current design for the summary of methodology violations.
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (167)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (445)
+5. checking no_input_delay (11)
+6. checking no_output_delay (31)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (0)
+11. checking partial_output_delay (0)
+12. checking latch_loops (0)
+
+1. checking no_clock (167)
+--------------------------
+ There are 167 register/latch pins with no clock driven by root clock pin: gen_dm_top.u_dm_top/dap/i_dmi_jtag_tap/i_tap_dtmcs/TCK (HIGH)
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (445)
+--------------------------------------------------
+ There are 445 pins that are not constrained for maximum delay. (HIGH)
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (11)
+-------------------------------
+ There are 11 input ports with no input delay specified. (HIGH)
+
+ There are 0 input ports with no input delay but user has a false path constraint.
+
+
+6. checking no_output_delay (31)
+--------------------------------
+ There are 31 ports with no output delay specified. (HIGH)
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (0)
+------------------------------------
+ There are 0 input ports with partial input delay specified.
+
+
+11. checking partial_output_delay (0)
+-------------------------------------
+ There are 0 ports with partial output delay specified.
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+     -2.287    -6269.015                   5785                17303        0.117        0.000                      0                17303        8.870        0.000                       0                  6799  
+
+
+Timing constraints are not met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock  Waveform(ns)       Period(ns)      Frequency(MHz)
+-----  ------------       ----------      --------------
+clk    {0.000 10.000}     20.000          50.000          
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+-----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+clk                -2.287    -6269.015                   5785                15977        0.117        0.000                      0                15977        8.870        0.000                       0                  6799  
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group         From Clock         To Clock               WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
+----------         ----------         --------               -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
+**async_default**  clk                clk                      9.390        0.000                      0                 1326        0.564        0.000                      0                 1326  
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clk
+  To Clock:  clk
+
+Setup :         5785  Failing Endpoints,  Worst Slack       -2.287ns,  Total Violation    -6269.015ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.117ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        8.870ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (VIOLATED) :        -2.287ns  (required time - arrival time)
+  Source:                 u_top/u_ibex_core/if_stage_i/g_instr_rdata_nr.instr_rdata_id_o_reg[6]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Destination:            u_ram/u_ram/gen_generic.u_impl_generic/mem_reg_2_1_1/WEBWE[0]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            20.000ns  (clk rise@20.000ns - clk rise@0.000ns)
+  Data Path Delay:        20.143ns  (logic 5.580ns (27.701%)  route 14.563ns (72.299%))
+  Logic Levels:           34  (CARRY4=12 LUT2=2 LUT4=1 LUT5=8 LUT6=11)
+  Clock Path Skew:        -1.632ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.748ns = ( 20.748 - 20.000 ) 
+    Source Clock Delay      (SCD):    2.380ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk_sys_i
+                         net (fo=4728, unset)         0.787     0.787    u_top/core_clock_gate_i/gen_xilinx.u_impl_xilinx/clk_sys_i
+    BUFGCTRL_X0Y16       BUFGCTRL (Prop_bufgctrl_I0_O)
+                                                      0.081     0.868 r  u_top/core_clock_gate_i/gen_xilinx.u_impl_xilinx/gen_gate.gen_bufgce.u_bufgce/O
+                         net (fo=2070, routed)        1.512     2.380    u_top/u_ibex_core/if_stage_i/CLK
+    SLICE_X36Y26         FDRE                                         r  u_top/u_ibex_core/if_stage_i/g_instr_rdata_nr.instr_rdata_id_o_reg[6]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X36Y26         FDRE (Prop_fdre_C_Q)         0.379     2.759 f  u_top/u_ibex_core/if_stage_i/g_instr_rdata_nr.instr_rdata_id_o_reg[6]/Q
+                         net (fo=47, routed)          0.812     3.571    u_top/u_ibex_core/if_stage_i/instr_rdata_alu_id[6]
+    SLICE_X36Y27         LUT5 (Prop_lut5_I1_O)        0.105     3.676 f  u_top/u_ibex_core/if_stage_i/adder_result_ext_o_carry_i_78/O
+                         net (fo=1, routed)           0.649     4.326    u_top/u_ibex_core/if_stage_i/adder_result_ext_o_carry_i_78_n_0
+    SLICE_X37Y28         LUT6 (Prop_lut6_I1_O)        0.105     4.431 r  u_top/u_ibex_core/if_stage_i/adder_result_ext_o_carry_i_42/O
+                         net (fo=7, routed)           0.472     4.903    u_top/u_ibex_core/if_stage_i/adder_result_ext_o_carry_i_42_n_0
+    SLICE_X35Y26         LUT2 (Prop_lut2_I1_O)        0.105     5.008 f  u_top/u_ibex_core/if_stage_i/adder_result_ext_o_carry_i_20/O
+                         net (fo=30, routed)          0.612     5.620    u_top/u_ibex_core/if_stage_i/adder_result_ext_o_carry_i_20_n_0
+    SLICE_X37Y27         LUT6 (Prop_lut6_I3_O)        0.105     5.725 r  u_top/u_ibex_core/if_stage_i/adder_result_ext_o_carry_i_12/O
+                         net (fo=7, routed)           0.248     5.973    u_top/u_ibex_core/ex_block_i/gen_multdiv_fast.multdiv_i/alu_operand_a_ex[0]
+    SLICE_X39Y27         LUT6 (Prop_lut6_I5_O)        0.105     6.078 r  u_top/u_ibex_core/ex_block_i/gen_multdiv_fast.multdiv_i/adder_result_ext_o_carry_i_3/O
+                         net (fo=2, routed)           0.779     6.857    u_top/u_ibex_core/if_stage_i/addr_last_q_reg[30][0]
+    SLICE_X43Y28         LUT5 (Prop_lut5_I0_O)        0.105     6.962 r  u_top/u_ibex_core/if_stage_i/adder_result_ext_o_carry_i_7/O
+                         net (fo=1, routed)           0.000     6.962    u_top/u_ibex_core/ex_block_i/alu_i/S[1]
+    SLICE_X43Y28         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.457     7.419 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry/CO[3]
+                         net (fo=1, routed)           0.000     7.419    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry_n_0
+    SLICE_X43Y29         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.517 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__0/CO[3]
+                         net (fo=1, routed)           0.000     7.517    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__0_n_0
+    SLICE_X43Y30         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.615 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__1/CO[3]
+                         net (fo=1, routed)           0.000     7.615    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__1_n_0
+    SLICE_X43Y31         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.713 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__2/CO[3]
+                         net (fo=1, routed)           0.000     7.713    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__2_n_0
+    SLICE_X43Y32         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.811 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__3/CO[3]
+                         net (fo=1, routed)           0.000     7.811    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__3_n_0
+    SLICE_X43Y33         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     7.909 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__4/CO[3]
+                         net (fo=1, routed)           0.000     7.909    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__4_n_0
+    SLICE_X43Y34         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     8.007 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__5/CO[3]
+                         net (fo=1, routed)           0.000     8.007    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__5_n_0
+    SLICE_X43Y35         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.098     8.105 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__6/CO[3]
+                         net (fo=1, routed)           0.000     8.105    u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__6_n_0
+    SLICE_X43Y36         CARRY4 (Prop_carry4_CI_O[0])
+                                                      0.191     8.296 r  u_top/u_ibex_core/ex_block_i/alu_i/adder_result_ext_o_carry__7/O[0]
+                         net (fo=104, routed)         0.868     9.164    u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[2].u_pmp_cfg_csr/pmp_err_q_reg_i_455_0[1]
+    SLICE_X30Y39         LUT6 (Prop_lut6_I3_O)        0.249     9.413 r  u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[2].u_pmp_cfg_csr/pmp_err_q_i_1651/O
+                         net (fo=1, routed)           0.540     9.953    u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[2].u_pmp_addr_csr/pmp_err_q_reg_i_454_0
+    SLICE_X31Y39         LUT6 (Prop_lut6_I5_O)        0.105    10.058 r  u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[2].u_pmp_addr_csr/pmp_err_q_i_951/O
+                         net (fo=1, routed)           0.000    10.058    u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[2].u_pmp_addr_csr/pmp_err_q_i_951_n_0
+    SLICE_X31Y39         CARRY4 (Prop_carry4_S[1]_CO[2])
+                                                      0.475    10.533 r  u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[2].u_pmp_addr_csr/pmp_err_q_reg_i_454/CO[2]
+                         net (fo=1, routed)           0.757    11.289    u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[2].u_pmp_cfg_csr/pmp_err_q_i_72_0[0]
+    SLICE_X34Y41         LUT5 (Prop_lut5_I3_O)        0.261    11.550 r  u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[2].u_pmp_cfg_csr/pmp_err_q_i_184/O
+                         net (fo=5, routed)           0.623    12.173    u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[5].u_pmp_cfg_csr/g_access_check[2].g_regions[2].region_match_all_reg[2]_53[2]
+    SLICE_X43Y43         LUT6 (Prop_lut6_I4_O)        0.105    12.278 r  u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[5].u_pmp_cfg_csr/pmp_err_q_i_59/O
+                         net (fo=7, routed)           0.636    12.914    u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[8].u_pmp_cfg_csr/pmp_err_q_i_15_0
+    SLICE_X53Y44         LUT4 (Prop_lut4_I2_O)        0.105    13.019 f  u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[8].u_pmp_cfg_csr/pmp_err_q_i_49/O
+                         net (fo=1, routed)           0.327    13.346    u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[10].u_pmp_cfg_csr/g_access_check[2].matched1119_out
+    SLICE_X54Y44         LUT6 (Prop_lut6_I4_O)        0.105    13.451 f  u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[10].u_pmp_cfg_csr/pmp_err_q_i_15/O
+                         net (fo=1, routed)           0.566    14.017    u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[13].u_pmp_cfg_csr/pmp_err_q_i_3
+    SLICE_X54Y44         LUT6 (Prop_lut6_I0_O)        0.105    14.122 f  u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[13].u_pmp_cfg_csr/pmp_err_q_i_6/O
+                         net (fo=1, routed)           0.615    14.737    u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[15].u_pmp_cfg_csr/pmp_err_q_reg
+    SLICE_X47Y45         LUT5 (Prop_lut5_I1_O)        0.105    14.842 f  u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[15].u_pmp_cfg_csr/pmp_err_q_i_3/O
+                         net (fo=2, routed)           0.252    15.094    u_top/u_ibex_core/load_store_unit_i/pmp_req_err[2]_2
+    SLICE_X45Y45         LUT5 (Prop_lut5_I4_O)        0.105    15.199 r  u_top/u_ibex_core/load_store_unit_i/FSM_sequential_ls_fsm_cs[2]_i_3/O
+                         net (fo=14, routed)          0.237    15.436    gen_dm_top.u_dm_top/i_dm_csrs/host_req[0]
+    SLICE_X45Y45         LUT6 (Prop_lut6_I0_O)        0.105    15.541 f  gen_dm_top.u_dm_top/i_dm_csrs/addr_q[4]_i_3/O
+                         net (fo=97, routed)          0.538    16.079    gen_dm_top.u_dm_top/i_dm_csrs/host_gnt[1]
+    SLICE_X45Y47         LUT2 (Prop_lut2_I0_O)        0.105    16.184 r  gen_dm_top.u_dm_top/i_dm_csrs/decode_err_resp_i_31/O
+                         net (fo=5, routed)           0.367    16.551    gen_dm_top.u_dm_top/i_dm_csrs/decode_err_resp_i_31_n_0
+    SLICE_X44Y46         LUT6 (Prop_lut6_I0_O)        0.105    16.656 r  gen_dm_top.u_dm_top/i_dm_csrs/device_sel_resp[2]_i_34/O
+                         net (fo=1, routed)           0.254    16.909    u_top/u_ibex_core/ex_block_i/alu_i/device_sel_resp_reg[2]_i_5_1
+    SLICE_X43Y46         CARRY4 (Prop_carry4_CYINIT_CO[3])
+                                                      0.480    17.389 r  u_top/u_ibex_core/ex_block_i/alu_i/device_sel_resp_reg[2]_i_17/CO[3]
+                         net (fo=1, routed)           0.000    17.389    u_top/u_ibex_core/ex_block_i/alu_i/device_sel_resp_reg[2]_i_17_n_0
+    SLICE_X43Y47         CARRY4 (Prop_carry4_CI_CO[1])
+                                                      0.132    17.521 f  u_top/u_ibex_core/ex_block_i/alu_i/device_sel_resp_reg[2]_i_5/CO[1]
+                         net (fo=16, routed)          0.849    18.370    u_top/u_ibex_core/ex_block_i/alu_i/sbaddr_q_reg[31][0]
+    SLICE_X43Y50         LUT6 (Prop_lut6_I3_O)        0.275    18.645 r  u_top/u_ibex_core/ex_block_i/alu_i/decode_err_resp_i_4/O
+                         net (fo=11, routed)          0.310    18.954    u_top/u_ibex_core/ex_block_i/alu_i/device_sel_resp_reg[1]_i_2_1
+    SLICE_X44Y50         LUT5 (Prop_lut5_I2_O)        0.105    19.059 r  u_top/u_ibex_core/ex_block_i/alu_i/mem_reg_0_0_0_i_32/O
+                         net (fo=174, routed)         0.731    19.790    u_top/u_ibex_core/ex_block_i/alu_i/addr_q[4]_i_3_5
+    SLICE_X40Y50         LUT5 (Prop_lut5_I0_O)        0.105    19.895 r  u_top/u_ibex_core/ex_block_i/alu_i/mem_reg_0_0_0_i_35/O
+                         net (fo=28, routed)          0.842    20.737    u_ram/u_ram/gen_generic.u_impl_generic/mem_reg_3_0_1_3
+    SLICE_X15Y51         LUT5 (Prop_lut5_I4_O)        0.105    20.842 r  u_ram/u_ram/gen_generic.u_impl_generic/mem_reg_2_0_1_i_2/O
+                         net (fo=2, routed)           1.681    22.523    u_ram/u_ram/gen_generic.u_impl_generic/mem_reg_2_0_1_i_2_n_0
+    RAMB36_X0Y22         RAMB36E1                                     r  u_ram/u_ram/gen_generic.u_impl_generic/mem_reg_2_1_1/WEBWE[0]
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       20.000    20.000 r  <hidden>
+                                                      0.000    20.000 r  clk_sys_i
+                         net (fo=4728, unset)         0.748    20.748    u_ram/u_ram/gen_generic.u_impl_generic/clk_sys_i
+    RAMB36_X0Y22         RAMB36E1                                     r  u_ram/u_ram/gen_generic.u_impl_generic/mem_reg_2_1_1/CLKBWRCLK
+                         clock pessimism              0.000    20.748    <hidden>
+                         clock uncertainty           -0.035    20.712    <hidden>
+    RAMB36_X0Y22         RAMB36E1 (Setup_ramb36e1_CLKBWRCLK_WEBWE[0])
+                                                     -0.476    20.236    u_ram/u_ram/gen_generic.u_impl_generic/mem_reg_2_1_1
+  -------------------------------------------------------------------
+                         required time                         20.236    <hidden>
+                         arrival time                         -22.523    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -2.287    <hidden>
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.117ns  (arrival time - required time)
+  Source:                 u_uart/rx_q_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Destination:            u_uart/rx_baud_counter_q_reg[0]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.258ns  (logic 0.186ns (72.046%)  route 0.072ns (27.954%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.021ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.411ns
+    Source Clock Delay      (SCD):    0.390ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk_sys_i
+                         net (fo=4728, unset)         0.390     0.390    u_uart/clk_sys_i
+    SLICE_X43Y123        FDCE                                         r  u_uart/rx_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X43Y123        FDCE (Prop_fdce_C_Q)         0.141     0.531 f  u_uart/rx_q_reg[1]/Q
+                         net (fo=5, routed)           0.072     0.603    u_uart/rx_q_reg_n_0_[1]
+    SLICE_X42Y123        LUT6 (Prop_lut6_I1_O)        0.045     0.648 r  u_uart/rx_baud_counter_q[0]_i_1/O
+                         net (fo=1, routed)           0.000     0.648    u_uart/rx_baud_counter_d[0]
+    SLICE_X42Y123        FDCE                                         r  u_uart/rx_baud_counter_q_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk_sys_i
+                         net (fo=4728, unset)         0.411     0.411    u_uart/clk_sys_i
+    SLICE_X42Y123        FDCE                                         r  u_uart/rx_baud_counter_q_reg[0]/C
+                         clock pessimism              0.000     0.411    <hidden>
+    SLICE_X42Y123        FDCE (Hold_fdce_C_D)         0.121     0.532    u_uart/rx_baud_counter_q_reg[0]
+  -------------------------------------------------------------------
+                         required time                         -0.532    <hidden>
+                         arrival time                           0.648    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.117    <hidden>
+
+
+
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         clk
+Waveform(ns):       { 0.000 10.000 }
+Period(ns):         20.000
+Sources:            { clk_sys_i }
+
+Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location      Pin
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            2.761         20.000      17.239     RAMB36_X1Y12  u_ram/u_ram/gen_generic.u_impl_generic/mem_reg_0_0_0/CLKARDCLK
+Low Pulse Width   Slow    RAMD32/CLK          n/a            1.130         10.000      8.870      SLICE_X34Y31  u_top/gen_regfile_fpga.register_file_i/mem_reg_r1_0_31_0_5/RAMA/CLK
+High Pulse Width  Slow    RAMD32/CLK          n/a            1.130         10.000      8.870      SLICE_X34Y31  u_top/gen_regfile_fpga.register_file_i/mem_reg_r1_0_31_0_5/RAMA/CLK
+
+
+
+---------------------------------------------------------------------------------------------------
+Path Group:  **async_default**
+From Clock:  clk
+  To Clock:  clk
+
+Setup :            0  Failing Endpoints,  Worst Slack        9.390ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.564ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             9.390ns  (required time - arrival time)
+  Source:                 sw_rst_nq_reg/C
+                            (rising edge-triggered cell FDPE clocked by clk  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Destination:            u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[12].u_pmp_addr_csr/rdata_q_reg[7]/CLR
+                            (recovery check against rising-edge clock clk  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Path Group:             **async_default**
+  Path Type:              Recovery (Max at Slow Process Corner)
+  Requirement:            20.000ns  (clk rise@20.000ns - clk rise@0.000ns)
+  Data Path Delay:        11.795ns  (logic 0.484ns (4.103%)  route 11.311ns (95.897%))
+  Logic Levels:           1  (LUT3=1)
+  Clock Path Skew:        1.479ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.266ns = ( 22.266 - 20.000 ) 
+    Source Clock Delay      (SCD):    0.787ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk_sys_i
+                         net (fo=4728, unset)         0.787     0.787    clk_sys_i
+    SLICE_X35Y54         FDPE                                         r  sw_rst_nq_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X35Y54         FDPE (Prop_fdpe_C_Q)         0.379     1.166 r  sw_rst_nq_reg/Q
+                         net (fo=1, routed)           1.026     2.192    gen_dm_top.u_dm_top/i_dm_csrs/sw_rst_nq
+    SLICE_X35Y54         LUT3 (Prop_lut3_I2_O)        0.105     2.297 f  gen_dm_top.u_dm_top/i_dm_csrs/FSM_sequential_md_state_q[2]_i_3/O
+                         net (fo=1713, routed)       10.285    12.582    u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[12].u_pmp_addr_csr/SR[0]
+    SLICE_X80Y31         FDCE                                         f  u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[12].u_pmp_addr_csr/rdata_q_reg[7]/CLR
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       20.000    20.000 r  <hidden>
+                                                      0.000    20.000 r  clk_sys_i
+                         net (fo=4728, unset)         0.748    20.748    u_top/core_clock_gate_i/gen_xilinx.u_impl_xilinx/clk_sys_i
+    BUFGCTRL_X0Y16       BUFGCTRL (Prop_bufgctrl_I0_O)
+                                                      0.077    20.825 r  u_top/core_clock_gate_i/gen_xilinx.u_impl_xilinx/gen_gate.gen_bufgce.u_bufgce/O
+                         net (fo=2070, routed)        1.441    22.266    u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[12].u_pmp_addr_csr/CLK
+    SLICE_X80Y31         FDCE                                         r  u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[12].u_pmp_addr_csr/rdata_q_reg[7]/C
+                         clock pessimism              0.000    22.266    <hidden>
+                         clock uncertainty           -0.035    22.230    <hidden>
+    SLICE_X80Y31         FDCE (Recov_fdce_C_CLR)     -0.258    21.972    u_top/u_ibex_core/cs_registers_i/g_pmp_registers.g_pmp_csrs[12].u_pmp_addr_csr/rdata_q_reg[7]
+  -------------------------------------------------------------------
+                         required time                         21.972    <hidden>
+                         arrival time                         -12.582    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  9.390    <hidden>
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.564ns  (arrival time - required time)
+  Source:                 gen_dm_top.u_dm_top/dap/i_dmi_cdc/u_combined_rstn_sync/u_sync_2/gen_xilinx.u_impl_xilinx/q_o_reg[0]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Destination:            gen_dm_top.u_dm_top/dap/i_dmi_cdc/i_cdc_resp/u_prim_sync_reqack/gen_rz_hs_protocol.ack_sync/u_sync_1/gen_xilinx.u_impl_xilinx/q_o_reg[0]/CLR
+                            (removal check against rising-edge clock clk  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Path Group:             **async_default**
+  Path Type:              Removal (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.518ns  (logic 0.186ns (35.934%)  route 0.332ns (64.066%))
+  Logic Levels:           1  (LUT1=1)
+  Clock Path Skew:        0.021ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.411ns
+    Source Clock Delay      (SCD):    0.390ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk_sys_i
+                         net (fo=4728, unset)         0.390     0.390    gen_dm_top.u_dm_top/dap/i_dmi_cdc/u_combined_rstn_sync/u_sync_2/gen_xilinx.u_impl_xilinx/clk_i
+    SLICE_X29Y78         FDCE                                         r  gen_dm_top.u_dm_top/dap/i_dmi_cdc/u_combined_rstn_sync/u_sync_2/gen_xilinx.u_impl_xilinx/q_o_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X29Y78         FDCE (Prop_fdce_C_Q)         0.141     0.531 r  gen_dm_top.u_dm_top/dap/i_dmi_cdc/u_combined_rstn_sync/u_sync_2/gen_xilinx.u_impl_xilinx/q_o_reg[0]/Q
+                         net (fo=5, routed)           0.212     0.743    gen_dm_top.u_dm_top/dap/i_dmi_cdc/i_cdc_resp/u_prim_sync_reqack/gen_rz_hs_protocol.ack_sync/u_sync_1/gen_xilinx.u_impl_xilinx/rst_ni
+    SLICE_X29Y75         LUT1 (Prop_lut1_I0_O)        0.045     0.788 f  gen_dm_top.u_dm_top/dap/i_dmi_cdc/i_cdc_resp/u_prim_sync_reqack/gen_rz_hs_protocol.ack_sync/u_sync_1/gen_xilinx.u_impl_xilinx/q_o[0]_i_1/O
+                         net (fo=1, routed)           0.120     0.908    gen_dm_top.u_dm_top/dap/i_dmi_cdc/i_cdc_resp/u_prim_sync_reqack/gen_rz_hs_protocol.ack_sync/u_sync_1/gen_xilinx.u_impl_xilinx/q_o[0]_i_1_n_0
+    SLICE_X30Y75         FDCE                                         f  gen_dm_top.u_dm_top/dap/i_dmi_cdc/i_cdc_resp/u_prim_sync_reqack/gen_rz_hs_protocol.ack_sync/u_sync_1/gen_xilinx.u_impl_xilinx/q_o_reg[0]/CLR
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk_sys_i
+                         net (fo=4728, unset)         0.411     0.411    gen_dm_top.u_dm_top/dap/i_dmi_cdc/i_cdc_resp/u_prim_sync_reqack/gen_rz_hs_protocol.ack_sync/u_sync_1/gen_xilinx.u_impl_xilinx/clk_i
+    SLICE_X30Y75         FDCE                                         r  gen_dm_top.u_dm_top/dap/i_dmi_cdc/i_cdc_resp/u_prim_sync_reqack/gen_rz_hs_protocol.ack_sync/u_sync_1/gen_xilinx.u_impl_xilinx/q_o_reg[0]/C
+                         clock pessimism              0.000     0.411    <hidden>
+    SLICE_X30Y75         FDCE (Remov_fdce_C_CLR)     -0.067     0.344    gen_dm_top.u_dm_top/dap/i_dmi_cdc/i_cdc_resp/u_prim_sync_reqack/gen_rz_hs_protocol.ack_sync/u_sync_1/gen_xilinx.u_impl_xilinx/q_o_reg[0]
+  -------------------------------------------------------------------
+                         required time                         -0.344    <hidden>
+                         arrival time                           0.908    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.564    <hidden>
+
+
+
+
+
