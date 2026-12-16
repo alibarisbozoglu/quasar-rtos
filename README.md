@@ -63,6 +63,7 @@ This is the same method as the T1.5 core evaluation.
   at the 200 MHz constraint.
 
 Area per RTOS setup, per module and for the whole demo system: [docs/rtos-area.md](docs/rtos-area.md).
+FreeRTOS against Zephyr, area and ML-DSA verify: [docs/freertos-vs-zephyr.md](docs/freertos-vs-zephyr.md).
 
 ### Secure boot: ML-DSA verify in the boot agent (T1.2 AUTH-01..05, PERF-01, PERF-02)
 
