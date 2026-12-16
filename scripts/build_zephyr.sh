@@ -11,6 +11,7 @@ A=${1:-hello}; [ $# -gt 0 ] && shift
 [ -d "$ZEPHYR_WS/zephyr" ] || { echo "no Zephyr in $ZEPHYR_WS (scripts/setup_zephyr.sh)"; exit 1; }
 B=$OUT/zephyr-ibex-demo-system/$A
 export ZEPHYR_BASE="$ZEPHYR_WS/zephyr" ZEPHYR_TOOLCHAIN_VARIANT=cross-compile CROSS_COMPILE="$RV32"
+PATH=$PATH:$ZEPHYR_WS/tools/usr/bin      # gperf, needed for user mode (scripts/setup_zephyr.sh)
 cmake -GNinja -S "$ROOT/zephyr/apps/$A" -B "$B" -DBOARD=ibex_demo_system -DZEPHYR_MODULES="$ROOT" \
   -DPython3_EXECUTABLE="$ZEPHYR_WS/venv/bin/python3" "$@"
 ninja -C "$B" -j6

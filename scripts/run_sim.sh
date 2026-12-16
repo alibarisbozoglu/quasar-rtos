@@ -4,6 +4,7 @@
 #          small, maxperf, ...: Ibex Simple System (build: scripts/build.sh ibex-simple-system <app>)
 #          demo, demo-pmp:      Ibex demo system, stock or with hw/ibex-demo-system patches (PMP, reset)
 #                               (build: scripts/build.sh ibex-demo-system <app>)
+#          demo-pmp8, demo-pmp16: demo-pmp with more PMP regions (default 4)
 #        PMP_LOCK=1 run_sim.sh <app> maxperf-pmp      runs the PMP_LOCK build of the app
 #        PMP_LOCK, DILITHIUM_MODE, MLDSA_VERIFY, OTA_SVN and OTA_TAMPER select the build variant, as in
 #        mk/boot-agent.mk
@@ -11,15 +12,15 @@
 #      the simulator's exit status, which is 0 also when a test fails); the end is printed
 . "$(dirname "$0")/env.sh"
 A=$1; CFG=${2:-small}; MAX=${3:-200000000}
-if [ "$CFG" = demo ] || [ "$CFG" = demo-pmp ]; then
+case $CFG in demo|demo-pmp*)
   P=ibex-demo-system; N=$CFG; SLOG=ibex_demo_system.log
   SIM=$OUT/sim/$CFG/sim-verilator/Vtop_verilator
-  [ -x "$SIM" ] || { echo "no simulator for $CFG (scripts/build_sim.sh $CFG)"; exit 1; }
-else
+  [ -x "$SIM" ] || { echo "no simulator for $CFG (scripts/build_sim.sh $CFG)"; exit 1; };;
+*)
   P=ibex-simple-system; N=ibex-$CFG; SLOG=ibex_simple_system.log
   SIM=$(ls "$OUT"/sim/ibex-"$CFG"/*/sim-verilator/Vibex_simple_system 2>/dev/null) ||
-    { echo "no simulator for $CFG (scripts/build_sim.sh $CFG)"; exit 1; }
-fi
+    { echo "no simulator for $CFG (scripts/build_sim.sh $CFG)"; exit 1; };;
+esac
 V=
 [ "${PMP_LOCK:-0}" = 1 ] && V=-pmplock
 case "${DILITHIUM_MODE:-3}" in 2) V=$V-mldsa44;; 5) V=$V-mldsa87;; esac

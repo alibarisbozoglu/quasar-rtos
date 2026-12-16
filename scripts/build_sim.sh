@@ -4,10 +4,9 @@
 #                                                             third_party/ibex/ibex_configs.yaml
 #        build_sim.sh demo [jobs]                             Ibex demo system (third_party/ibex-demo-system)
 #        build_sim.sh demo-pmp [jobs]                         the demo system with hw/ibex-demo-system/*.patch
-#                                                             (PMP, software core reset), applied to a copy in
-#                                                             $OUT/src/ibex-demo-system-pmp-<patch checksum>
-#                                                             (the submodule is not changed; a changed patch
-#                                                             gets a new copy)
+#                                                             (PMP with 4 regions, software core reset), applied
+#                                                             to a copy (scripts/demo_src.sh)
+#        build_sim.sh demo-pmp8 [jobs]                        the same with 8 PMP regions (also 12, 16)
 # Output: $OUT/sim/ibex-<config>/.../Vibex_simple_system, or $OUT/sim/<demo|demo-pmp>/sim-verilator/Vtop_verilator
 set -e
 . "$(dirname "$0")/env.sh"
@@ -15,19 +14,13 @@ CFG=${1:-small}; J=${2:-6}
 B=$OUT/sim/ibex-$CFG
 mkdir -p "$OUT"; touch "$OUT/FUSESOC_IGNORE"
 
-if [ "$CFG" = demo ] || [ "$CFG" = demo-pmp ]; then
+case $CFG in demo|demo-pmp*)
   # The demo system's generators need lowRISC's FuseSoC fork: a private venv, the system FuseSoC is untouched
   V=$OUT/venv_demo
   [ -x "$V/bin/fusesoc" ] || { python3 -m venv "$V" && "$V/bin/pip" install -q -r "$DEMO/python-requirements.txt"; }
   SRC=$DEMO
-  if [ "$CFG" = demo-pmp ]; then
-    SUM=$(cat "$ROOT"/hw/ibex-demo-system/*.patch | sha256sum | cut -c1-12)
-    SRC=$OUT/src/ibex-demo-system-pmp-$SUM
-    if [ ! -d "$SRC" ]; then
-      mkdir -p "$SRC"
-      git -C "$DEMO" archive HEAD | tar -x -C "$SRC"
-      for p in "$ROOT"/hw/ibex-demo-system/*.patch; do patch -d "$SRC" -p1 < "$p"; done
-    fi
+  if [ "$CFG" != demo ]; then
+    N=${CFG#demo-pmp}; SRC=$("$ROOT/scripts/demo_src.sh" "${N:-4}")
   fi
   B=$OUT/sim/$CFG
   cd "$SRC"
@@ -37,8 +30,8 @@ if [ "$CFG" = demo ] || [ "$CFG" = demo-pmp ]; then
   grep -q Wno-UNOPTFLAT "$W/config.mk" || echo 'VERILATOR_OPTIONS += -Wno-UNOPTFLAT' >> "$W/config.mk"
   make -C "$W" -j"$J"
   echo "built $W/Vtop_verilator"
-  exit 0
-fi
+  exit 0;;
+esac
 cd "$IBEX"
 fusesoc --cores-root=. run --target=sim --tool=verilator --setup --build-root=$B \
   lowrisc:ibex:ibex_simple_system $(util/ibex_config.py $CFG fusesoc_opts)

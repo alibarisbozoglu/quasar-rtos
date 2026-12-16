@@ -1,8 +1,8 @@
 # Zephyr on Ibex
 
-Zephyr v4.5.0 on the stock Ibex demo system (RTL model, RV32IMC, 50 MHz, 128 KiB RAM). Minimal test only: the
-kernel boots and passes the same six checks as `apps/hello` on FreeRTOS. There is no user mode, PMP or update
-agent yet, and it has not run on an FPGA.
+Zephyr v4.5.0 on the stock Ibex demo system (RTL model, RV32IMC, 50 MHz, 128 KiB RAM). The kernel
+passes the same six checks as `apps/hello` on FreeRTOS, and user mode with PMP works on the patched system. There is
+no update agent yet, and it has not run on an FPGA.
 
 ```sh
 scripts/setup_zephyr.sh              # once: Zephyr and a Python venv, about 760 MB in $ZEPHYR_WS (local.env)
@@ -22,7 +22,8 @@ repository is used as a Zephyr module (`module.yml`); Zephyr itself is unchanged
 | `dts/riscv/lowrisc/ibex_demo_system.dtsi` | RAM, timer, UART, simulation control |
 | `boards/lowrisc/ibex_demo_system` | board: console on the UART, code and data in RAM |
 | `drivers/serial/uart_ibex_demo.c` | polled UART driver |
-| `apps/hello` | the checks |
+| `apps/hello` | the kernel checks |
+| `apps/usermode` | PMP isolation of user threads, and how many PMP entries it takes |
 
 The timer needs no new code: Zephyr's `riscv,machine-timer` driver works with it. The compiler is the same RV32
 GCC as for FreeRTOS, at `-O2`; no west workspace, Zephyr SDK or other modules are used.
@@ -47,3 +48,20 @@ with assertions and stack checks on.
 `scripts/run_all.sh` does not rerun this test. The last two rows come from
 `scripts/build_zephyr.sh hello -DCONFIG_ASSERT=n -DCONFIG_STACK_SENTINEL=n [-DCONFIG_TIMESLICING=n]`; delete
 `build/zephyr-ibex-demo-system/hello` afterwards, because CMake remembers these options.
+
+## User mode with PMP
+
+```sh
+scripts/build_sim.sh demo-pmp8        # once: the patched demo system with 8 PMP regions
+scripts/build_zephyr.sh usermode -DCONFIG_PMP_SLOTS=8 -DCONFIG_HW_STACK_PROTECTION=y
+scripts/run_sim.sh zephyr-usermode demo-pmp8
+```
+
+| Regions | Settings | Result | Log (`results/logs/`) |
+|---:|---|---|---|
+| 16 | stack guards | 9/9 | `demo-pmp16_zephyr-usermode.log` |
+| 8 | stack guards | 9/9, 6 entries used | `demo-pmp8_zephyr-usermode.log` |
+| 4 | defaults | fails: no entry left for a partition | `demo-pmp_zephyr-usermode_default-align*.log` |
+| 4 | `CONFIG_PMP_POWER_OF_TWO_ALIGNMENT=y` | 9/9, 3 entries used | `demo-pmp_zephyr-usermode_pow2.log` |
+
+What this means for area: [docs/rtos-area.md](../docs/rtos-area.md).
