@@ -15,7 +15,9 @@ the cores can be compared.
 | `ibex-simple-system` (maxperf-pmp, small) | FreeRTOS V11.3.3 | `mldsa-verify` | PASS: low-memory verify = reference verify in result and cycles, 10.4 KB instead of 58.5 KB of stack |
 | `ibex-demo-system` (Verilator, stock `demo` and patched `demo-pmp`) | FreeRTOS V11.3.3 | `hello` | PASS, 6/6 checks; behind locked PMP on `demo-pmp` |
 | `ibex-demo-system`, `PMP_LOCK=1` (`demo-pmp`) | FreeRTOS V11.3.3 | `isolation` | PASS, 14/14 checks |
-| `ibex-demo-system`, `PMP_LOCK=1` (`demo-pmp`) | FreeRTOS V11.3.3 | `ota-update` | a full over-the-air update: received over the UART, staged, reset, checked, installed; tampered and rollback updates rejected, old version keeps running |
+| `ibex-demo-system`, `PMP_LOCK=1` (`demo-pmp`) | FreeRTOS V11.3.3 | `ota-update` | a full over-the-air update: received over the UART, staged, reset, checked, installed; tampered and rollback updates rejected, old version keeps running; a compromised app cannot force a rollback |
+| `ibex-demo-system`, `PMP_LOCK=1` (`demo-pmp`) | FreeRTOS V11.3.3 | `mldsa-verify` | PASS for ML-DSA-44, -65 and -87, reference and low-memory |
+| `ibex-demo-system` (`demo`, `demo-pmp`, `demo-pmp8`, `demo-pmp16`) | Zephyr v4.5.0 | `zephyr/apps/` | `hello` 6/6; `usermode` 9/9 (PMP isolation of threads; with 4 regions only with power-of-two alignment); `mldsa-verify` PASS for all three parameter sets. No update agent yet |
 
 FreeRTOS context switches (`hello`, one round trip between two tasks through direct-to-task notifications,
 which is 2 context switches):
@@ -147,8 +149,8 @@ starts.
 
 Not done yet:
 - Fault-attack hardening of the decisions (REQ-OTA-PHY-01).
-- A persistent version counter. The anchor's minimum stands in for it: the agent raises it when it installs
-  an update, and only the agent can write it (PMP read-only afterwards). It lives in RAM, so it lasts until
+- A persistent version counter. The anchor's minimum stands in for it: the agent raises it to every version
+  it boots, and only the agent can write it (PMP read-only afterwards). It lives in RAM, so it lasts until
   power-off; on a device it would be a monotonic counter in OTP or flash.
 - Decryption (CONF-01, a MAY).
 - A/B slots and recovery: a rejected update keeps the old image, but there is no second slot to fall back to
@@ -196,8 +198,8 @@ The update cycle (`apps/ota-update`, `scripts/run_ota.sh`, host side `tools/ota-
 2. The host writes the update into the simulated UART (uartdpi pseudo-terminal): header (magic, sizes, CRC32),
    package, image. The app stores it in the staging region, checks the CRC, marks it pending and resets the
    core through the reset controller.
-3. The agent finds the pending update and checks the staged copy: key, version (not below the running image's
-   or the anchor's minimum), digest, signature. Only if all pass does it copy image and package over the active
+3. The agent finds the pending update and checks the staged copy: key, version (not below the anchor's
+   minimum or the running image's), digest, signature. Only if all pass does it copy image and package over the active
    ones (REQ-OTA-AUTH-05); otherwise it marks the update rejected and changes nothing. Then it verifies the
    active image as on every boot, locks PMP and starts it.
 4. The app reports what happened.
@@ -210,20 +212,23 @@ Results (`results/ota_cycles.csv`, image 13,024 bytes, package 5,352 bytes):
 | v1 | v2, signature bit flipped | 81.3 M | 11.3 M | rejected: ML-DSA signature; v1 keeps running |
 | v1 | v2, image byte changed | 81.4 M | 3.5 M | rejected: image digest; v1 keeps running |
 | v3 | v2, correctly signed | 81.3 M | 0.5 M | rejected: security version too low; v3 keeps running |
+| v3, compromised app | v2, correctly signed | 81.3 M | 0.5 M | rejected: security version too low; the device stops |
 
 The receive time varies by about 0.06 % between runs: it depends on when the host writes into the simulated
 UART.
 
-The rollback case runs version 3 against a correctly signed version 2, so only the "not below the running
-version" rule can reject it (the anchor's minimum is 1).
+**Rollback by a compromised application.** The active slot is unprotected RAM, so code running in the application can
+change it. It could lower the version in the active manifest and then stage an older, validly signed update, or write
+an older signed image and package directly into the active slot. To stop both, the agent raises the anchor's minimum
+version to the version it is about to start, on **every** accepted boot (`agent anchor minimum version raised to 3` in
+the log). The anchor is read-only for everyone else once PMP is locked.
 
-Rollback through the active slot: code running in the application could write an older, validly signed
-package and image directly into the active slot (it is unprotected RAM) and reset. To close this, the agent
-raises the anchor's minimum version to the installed version when it installs an update (`agent anchor minimum
-version raised to 2` in the log); the anchor is read-only for everyone else once PMP is locked. An older image
-in the active slot then fails the version check of every boot, the same check the Simple System's `rollback`
-tamper test exercises. The minimum lives in RAM and lasts until power-off; on a device it would be a monotonic
-counter in OTP or flash.
+The last row tests the first attack (`OTA_ATTACK=1`): the v3 app sets its own version to 0 and stages v2. The agent
+refuses v2. It then also refuses the changed v3 manifest and stops, because there is no second slot to recover from:
+such an application can disable the device, but not downgrade it. Until 2026-12-17 the agent raised the minimum only
+after an install, and this attack worked on a device that had never been updated.
+
+The minimum lives in RAM and lasts until power-off; on a device it would be a monotonic counter in OTP or flash.
 
 ### Boot-time isolation (T1.2 REQ-OTA-AUTH-04)
 

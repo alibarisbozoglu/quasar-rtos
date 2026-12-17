@@ -40,7 +40,7 @@ void agent_console_putc(char c);
 void agent_console_stop(void) __attribute__((noreturn));
 
 /* ---------------------------------------------------------------- regions (agent_regions.c) */
-extern uint32_t platform_anchor[];                /* min_svn raised when an update is installed */
+extern uint32_t platform_anchor[];                /* min_svn raised to every version that boots */
 extern uint8_t platform_package[];                /* written when a staged update is installed */
 
 extern char _image_start[], _image_limit[], _agent_stack_bottom[], _agent_stack_top[];
@@ -199,8 +199,8 @@ static void put_cycles(const char *what, const step_cycles_t *c, uint32_t total)
 
 /* A staged update (platforms with a staging region): all checks on the staged copy first; only if they pass
  * is it copied over the active image and package (REQ-OTA-AUTH-05: nothing is written to the active slot
- * before every check has passed). The minimum version is the higher of the anchor's and the active image's,
- * so an update cannot go back. After an install the anchor's minimum is raised to the new version. */
+ * before every check has passed). The minimum version is the anchor's, which agent_main raises to every version it
+ * boots; the active manifest's version also counts, but it is not protected and can only raise the minimum. */
 static void install_staged(ota_anchor_t *anchor, ota_package_t *active)
 {
     ota_staging_t *st = (ota_staging_t *)_staging_start;
@@ -247,16 +247,6 @@ static void install_staged(ota_anchor_t *anchor, ota_package_t *active)
     put_s("agent staged update installed (copy ");
     put_u(cycles() - t0);
     put_s(" cycles)\n");
-    /* Raise the anchor's minimum to the installed version: an older, validly signed image written into the
-     * active slot later (by code running in the application) then fails the version check of every boot. The
-     * anchor is read-only for everyone else once PMP is locked. On a device this would be a monotonic counter
-     * in OTP or flash; here it lives in RAM and lasts until power-off. */
-    if (pkg->manifest.svn > anchor->min_svn) {
-        anchor->min_svn = pkg->manifest.svn;
-        put_s("agent anchor minimum version raised to ");
-        put_u(anchor->min_svn);
-        put_s("\n");
-    }
 }
 
 int agent_main(void)
@@ -276,6 +266,18 @@ int agent_main(void)
     uint32_t total = cycles() - t0;
     if (r != OTA_OK)
         reject(r, reason_text(r));
+
+    /* Raise the anchor's minimum to the version that is about to run, on every boot and not only after an install:
+     * the active manifest is not protected, so the application could lower its version there and then stage an older
+     * signed image, or write one into the active slot. Both now fail against the anchor, which is read-only for
+     * everyone else once PMP is locked. On a device this would be a monotonic counter in OTP or flash; here it lives
+     * in RAM and lasts until power-off. */
+    if (pkg->manifest.svn > anchor->min_svn) {
+        anchor->min_svn = pkg->manifest.svn;
+        put_s("agent anchor minimum version raised to ");
+        put_u(anchor->min_svn);
+        put_s("\n");
+    }
 
     /* peak stack: the lowest word that is no longer the paint pattern */
     const uint32_t *p = (const uint32_t *)_agent_stack_bottom;

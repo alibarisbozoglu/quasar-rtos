@@ -346,7 +346,8 @@ stop) and its memory map.
 4. Hashes the image in RAM (SHAKE256-512) and compares it with the manifest digest.
 5. Verifies the ML-DSA signature over the manifest, with the context string `QUASAR-OTA-manifest-v1`, using
    `mldsa_verify_lowmem`.
-6. Prints the cycles of each step and the peak stack. On any failure it prints `agent REJECT <reason>` and
+6. If every check passed, raises the anchor's minimum to this version, so no older version can follow.
+7. Prints the cycles of each step and the peak stack. On any failure it prints `agent REJECT <reason>` and
    stops.
 
 It prints through SIM_CTRL with its own small functions, and divides only 32-bit numbers (the M extension

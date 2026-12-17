@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include "ota_format.h"
 
-/* writable by the agent only (PMP read-only once locked): it raises min_svn when it installs an update */
+/* writable by the agent only (PMP read-only once locked): it raises min_svn to every version it boots */
 __attribute__((section(".anchor"), used, aligned(4)))
 uint32_t platform_anchor[sizeof(ota_anchor_t) / 4] = { 0xffffffffu };
 

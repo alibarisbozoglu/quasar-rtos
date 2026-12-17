@@ -116,6 +116,11 @@ static void receiver(void *arg)
     st->magic = OTA_STAGING_MAGIC;
     platform_printf("ota-update: update staged (svn %lu), resetting into the boot agent\n",
                     (unsigned long)st->package.manifest.svn);
+#ifdef OTA_ATTACK
+    /* a compromised application: the active package is not protected, so it can claim to be version 0 */
+    ((ota_package_t *)platform_package)->manifest.svn = 0;
+    platform_printf("ota-update: ATTACK active manifest svn set to 0\n");
+#endif
     platform_reset();
     finish("FAIL (no reset controller: use the demo-pmp model)", 6);
 }

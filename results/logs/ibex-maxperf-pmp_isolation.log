@@ -1,6 +1,6 @@
 agent ML-DSA-65 package accepted: svn 1, image 18624 bytes
-agent cycles key_hash 350794 image_digest 3207426 mldsa_verify 5974414 total 9533091
-agent memory stack_peak 10388 of 32736 bytes, code+const 15824 bytes, package 5352 bytes
+agent cycles key_hash 350794 image_digest 3207426 mldsa_verify 5974414 total 9533092
+agent memory stack_peak 10388 of 32736 bytes, code+const 15840 bytes, package 5352 bytes
 FreeRTOS V11.3.3 on ibex-simple-system, isolation test
 check locked       FAIL  NOT locked (build without PMP_LOCK?)
 check anchor_read  ok    no fault, anchor version 1
@@ -31,4 +31,4 @@ check sweep_agent_code FAIL  8192 words x load+store: 0 refused, 8192 wrong from
 check sweep_agent_data FAIL  8192 words x load+store: 0 refused, 16384 wrong from 0x001f0000, 196 cycles per access
 result FAIL
 exit 1
-simulator rc 0 after 61 s
+simulator rc 0 after 73 s

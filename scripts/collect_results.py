@@ -122,10 +122,12 @@ def ota_cycles():
         inst = re.search(r"installed \(copy (\d+) cycles\)", t)
         rej = re.search(r"staged update REJECT (.*?) \(reason (\d+)\)", t)
         res = re.search(r"^result (\S+)", t, re.M)
-        rows.append([m[1], m[2], m[3], img[1] if img else "", recv[1] if recv else "", st[1] if st else "",
+        attack = m[3].endswith("_attack")       # compromised app, see OTA_ATTACK in mk/boot-agent.mk
+        stop = re.search(r"^agent REJECT", t, re.M)
+        rows.append([m[1], m[2], m[3].removesuffix("_attack"), "yes" if attack else "no", img[1] if img else "", recv[1] if recv else "", st[1] if st else "",
                      "installed" if inst else ("rejected: " + rej[1] if rej else "?"),
-                     inst[1] if inst else "", res[1] if res else "", f"results/logs/{log}.log"])
-    write("ota_cycles.csv", ["running_svn", "update_svn", "update_tamper", "image_bytes", "receive_cycles",
+                     inst[1] if inst else "", res[1] if res else ("device stops" if stop else ""), f"results/logs/{log}.log"])
+    write("ota_cycles.csv", ["running_svn", "update_svn", "update_tamper", "app_attack", "image_bytes", "receive_cycles",
                              "staged_check_cycles", "outcome", "copy_cycles", "result", "source"], rows)
 
 

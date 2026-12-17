@@ -285,11 +285,13 @@ Results (`results/ota_cycles.csv`, image 13,024 bytes):
 | v1 | v2 with a flipped signature bit | 81.3 M | 11.3 M | rejected (signature); v1 keeps running |
 | v1 | v2 with a changed image byte | 81.4 M | 3.5 M | rejected (digest); v1 keeps running |
 | v3 | v2, correctly signed | 81.3 M | 0.5 M | rejected (version too low); v3 keeps running |
+| v3, compromised app | v2, correctly signed | 81.3 M | 0.5 M | rejected (version too low); the device stops |
 
-The rollback case is set up so that only the "not below the running version" rule can reject it. A rollback
-through the active slot (code in the application writing an older, validly signed image there directly) is
-handled by the anchor: the agent raises its minimum version when it installs an update, and the anchor is
-read-only for everyone else once PMP is locked.
+The active slot is not protected, so a compromised application can lower the version in its own manifest and
+stage an older signed update, or write an older signed image there directly. The anchor stops both: the agent
+raises its minimum version to every version it boots, and the anchor is read-only for everyone else once PMP is
+locked. The last row tests the first case. The changed manifest then fails the boot check too, so the device
+stops; it needs a second slot to recover.
 
 ---
 
@@ -311,6 +313,9 @@ a real platform.
   binaries. The ELF now depends on the linker script, and `scripts/run_all.sh` rebuilds everything from scratch
   before regenerating the results.
 - **A linker-relaxation error** when the image region was too small; the data region's layout now avoids it.
+- **Rollback was possible on a device that had never been updated.** The agent raised the anchor's minimum only
+  after an install, so a compromised v3 application could claim to be version 0 and install a signed v2. A
+  separate review found it. The agent now raises the minimum on every accepted boot, and `OTA_ATTACK=1` tests it.
 - **Stale numbers in the documentation** after a code change (found by a separate review). The CSV files are
   now generated from the logs by `scripts/collect_results.py`.
 
@@ -322,8 +327,8 @@ a real platform.
 - **Fault-attack hardening** of the agent's decisions (REQ-OTA-PHY-01, a MUST): redundant checks, multi-bit
   decision values, control-flow checks. The demo system's agent code region has only about 300 bytes left, so
   it will need a larger region.
-- **Persistent version counter.** The anchor's minimum stands in for it. The agent raises it to the installed
-  version on every install, so an older image written into the active slot later fails the boot check; only
+- **Persistent version counter.** The anchor's minimum stands in for it. The agent raises it to every version
+  it boots, so an older image, staged or written into the active slot, fails the check; only
   the agent can write it (PMP read-only afterwards). It lives in RAM, so it lasts until power-off; on a device
   it would be a monotonic counter in OTP or flash.
 - **A/B slots and recovery.** A rejected update keeps the old image, but there is no second copy if the active

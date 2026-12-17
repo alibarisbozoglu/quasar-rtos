@@ -39,13 +39,19 @@ OTA_IMAGE_ADDR ?= 0x100000
 OTA_SVN        ?= 1
 OTA_MIN_SVN    ?= 1
 OTA_TAMPER     ?= none
+# OTA_ATTACK=1: apps/ota-update plays a compromised application. Before it stages the update it sets the version in
+# the (unprotected) active manifest to 0, to make the agent accept an older update.
+OTA_ATTACK     ?= 0
+ifeq ($(OTA_ATTACK),1)
+PLAT_CFLAGS += -DOTA_ATTACK=1
+endif
 OTA_SIGN       := $(OUT)/host/ota-sign/ota_sign$(DILITHIUM_MODE)
 # the version the image is built as, for apps that print it (so images of different versions differ)
 PLAT_CFLAGS    += -DOTA_BUILD_SVN=$(OTA_SVN)
 
-# Output directory: $(OUT)/<platform>[-pmplock][-mldsa44|-mldsa87][-ref][-svn<N>][-tamper-<mode>]/<app>/
+# Output directory: $(OUT)/<platform>[-pmplock][-mldsa44|-mldsa87][-ref][-svn<N>][-tamper-<mode>][-attack]/<app>/
 # (scripts/run_sim.sh derives the same name from the same variables)
-PLAT_VARIANT := $(if $(filter 1,$(PMP_LOCK)),-pmplock)$(if $(filter-out 3,$(DILITHIUM_MODE)),-mldsa$(if $(filter 2,$(DILITHIUM_MODE)),44,87))$(if $(filter ref,$(MLDSA_VERIFY)),-ref)$(if $(filter-out 1,$(OTA_SVN)),-svn$(OTA_SVN))$(if $(filter-out none,$(OTA_TAMPER)),-tamper-$(OTA_TAMPER))
+PLAT_VARIANT := $(if $(filter 1,$(PMP_LOCK)),-pmplock)$(if $(filter-out 3,$(DILITHIUM_MODE)),-mldsa$(if $(filter 2,$(DILITHIUM_MODE)),44,87))$(if $(filter ref,$(MLDSA_VERIFY)),-ref)$(if $(filter-out 1,$(OTA_SVN)),-svn$(OTA_SVN))$(if $(filter-out none,$(OTA_TAMPER)),-tamper-$(OTA_TAMPER))$(if $(filter 1,$(OTA_ATTACK)),-attack)
 
 # After linking (mk/app.mk): check that the agent is self-contained, then sign the image and write the
 # package and the anchor into the ELF.
