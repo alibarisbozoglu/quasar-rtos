@@ -1,0 +1,48 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Thu Dec 17 15:31:54 2026
+| Host         : fedora running 64-bit unknown
+| Command      : report_utilization -hierarchical -hierarchical_depth 6 -file /home/baris/gstl/quasar-rtos/build/synth/demo-pmp0-k160t/util_hier_route.rpt
+| Design       : ibex_ooc_top
+| Device       : xc7k160tfbg676-2
+| Speed File   : -2
+| Design State : Routed
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++---------------------------------------------------+------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|                      Instance                     |            Module            | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++---------------------------------------------------+------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| ibex_ooc_top                                      |                        (top) |       3032 |       2988 |      44 |    0 | 1396 |      0 |      0 |         10 |
+|   (ibex_ooc_top)                                  |                        (top) |          0 |          0 |       0 |    0 |    0 |      0 |      0 |          0 |
+|   u_core                                          |                     ibex_top |       3032 |       2988 |      44 |    0 | 1396 |      0 |      0 |         10 |
+|     u_ibex_core                                   |                    ibex_core |       2834 |       2834 |       0 |    0 | 1395 |      0 |      0 |         10 |
+|       load_store_unit_i                           |         ibex_load_store_unit |        119 |        119 |       0 |    0 |   67 |      0 |      0 |          0 |
+|       cs_registers_i                              |            ibex_cs_registers |        283 |        283 |       0 |    0 |  884 |      0 |      0 |          9 |
+|         minstret_counter_i                        | ibex_counter__parameterized2 |          0 |          0 |       0 |    0 |   64 |      0 |      0 |          0 |
+|         gen_cntrs[0].gen_imp.mcounters_variable_i |                 ibex_counter |         75 |         75 |       0 |    0 |   40 |      0 |      0 |          1 |
+|         mcycle_counter_i                          | ibex_counter__parameterized1 |          1 |          1 |       0 |    0 |   64 |      0 |      0 |          0 |
+|       ex_block_i                                  |                ibex_ex_block |        421 |        421 |       0 |    0 |   75 |      0 |      0 |          1 |
+|         gen_multdiv_fast.multdiv_i                |            ibex_multdiv_fast |        400 |        400 |       0 |    0 |   75 |      0 |      0 |          1 |
+|       id_stage_i                                  |                ibex_id_stage |        409 |        409 |       0 |    0 |   84 |      0 |      0 |          0 |
+|         (id_stage_i)                              |                ibex_id_stage |         19 |         19 |       0 |    0 |   69 |      0 |      0 |          0 |
+|         controller_i                              |              ibex_controller |        390 |        390 |       0 |    0 |   15 |      0 |      0 |          0 |
+|       if_stage_i                                  |                ibex_if_stage |       1614 |       1614 |       0 |    0 |  285 |      0 |      0 |          0 |
+|         (if_stage_i)                              |                ibex_if_stage |       1307 |       1307 |       0 |    0 |   86 |      0 |      0 |          0 |
+|         gen_prefetch_buffer.prefetch_buffer_i     |         ibex_prefetch_buffer |        308 |        308 |       0 |    0 |  199 |      0 |      0 |          0 |
+|           (gen_prefetch_buffer.prefetch_buffer_i) |         ibex_prefetch_buffer |         35 |         35 |       0 |    0 |   66 |      0 |      0 |          0 |
+|           fifo_i                                  |              ibex_fetch_fifo |        273 |        273 |       0 |    0 |  133 |      0 |      0 |          0 |
+|     gen_regfile_fpga.register_file_i              |      ibex_register_file_fpga |        192 |        148 |      44 |    0 |    0 |      0 |      0 |          0 |
++---------------------------------------------------+------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

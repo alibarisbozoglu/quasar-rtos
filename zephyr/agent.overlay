@@ -1,0 +1,4 @@
+/* Zephyr behind the update agent: RAM up to the package (zephyr/link-agent.ld) */
+&ram0 {
+	reg = <0x100000 0x24000>;
+};

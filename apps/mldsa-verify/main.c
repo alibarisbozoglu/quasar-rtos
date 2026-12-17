@@ -1,14 +1,14 @@
-/* mldsa-verify: the boot agent's low-memory ML-DSA verify against the pq-crystals reference, on the same core,
- * the same public key and signature (the update package the agent just accepted) and the same message.
+/* mldsa-verify: cycles and peak stack of the pq-crystals reference ML-DSA verify in a FreeRTOS task, on the public key,
+ * signature and message of the update package the agent just accepted.
  *
  * Each verify runs in its own fresh FreeRTOS task. FreeRTOS fills task stacks with a known pattern
  * (configCHECK_FOR_STACK_OVERFLOW 2), so stack size minus uxTaskGetStackHighWaterMark is the peak stack of
  * that task, i.e. of the verify plus a small task frame. Per verify: cycles (mcycle), peak stack, result for
  * the valid signature and for one with a flipped bit (must be rejected).
  *
- * The low-memory verify and the shared ML-DSA code (poly, NTT, Keccak) are in the agent code region, which
- * stays executable (R X) after the lock; they use no writable globals, so the application can call them.
- * The reference sign.c / polyvec.c / packing.c are compiled into the image (ref_*.c wrappers).
+ * The code is the agent's own copy: the agent code region stays executable (R X) after the lock and the verify uses no
+ * writable globals. In a MLDSA_VERIFY=lowmem build the agent has our unofficial low-memory verify instead; the reference is then
+ * compiled into the image (ref_*.c) and both are measured, or only the reference with REFERENCE_ONLY (demo system).
  */
 #include <stdint.h>
 #include <string.h>
@@ -18,14 +18,23 @@
 #include "params.h"
 #include "sign.h"
 #include "ota_format.h"
+#ifndef AGENT_MLDSA_REF
 #include "mldsa_verify_lowmem.h"
+#endif
+#if defined AGENT_MLDSA_REF || defined REFERENCE_ONLY
+#define VERIFIERS 1
+#else
+#define VERIFIERS 2                               /* reference, low-memory */
+#endif
 
 extern uint8_t platform_package[];
 
+#ifndef AGENT_MLDSA_REF
 /* sign.c refers to randombytes (key generation, signing); never called here */
 void randombytes(uint8_t *out, size_t outlen) { (void)out; (void)outlen; platform_exit(9); }
+#endif
 
-#define STACK_WORDS ((DILITHIUM_MODE == 5 ? 96 : 80) * 1024 / 4)
+#define STACK_WORDS ((DILITHIUM_MODE == 5 ? 94 : DILITHIUM_MODE == 3 ? 64 : 44) * 1024 / 4)
 static TaskHandle_t ctrl;
 static int failures;
 static uint8_t badsig[CRYPTO_BYTES];
@@ -43,10 +52,12 @@ static void verify_task(void *arg)
     const ota_package_t *pkg = (const ota_package_t *)platform_package;
     const uint8_t *ctx = (const uint8_t *)OTA_CONTEXT;
     uint64_t c0 = platform_cycles();
+#ifndef AGENT_MLDSA_REF
     if (j->lowmem)
         j->result = mldsa_verify_lowmem(j->sig, CRYPTO_BYTES, (const uint8_t *)&pkg->manifest, sizeof pkg->manifest,
                                         ctx, sizeof OTA_CONTEXT - 1, pkg->pk);
     else
+#endif
         j->result = crypto_sign_verify(j->sig, CRYPTO_BYTES, (const uint8_t *)&pkg->manifest, sizeof pkg->manifest,
                                        ctx, sizeof OTA_CONTEXT - 1, pkg->pk);
     j->cycles = (uint32_t)(platform_cycles() - c0);
@@ -74,7 +85,7 @@ static void controller(void *arg)
                     (unsigned)sizeof pkg->manifest, OTA_CONTEXT);
     platform_printf("heap in use without the verify task %lu bytes\n",
                     (unsigned long)(configTOTAL_HEAP_SIZE - xPortGetFreeHeapSize()));
-    for (int lowmem = 0; lowmem < 2; lowmem++) {
+    for (int lowmem = 0; lowmem < VERIFIERS; lowmem++) {
         job_t ok = run(lowmem, pkg->sig), bad = run(lowmem, badsig);
         const char *name = lowmem ? "lowmem" : "reference";
         platform_printf("bench verify_%s cycles %lu stack %lu bytes  valid->%d tampered->%d (tampered: %lu cycles)\n",

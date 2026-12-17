@@ -1,4 +1,4 @@
-what,pmp_regions,module,lut,ff,bram36,dsp
+what,pmp_entries,module,lut,ff,bram36,dsp
 core,0,PMP checker,0,0,0,0
 core,0,CSRs (with PMP registers),1214,886,0.0,9
 core,0,instruction fetch,427,283,0.0,0

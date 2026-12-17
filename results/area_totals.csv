@@ -1,11 +1,25 @@
-what,pmp_regions,lut,extra_lut,extra_lut_percent,ff,extra_ff,slices,bram36,dsp,clock_ns,wns_ns,fmax_mhz,dynamic_power_w,reports
-core,0,3073,0,0.0,1396,0,987,0.0,10,5.0,-8.362,74.8,0.066,results/synth/demo-pmp0
-core,4,4644,1571,51.1,1550,154,1458,0.0,10,5.0,-8.455,74.3,0.089,results/synth/demo-pmp4
-core,8,5986,2913,94.8,1702,306,1825,0.0,10,5.0,-8.431,74.5,0.107,results/synth/demo-pmp8
-core,12,7257,4184,136.2,1854,458,2238,0.0,10,5.0,-9.02,71.3,0.117,results/synth/demo-pmp12
-core,16,9078,6005,195.4,2006,610,2655,0.0,10,5.0,-8.468,74.3,0.13,results/synth/demo-pmp16
-demo system,0,6422,0,0.0,6137,0,2920,64.0,10,20.0,2.305,56.5,0.154,results/synth/demo-soc-pmp0
-demo system,4,7586,1164,18.1,6294,157,3120,64.0,10,20.0,-1.007,47.6,0.16,results/synth/demo-soc-pmp4
-demo system,8,9233,2811,43.8,6442,305,3571,64.0,10,20.0,-1.17,47.2,0.165,results/synth/demo-soc-pmp8
-demo system,12,10608,4186,65.2,6595,458,3897,64.0,10,20.0,-2.913,43.6,0.161,results/synth/demo-soc-pmp12
-demo system,16,12037,5615,87.4,6749,612,4274,64.0,10,20.0,-2.287,44.9,0.17,results/synth/demo-soc-pmp16
+what,device,ram_kib,pmp_entries,lut,extra_lut,extra_lut_percent,ff,extra_ff,slices,bram36,dsp,clock_ns,wns_ns,fmax_mhz,dynamic_power_w,reports
+core,xc7a100t-2,,0,3073,0,0.0,1396,0,987,0.0,10,5.0,-8.362,74.8,0.066,results/synth/demo-pmp0
+core,xc7a100t-2,,4,4644,1571,51.1,1550,154,1458,0.0,10,5.0,-8.455,74.3,0.089,results/synth/demo-pmp4
+core,xc7a100t-2,,8,5986,2913,94.8,1702,306,1825,0.0,10,5.0,-8.431,74.5,0.107,results/synth/demo-pmp8
+core,xc7a100t-2,,12,7257,4184,136.2,1854,458,2238,0.0,10,5.0,-9.02,71.3,0.117,results/synth/demo-pmp12
+core,xc7a100t-2,,16,9078,6005,195.4,2006,610,2655,0.0,10,5.0,-8.468,74.3,0.13,results/synth/demo-pmp16
+core,xc7k160t-2,,0,3032,0,0.0,1396,0,951,0.0,10,5.0,-4.413,106.2,0.068,results/synth/demo-pmp0-k160t
+core,xc7k160t-2,,4,4581,1549,51.1,1550,154,1420,0.0,10,5.0,-3.709,114.8,0.088,results/synth/demo-pmp4-k160t
+core,xc7k160t-2,,8,5972,2940,97.0,1702,306,1829,0.0,10,5.0,-4.221,108.4,0.113,results/synth/demo-pmp8-k160t
+core,xc7k160t-2,,12,7245,4213,139.0,1854,458,2204,0.0,10,5.0,-4.136,109.5,0.125,results/synth/demo-pmp12-k160t
+core,xc7k160t-2,,16,9037,6005,198.1,2006,610,2657,0.0,10,5.0,-4.442,105.9,0.135,results/synth/demo-pmp16-k160t
+demo system,xc7a100t-2,256,0,6422,0,0.0,6137,0,2920,64.0,10,20.0,2.305,56.5,0.154,results/synth/demo-soc-pmp0
+demo system,xc7a100t-2,256,4,7586,1164,18.1,6294,157,3120,64.0,10,20.0,-1.007,47.6,0.16,results/synth/demo-soc-pmp4
+demo system,xc7a100t-2,256,8,9233,2811,43.8,6442,305,3571,64.0,10,20.0,-1.17,47.2,0.165,results/synth/demo-soc-pmp8
+demo system,xc7a100t-2,256,12,10608,4186,65.2,6595,458,3897,64.0,10,20.0,-2.913,43.6,0.161,results/synth/demo-soc-pmp12
+demo system,xc7a100t-2,256,16,12037,5615,87.4,6749,612,4274,64.0,10,20.0,-2.287,44.9,0.17,results/synth/demo-soc-pmp16
+demo system,xc7k160t-2,256,0,6593,0,0.0,6137,0,2795,64.0,10,10.0,-0.11,98.9,0.314,results/synth/demo-soc-pmp0-k160t
+demo system,xc7k160t-2,256,4,7825,1232,18.7,6294,157,3301,64.0,10,10.0,-5.002,66.7,0.321,results/synth/demo-soc-pmp4-k160t
+demo system,xc7k160t-2,256,8,9475,2882,43.7,6442,305,3634,64.0,10,10.0,-4.459,69.2,0.336,results/synth/demo-soc-pmp8-k160t
+demo system,xc7k160t-2,256,12,10746,4153,63.0,6595,458,3954,64.0,10,10.0,-6.058,62.3,0.327,results/synth/demo-soc-pmp12-k160t
+demo system,xc7k160t-2,256,16,12168,5575,84.6,6749,612,4179,64.0,10,10.0,-5.472,64.6,0.343,results/synth/demo-soc-pmp16-k160t
+demo system,xc7a100t-2,256,4,7906,,,6294,,3236,64.0,10,10.0,-10.447,48.9,0.32,results/synth/demo-soc-pmp4-a100t-10ns
+demo system,xc7a100t-2,256,8,9555,,,6442,,3508,64.0,10,10.0,-10.671,48.4,0.331,results/synth/demo-soc-pmp8-a100t-10ns
+demo system,xc7a100t-2,128,4,7412,,,6294,,2951,32.0,10,20.0,-0.814,48.0,0.096,results/synth/demo-soc-pmp4-ram128
+demo system,xc7k160t-2,128,4,7659,,,6294,,3157,32.0,10,10.0,-4.362,69.6,0.196,results/synth/demo-soc-pmp4-ram128-k160t

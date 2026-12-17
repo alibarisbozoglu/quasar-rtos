@@ -1,6 +1,7 @@
 /* Zephyr user mode on Ibex: does PMP isolate user threads, and how many PMP entries does it take?
  * Each case runs in its own user thread (U-mode) whose memory domain holds partition A. Accesses outside the
- * thread's own stack and partition must fault, and only that thread may be killed. */
+ * thread's own stack and partition must fault, and only that thread may be killed.
+ * Behind the update agent (CONFIG_QUASAR_BOOT_AGENT) also: are the agent's regions closed to user threads and to the kernel? */
 #include <zephyr/kernel.h>
 #include <zephyr/app_memory/app_memdomain.h>
 #include <zephyr/arch/riscv/csr.h>
@@ -24,7 +25,15 @@ static K_SEM_DEFINE(sem, 0, 1);
 static volatile uint32_t fault_cause;
 static int failures;
 
-enum op { OWN, SYSCALL, RD_KERNEL, WR_KERNEL, WR_B, WR_CODE, RD_UART, EXEC_STACK, CSR };
+enum op { OWN, SYSCALL, RD_KERNEL, WR_KERNEL, WR_B, WR_CODE, RD_UART, EXEC_STACK, CSR,
+	  RD_SECRET, WR_SECRET, RD_ANCHOR, WR_ANCHOR, WR_AGENT_CODE };
+
+/* the update agent's regions, zephyr/link-agent.ld */
+#define AGENT_ANCHOR 0x00126000
+#define AGENT_CODE   0x00128000
+#define AGENT_SECRET 0x00130000
+#define MEM32(a)     (*(volatile uint32_t *)(uintptr_t)(a))
+static bool user_mode = true;
 
 /* called by the kernel when a thread faults; returning kills only that thread */
 void k_sys_fatal_error_handler(unsigned int reason, const struct arch_esf *esf)
@@ -38,7 +47,7 @@ void k_sys_fatal_error_handler(unsigned int reason, const struct arch_esf *esf)
 
 static void user(void *op, void *b, void *c)
 {
-	if (!k_is_user_context()) {
+	if (k_is_user_context() != (bool)(uintptr_t)b) {
 		return;
 	}
 	switch ((enum op)(uintptr_t)op) {
@@ -57,6 +66,11 @@ static void user(void *op, void *b, void *c)
 		break;
 	}
 	case CSR:        (void)csr_read(mstatus); break;
+	case RD_SECRET:  (void)MEM32(AGENT_SECRET); break;
+	case WR_SECRET:  MEM32(AGENT_SECRET) = 0; break;
+	case RD_ANCHOR:  (void)MEM32(AGENT_ANCHOR); break;
+	case WR_ANCHOR:  MEM32(AGENT_ANCHOR + 8) = 0; break;       /* the minimum version */
+	case WR_AGENT_CODE: MEM32(AGENT_CODE) = 0; break;
 	}
 	reached = 1;
 }
@@ -65,9 +79,12 @@ static void run(const char *name, enum op op, uint32_t want_cause)
 {
 	reached = 0;
 	fault_cause = 0;
-	k_thread_create(&thread, stack, STACK, user, (void *)op, NULL, NULL, 5, K_USER, K_FOREVER);
-	k_mem_domain_add_thread(&domain, &thread);
-	k_object_access_grant(&sem, &thread);
+	k_thread_create(&thread, stack, STACK, user, (void *)op, (void *)(uintptr_t)user_mode, NULL, 5,
+			user_mode ? K_USER : 0, K_FOREVER);
+	if (user_mode) {
+		k_mem_domain_add_thread(&domain, &thread);
+		k_object_access_grant(&sem, &thread);
+	}
 	k_thread_start(&thread);
 	k_thread_join(&thread, K_FOREVER);
 
@@ -106,6 +123,26 @@ int main(void)
 
 	printk("info PMP entries used in user mode: %d + %d of %d; partitions possible per domain: %d\n",
 	       user_entries, dep, CONFIG_PMP_SLOTS, arch_mem_domain_max_partitions_get());
+	if (IS_ENABLED(CONFIG_QUASAR_BOOT_AGENT)) {
+		for (int kernel = 0; kernel < 2; kernel++) {
+			user_mode = !kernel;
+			printk("info update agent's regions, from a %s thread\n", kernel ? "kernel" : "user");
+			run("read agent secret", RD_SECRET, 5);
+			run("write agent secret", WR_SECRET, 7);
+			run("read anchor", RD_ANCHOR, 0);
+			run("write anchor", WR_ANCHOR, 7);
+			run("write agent code", WR_AGENT_CODE, 7);
+		}
+		/* the kernel tries to switch off entries 0-2 */
+		uint32_t cfg = csr_read(pmpcfg0);
+
+		csr_write(pmpcfg0, cfg & 0xff000000);
+		bool held = csr_read(pmpcfg0) == cfg;
+
+		printk("check %-22s %s  pmpcfg0 0x%08x %s\n", "kernel clears the lock", held ? "ok  " : "FAIL", cfg,
+		       held ? "unchanged" : "CHANGED");
+		failures += !held;
+	}
 	printk("result %s\nexit %d\n", failures ? "FAIL" : "PASS", failures ? 1 : 0);
 	k_busy_wait(13000);                                /* let the UART FIFO empty */
 	sys_write32(1, DT_REG_ADDR(DT_NODELABEL(sim_ctrl)) + 8);

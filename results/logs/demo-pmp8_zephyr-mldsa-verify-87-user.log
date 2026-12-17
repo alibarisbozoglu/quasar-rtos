@@ -7,4 +7,4 @@ pmp slots 8 of 8
 result PASS
 exit 0
 --- end uart0 ---
-simulator rc 0 after 141 s
+simulator rc 0 after 204 s

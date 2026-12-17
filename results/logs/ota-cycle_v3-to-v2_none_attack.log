@@ -1,20 +1,21 @@
 agent anchor minimum version raised to 3
-agent ML-DSA-65 package accepted: svn 3, image 13120 bytes
-agent cycles key_hash 472343 image_digest 3055618 mldsa_verify 7840994 total 11369555
-agent memory stack_peak 10388 of 16384 bytes, code+const 16080 bytes, package 5352 bytes
+agent ML-DSA-44 package accepted: svn 3, image 13120 bytes
+agent cycles key_hash 316769 image_digest 3064078 mldsa_verify 4664166 total 8045613
+agent verify: pq-crystals reference
+agent memory stack_peak 37204 of 131072 bytes, code+const 16652 bytes, package 3820 bytes
 ota-update: image built as svn 3, manifest svn 3
 ota-update: running svn 3, staging 32768 bytes at 0x10c000
 ota ready
-ota-update: receiving package 5352 + image 13024 bytes
+ota-update: receiving package 3820 + image 13024 bytes
 ota-update: 4096 of 13024 image bytes
 ota-update: 8192 of 13024 image bytes
 ota-update: 12288 of 13024 image bytes
 ota-update: 13024 of 13024 image bytes
-ota-update: received in 81368868 cycles, crc32 0x3a0aa29e (ok)
+ota-update: received in 74587954 cycles, crc32 0xa066d586 (ok)
 ota-update: update staged (svn 2), resetting into the boot agent
 ota-update: ATTACK active manifest svn set to 0
 agent staged update: svn 2, image 13024 bytes
-agent staged cycles key_hash 472343 image_digest 0 mldsa_verify 0 total 472564
+agent staged cycles key_hash 316769 image_digest 0 mldsa_verify 0 total 316991
 agent staged update REJECT security version too low (reason 4): keeping the active image
 agent REJECT security version too low (reason 4)
-simulator rc 0 after 119 s
+simulator rc 0 after 133 s

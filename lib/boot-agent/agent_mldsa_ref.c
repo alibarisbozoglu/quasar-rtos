@@ -1,7 +1,7 @@
 /* The pq-crystals reference ML-DSA verify (third_party/dilithium/ref, unchanged), compiled into the update
- * agent: MLDSA_VERIFY=ref (mk/boot-agent.mk). Its verify keeps the whole matrix A and the vectors on the stack,
- * about 58 KB for ML-DSA-65 and more than 64 KB for ML-DSA-87, so this variant needs the larger agent data
- * region of link-mldsa-ref.ld (128 KiB).
+ * agent: MLDSA_VERIFY=ref, the default (mk/boot-agent.mk). Its verify keeps the whole matrix A and the vectors on the stack,
+ * about 37 KB for ML-DSA-44, 58 KB for ML-DSA-65 and more than 64 KB for ML-DSA-87, so the agent data region has 128 KiB
+ * (one size for all three).
  *
  * The object is named lib_boot-agent_agent_mldsa_ref.c.o, so link.ld puts it into the agent regions. */
 #include "sign.c"

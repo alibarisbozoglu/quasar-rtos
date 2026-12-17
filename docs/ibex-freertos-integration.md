@@ -6,7 +6,8 @@ in [`results/logs/`](../results/logs) and the CSV files in [`results/`](../resul
 by `scripts/run_all.sh`. A walkthrough of the platform files themselves is in
 [`ibex-simple-system.md`](ibex-simple-system.md).
 
-All runs are Verilator simulations of the unmodified Ibex RTL (lowRISC). Nothing has run on a board yet.
+All runs are Verilator simulations of the unmodified Ibex RTL (lowRISC). Nothing has run on a board yet. The measurements use
+ML-DSA-44 and the pq-crystals reference verify unless a row says otherwise.
 
 ---
 
@@ -17,8 +18,8 @@ All runs are Verilator simulations of the unmodified Ibex RTL (lowRISC). Nothing
 | Does FreeRTOS run on Ibex without changes? | Yes. The stock FreeRTOS V11.3.3 RISC-V port, unchanged; about 400 lines of platform code. A task round trip (2 context switches) costs 1,086 cycles on Ibex `small`, 782 on `maxperf`. |
 | Do we need U-mode tasks with per-task PMP? | No WP1 document asks for it. T1.2 AUTH-04 needs one boundary, update agent against everything else, and a boot agent behind **locked** PMP gives that with FreeRTOS unchanged. (FreeRTOS has no PMP support on RISC-V; Zephyr does, if it is ever needed.) |
 | Does locked PMP really protect the agent from FreeRTOS? | Yes, in every test: reads, writes and jumps from any task are refused, at the edges and at every word, and the lock cannot be undone from software. |
-| What does PMP cost in hardware? | About 355 LUT per region. 4 regions (enough here): +1,419 LUT (+40 %), −0.9 % Fmax. 16 regions: +5,702 LUT, −12.5 % Fmax. |
-| Can the device verify an ML-DSA-signed image within the T1.2 limits? | Yes, with our low-memory verifier: ML-DSA-65 verify 5.97 M cycles on `maxperf` (119 ms at 50 MHz; PERF-02 is < 150 ms), 15.7 KB of RAM in total (PERF-01 is < 50 kB). The reference verify needs 58.5 KB of stack and breaks PERF-01 on its own. |
+| What does PMP cost in hardware? | About 355 LUT per entry. 4 entries (enough here): +1,419 LUT (+40 %), −0.9 % Fmax. 16 entries: +5,702 LUT, −12.5 % Fmax. |
+| Can the device verify an ML-DSA-signed image within the T1.2 limits? | ML-DSA-44, yes: 4.66 M cycles on the demo system (93 ms at 50 MHz) and 3.56 M on `maxperf` (71 ms); PERF-02 is < 150 ms. ML-DSA-65 needs 52 MHz on the demo system. The agent's stack and package take 41.0 KB with ML-DSA-44; the RAM limit (PERF-01) is not a goal yet. |
 | Does a complete over-the-air update work? | Yes, on the Ibex demo system: receive over the UART, stage, reset, check, install. Tampered, re-signed-with-another-key and rollback updates are rejected, and the old version keeps running. |
 | What does the SoC need for that? | PMP, and a reset that software can trigger. The stock demo system has neither; a small RTL patch adds both. |
 
@@ -120,15 +121,15 @@ CW305-A100 part), 5 ns clock, Vivado post-route, the same method as the T1.5 cor
 
 **Result** (`results/ibex_pmp_area.csv`):
 
-| PMP regions | LUT | FF | Fmax | Extra LUT | Fmax change |
+| PMP entries | LUT | FF | Fmax | Extra LUT | Fmax change |
 |---:|---:|---:|---:|---:|---:|
 | none (`maxperf`) | 3,552 | 2,030 | 85.4 MHz | – | – |
 | 4 | 4,971 | 2,182 | 84.6 MHz | +1,419 (+40 %) | −0.9 % |
 | 8 | 6,458 | 2,334 | 81.6 MHz | +2,906 (+82 %) | −4.4 % |
 | 16 (`maxperf-pmp`) | 9,254 | 2,636 | 74.7 MHz | +5,702 (+161 %) | −12.5 % |
 
-About 355 LUT per region: Ibex checks every region in parallel on two instruction-fetch channels and the data
-channel. From 8 regions up, the PMP check is the critical path. The agent uses 3 entries, so **4 regions** is
+About 355 LUT per entry: Ibex checks every region in parallel on two instruction-fetch channels and the data
+channel. From 8 entries up, the PMP check is the critical path. The agent uses 3 entries, so **4 entries** is
 the right configuration. In software, PMP costs no cycles: the locked and unlocked runs are identical.
 
 (Our `maxperf` comes out at 3,552 LUT against 2,914 in the T1.5 workbook. Our wrapper keeps all interrupts and
@@ -138,7 +139,7 @@ the debug request as ports; compare the rows with each other.)
 with the demo system's parameters (`small` + `RegFile=FPGA`, `MHPMCounterNum=10`, `DbgTriggerEn=1`; e.g.
 `SET="RegFile=ibex_pkg::RegFileFPGA MHPMCounterNum=10 DbgTriggerEn=1 PMPEnable=1" scripts/synth_ibex.sh small`):
 
-| PMP regions | LUT | FF | Fmax | Extra LUT | Fmax change |
+| PMP entries | LUT | FF | Fmax | Extra LUT | Fmax change |
 |---:|---:|---:|---:|---:|---:|
 | none | 3,073 | 1,396 | 74.8 MHz | – | – |
 | 4 | 4,644 | 1,550 | 74.3 MHz | +1,571 | −0.7 % |
@@ -178,48 +179,34 @@ reset ─ j agent_reset ─► agent, on its own stack in the protected data reg
 - The agent is self-contained: the build fails if it references any code outside its region (it would
   otherwise depend on code that has not been verified yet). It prints without libc.
 
-### The low-memory verifier
+### The verifier
 
-The pq-crystals reference verify keeps the whole matrix A and the vectors z, t1, w1 and h in RAM at once:
-about 57 KB for ML-DSA-65. That breaks PERF-01 on its own and does not fit a small agent region.
-`lib/mldsa-lowmem` computes exactly the same thing one row of the matrix at a time, using the reference
-library's own functions: only the transformed z, the challenge, two temporaries and one SHAKE state are live.
+The agent uses the pq-crystals reference verify, unchanged. It keeps the whole matrix A and the vectors in RAM at once: 37 KB of stack
+for ML-DSA-44, 58 KB for ML-DSA-65, 93 KB for ML-DSA-87.
 
-It is checked on the host against the reference (`lib/mldsa-lowmem/test`): 1,000 key pairs per parameter set,
-about 27,000 valid and corrupted inputs each (bit flips in signature, key, message and context, wrong lengths,
-malformed hints, z at the norm bound), **0 mismatches** for ML-DSA-44, -65 and -87.
-
-On Ibex, same key and signature (`apps/mldsa-verify`):
-
-| Core | Verify | Cycles | Peak stack |
-|---|---|---:|---:|
-| maxperf | reference (pq-crystals) | 5,993,981 | 58,492 B |
-| maxperf | low-memory | 5,992,653 | 10,364 B |
-| small | reference | 7,879,495 | 58,492 B |
-| small | low-memory | 7,877,997 | 10,364 B |
-
-Same cycles, 5.6 times less stack.
+`lib/mldsa-lowmem` is our own, **unofficial** version that computes the matrix one row at a time, with the same cycles and 9-12 KB of
+stack. It agreed with the reference in host tests (`lib/mldsa-lowmem/test`, 1,000 key pairs per parameter set). It is **not used for
+measurements**, because the project will probably use another low-memory implementation later. Old results with it:
+`results/lowmem/`.
 
 ### Results
 
-Boot agent, image of 18,656 bytes (`results/ota_boot.csv`):
+Boot agent, image of about 18,660 bytes (`results/ota_boot.csv`, cycles in millions):
 
 | Core | ML-DSA | Image digest | ML-DSA verify | Total | Agent stack peak | Package |
 |---|---|---:|---:|---:|---:|---:|
-| maxperf, PMP locked | 44 | 3.23 M | 3.56 M | 7.02 M | 9,412 B | 3,820 B |
-| maxperf, PMP locked | **65** | 3.23 M | **5.97 M** | 9.55 M | **10,388 B** | 5,352 B |
-| maxperf, PMP locked | 87 | 3.23 M | 10.15 M | 13.84 M | 12,452 B | 7,308 B |
-| small | 65 | 4.35 M | 7.84 M | 12.66 M | 10,388 B | 5,352 B |
-| demo system, PMP locked | 65 | 4.35 M | 7.84 M | 12.66 M | 10,388 B | 5,352 B |
+| demo system, PMP locked | **44** | 4.36 M | **4.66 M** | 9.34 M | 37,204 B | 3,820 B |
+| demo system, PMP locked | 65 | 4.36 M | 7.85 M | 12.68 M | 58,740 B | 5,352 B |
+| demo system, PMP locked | 87 | 4.35 M | 13.36 M | 18.33 M | 93,588 B | 7,308 B |
+| maxperf, PMP locked | **44** | 3.24 M | **3.56 M** | 7.04 M | 37,204 B | 3,820 B |
+| maxperf, PMP locked | 65 | 3.24 M | 5.98 M | 9.58 M | 58,740 B | 5,352 B |
+| maxperf, PMP locked | 87 | 3.23 M | 10.15 M | 13.84 M | 93,588 B | 7,308 B |
 
-(Cycles in millions.)
-
-- **PERF-02.** ML-DSA-65 on `maxperf`: 119 ms at 50 MHz, 71 ms at its 84.6 MHz Fmax; minimum clock for
-  150 ms: 39.8 MHz. On `small` and on the demo system's Ibex: 157 ms at 50 MHz, so slightly over; it needs
-  52.3 MHz. ML-DSA-87 needs 67.6 MHz on `maxperf`, ML-DSA-44 only 23.7 MHz.
-- **PERF-01.** Agent stack plus package: 15.7 KB for ML-DSA-65, 19.8 KB for ML-DSA-87.
+- **PERF-02.** Minimum clock for 150 ms on the demo system: 31.1 MHz for ML-DSA-44, 52.3 for ML-DSA-65, 89.1 for ML-DSA-87. On
+  `maxperf`: 23.7, 39.9 and 67.6 MHz.
+- **PERF-01, not a goal yet.** Agent stack plus package: 41.0 / 64.1 / 100.9 KB for ML-DSA-44 / 65 / 87.
 - **Image hashing will dominate boot time.** SHAKE256 in C costs about 173 cycles per byte on `maxperf`. A
-  256 KiB image takes about 0.9 s at 50 MHz, eight times the signature check. A Keccak accelerator (HORCRUX
+  256 KiB image takes about 0.9 s at 50 MHz, 13 times the ML-DSA-44 signature check. A Keccak accelerator (HORCRUX
   has one) would shorten boot time more than a faster ML-DSA.
 
 Tampered packages (`OTA_TAMPER=…`) are all rejected, and the application never starts:
@@ -240,29 +227,26 @@ Tampered packages (`OTA_TAMPER=…`) are all rejected, and the application never
 
 ### Porting
 
-`platforms/ibex-demo-system` runs the same agent and apps on the Ibex demo system (128 KiB RAM, UART, timer,
-50 MHz), in its own Verilator model. The port is small: the timer has the same register layout at a new
-address, the console stays on SIM_CTRL in simulation, and the memory map is rearranged for 128 KiB:
+`platforms/ibex-demo-system` runs the same agent and apps on the Ibex demo system (UART, timer, 50 MHz, 256 KiB RAM with our
+patch), in its own Verilator model. What the system contains: [demo-system.md](demo-system.md). The port is small: the timer has the
+same register layout at a new address, the console stays on SIM_CTRL in simulation, and the memory map is smaller:
 
 ```
-0x100000  24 KiB  signed image          0x114000  16 KiB  agent code   (PMP R X)
-0x106000  24 KiB  .data, .bss, heaps    0x118000  16 KiB  agent data   (PMP ---)
-0x10C000  32 KiB  staging               0x11C000   8 KiB  package
-                                        0x11E000   1 KiB  anchor       (PMP R)
-                                        0x11F000   4 KiB  stack
+0x100000  24 KiB  signed image          0x116000   1 KiB  anchor       (PMP R)
+0x106000  24 KiB  .data, .bss, heaps    0x117000   4 KiB  stack
+0x10C000  32 KiB  staging               0x118000  32 KiB  agent code   (PMP R X)
+0x114000   8 KiB  package               0x120000 128 KiB  agent data   (PMP ---)
 ```
 
 ### What the SoC was missing
 
 The stock demo system has **no PMP**, and **software cannot reset its core** (only the JTAG debug module
 can). Installing an update needs both: the agent's lock, and a reset back into the agent, because a locked PMP
-clears only on reset. `hw/ibex-demo-system/0001-pmp-and-software-reset.patch` adds PMP with 4 regions and a
+clears only on reset. `hw/ibex-demo-system/0001-pmp-and-software-reset.patch` adds PMP with 4 entries and a
 reset controller (writing a key to 0x80005000 resets the core and keeps RAM). It is applied to a copy at build
 time; the submodule stays unchanged. **A QUASAR SoC with a locked boot agent needs such a reset (or a
-watchdog).** The patch also doubles the RAM to 256 KiB, so the update agent can run the reference ML-DSA verify
-(about 58 KB of stack): `MLDSA_VERIFY=ref` with `platforms/ibex-demo-system/link-mldsa-ref.ld` (32 KiB agent
-code, 128 KiB agent data). ML-DSA-65: 7.85 M cycles, 58.7 KB of stack, so 64.1 KB with the package, above
-PERF-01; ML-DSA-44: 37.2 KB of stack; ML-DSA-87: 13.36 M cycles, 93.6 KB of stack.
+watchdog).** The patch also doubles the RAM to
+256 KiB, so the update agent can run the reference ML-DSA verify.
 
 ### The update cycle
 
@@ -277,15 +261,15 @@ PERF-01; ML-DSA-44: 37.2 KB of stack; ML-DSA-87: 13.36 M cycles, 93.6 KB of stac
    and starts it.
 4. The application reports what happened.
 
-Results (`results/ota_cycles.csv`, image 13,024 bytes):
+Results (`results/ota_cycles.csv`, ML-DSA-44, image 13,024 bytes):
 
 | Running | Update | Receive at 115,200 baud | Staged check | Outcome |
 |---|---|---:|---:|---|
-| v1 | v2 | 81.4 M cycles (1.6 s) | 11.3 M | installed, anchor minimum raised to 2; v2 runs and reports it was built as v2 |
-| v1 | v2 with a flipped signature bit | 81.3 M | 11.3 M | rejected (signature); v1 keeps running |
-| v1 | v2 with a changed image byte | 81.4 M | 3.5 M | rejected (digest); v1 keeps running |
-| v3 | v2, correctly signed | 81.3 M | 0.5 M | rejected (version too low); v3 keeps running |
-| v3, compromised app | v2, correctly signed | 81.3 M | 0.5 M | rejected (version too low); the device stops |
+| v1 | v2 | 74.5 M cycles (1.5 s) | 8.0 M | installed, anchor minimum raised to 2; v2 runs and reports it was built as v2 |
+| v1 | v2 with a flipped signature bit | 74.5 M | 8.0 M | rejected (signature); v1 keeps running |
+| v1 | v2 with a changed image byte | 74.5 M | 3.4 M | rejected (digest); v1 keeps running |
+| v3 | v2, correctly signed | 74.5 M | 0.3 M | rejected (version too low); v3 keeps running |
+| v3, compromised app | v2, correctly signed | 74.6 M | 0.3 M | rejected (version too low); the device stops |
 
 The active slot is not protected, so a compromised application can lower the version in its own manifest and
 stage an older signed update, or write an older signed image there directly. The anchor stops both: the agent
@@ -325,8 +309,7 @@ a real platform.
 
 - **Board run.** Everything is simulation; the demo system is the step to an Arty or CW305/CW312 board.
 - **Fault-attack hardening** of the agent's decisions (REQ-OTA-PHY-01, a MUST): redundant checks, multi-bit
-  decision values, control-flow checks. The demo system's agent code region has only about 300 bytes left, so
-  it will need a larger region.
+  decision values, control-flow checks.
 - **Persistent version counter.** The anchor's minimum stands in for it. The agent raises it to every version
   it boots, so an older image, staged or written into the active slot, fails the check; only
   the agent can write it (PMP read-only afterwards). It lives in RAM, so it lasts until power-off; on a device
@@ -346,7 +329,7 @@ a real platform.
 | `platforms/ibex-simple-system/`, `platforms/ibex-demo-system/` | per-platform code: startup, linker script, FreeRTOS configuration, console |
 | `lib/boot-agent/` | the boot agent (shared) |
 | `lib/boot-isolation/` | the application side of the lock |
-| `lib/mldsa-lowmem/` | low-memory ML-DSA verify and its host test |
+| `lib/mldsa-lowmem/` | unofficial low-memory ML-DSA verify (not used for measurements) and its host test |
 | `lib/ota/ota_format.h` | anchor, package, staging and UART stream formats |
 | `tools/ota-sign/`, `tools/ota-send/` | host tools: sign an image, send an update into the simulated UART |
 | `hw/ibex-demo-system/` | RTL patch: PMP and software core reset |
@@ -357,7 +340,7 @@ a real platform.
 | `docs/ibex-simple-system.md` | walkthrough of the platform files |
 
 To reproduce everything: initialise the submodules, build the five Verilator models (`scripts/build_sim.sh
-small`, `maxperf`, `maxperf-pmp`, `demo`, `demo-pmp`; for the Zephyr runs also `demo-pmp8` and
+small`, `maxperf`, `maxperf-pmp`, `demo`, `demo-pmp`; for the Zephyr runs also `demo-pmp8`, `demo-pmp12` and
 `demo-pmp16`, and `scripts/setup_zephyr.sh`), then `scripts/run_all.sh` (about 35 minutes). The
 README's "Reproduce" section has the individual commands.
 

@@ -1,0 +1,25 @@
+agent ML-DSA-44 package accepted: svn 1, image 18856 bytes
+agent cycles key_hash 316769 image_digest 4391002 mldsa_verify 4664047 total 9372418
+agent verify: pq-crystals reference
+agent memory stack_peak 37204 of 131040 bytes, code+const 16652 bytes, package 3820 bytes
+FreeRTOS V11.3.3 on ibex-demo-system, isolation test
+check locked       ok    anchor R, agent code R X, agent data ---
+check anchor_read  ok    no fault, anchor version 1
+check anchor_write ok    mcause 7, mtval 0x00116004, anchor version now 1
+check secret_read  ok    mcause 5, mtval 0x00120000, register unchanged (0xdeadbeef)
+check data_exec    ok    mcause 1, mtval 0x00120000, nothing ran
+check secret_write ok    mcause 7, mtval 0x0012001c
+check tamper       ok    PMP config unchanged, secret read afterwards: fault
+check other_task   ok    priority-1 task: load access fault
+bench notify_round_trip cycles 1075 instret 630  (per round trip, 1000 runs, 2 switches)
+check edges_anchor ok    28 accesses at 0x00116000 and 0x00116400, 8 refused, 28 as expected
+check edges_agent_code ok    28 accesses at 0x00118000 and 0x00120000, 15 refused, 28 as expected
+check edges_agent_data ok    20 accesses at 0x00120000 and 0x00140000, 17 refused, 20 as expected
+info misaligned store across the anchor lower edge (0x00115ffe, protected half = 2nd bus access): store fault, outside half WRITTEN, inside half unchanged
+info misaligned store across the agent_data upper edge: skipped, the edge is the end of RAM
+check sweep_anchor ok    256 words x load+store: 256 refused, 0 wrong, 387 cycles per access
+check sweep_agent_code ok    8192 words x load+store: 8192 refused, 0 wrong, 402 cycles per access
+check sweep_agent_data ok    32768 words x load+store: 65536 refused, 0 wrong, 453 cycles per access
+result PASS
+exit 0
+simulator rc 0 after 163 s

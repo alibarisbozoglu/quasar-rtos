@@ -5,6 +5,7 @@
 #        the output directory then gets the suffix -PMPNumRegions4
 #        HIER=1 synth_ibex.sh ...     keeps the module boundaries, for a breakdown per module (suffix -hier);
 #                                     totals and Fmax are then slightly worse than without it
+#        NAME=demo-pmp4-k160t synth_ibex.sh ...   names the output directory
 # Output: $OUT/synth/<config>[-<overrides>]/ (util_route.rpt, util_hier_route.rpt, timing_route.rpt, path_route.rpt,
 #         power_route.rpt, vivado.log); the last line of vivado.log is "RESULT wns <ns> fmax <MHz>".
 set -e
@@ -27,7 +28,7 @@ for kv in $SET; do
 done
 FLAT=rebuilt
 [ "${HIER:-0}" = 1 ] && { FLAT=none; SUF=$SUF-hier; }
-O=$OUT/synth/$CFG$SUF
+O=$OUT/synth/${NAME:-$CFG$SUF}
 mkdir -p "$O" && cd "$O"
 vivado -mode batch -nojournal -log vivado.log -source "$ROOT/synth/ibex_ooc.tcl" \
   -tclargs "$WORK" "$O" "$DEFS" "$PART" "$PERIOD" ibex_ooc_top $FLAT > vivado_stdout.log 2>&1

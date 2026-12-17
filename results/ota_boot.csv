@@ -1,11 +1,9 @@
 core,ml_dsa,verify,key_hash_cycles,image_bytes,image_digest_cycles,mldsa_verify_cycles,total_cycles,agent_stack_peak_bytes,agent_code_const_bytes,package_bytes,source
-maxperf-pmp (PMP locked),44,lowmem,234629,18656,3228691,3557325,7021103,9412,16020,3820,results/logs/ibex-maxperf-pmp_hello_pmplock_mldsa44.log
-maxperf-pmp (PMP locked),65,lowmem,350794,18656,3228691,5974554,9554497,10388,15888,5352,results/logs/ibex-maxperf-pmp_hello_pmplock.log
-maxperf-pmp (PMP locked),87,lowmem,466959,18656,3228692,10146273,13842368,12452,15840,7308,results/logs/ibex-maxperf-pmp_hello_pmplock_mldsa87.log
-maxperf (no PMP),65,lowmem,350794,18656,3228691,5974554,9554497,10388,15840,5352,results/logs/ibex-maxperf_hello.log
-small (no PMP),65,lowmem,472343,18656,4345648,7840864,12659455,10388,15840,5352,results/logs/ibex-small_hello.log
-demo system (no PMP),65,lowmem,472343,18664,4345860,7840598,12659401,10388,16032,5352,results/logs/demo_hello.log
-demo system with patch (PMP locked),65,lowmem,472343,18664,4345860,7840598,12659401,10388,16080,5352,results/logs/demo-pmp_hello_pmplock.log
-demo system with patch (PMP locked),44,ref,316769,18664,4357912,4664274,9339555,37204,16572,3820,results/logs/demo-pmp_hello_pmplock_mldsa44_ref.log
-demo system with patch (PMP locked),65,ref,473579,18664,4357912,7849679,12681770,58740,16432,5352,results/logs/demo-pmp_hello_pmplock_ref.log
-demo system with patch (PMP locked),87,ref,628733,18664,4345861,13358444,18333624,93588,16496,7308,results/logs/demo-pmp_hello_pmplock_mldsa87_ref.log
+demo system with patch (PMP locked),44,reference,316769,18664,4357912,4664274,9339555,37204,16652,3820,results/logs/demo-pmp_hello_pmplock_mldsa44.log
+demo system with patch (PMP locked),65,reference,473579,18664,4357912,7849679,12681770,58740,16512,5352,results/logs/demo-pmp_hello_pmplock_mldsa65.log
+demo system with patch (PMP locked),87,reference,628733,18664,4345861,13358444,18333624,93588,16576,7308,results/logs/demo-pmp_hello_pmplock_mldsa87.log
+maxperf-pmp (PMP locked),44,reference,235445,18656,3240739,3561194,7037836,37204,16460,3820,results/logs/ibex-maxperf-pmp_hello_pmplock_mldsa44.log
+maxperf-pmp (PMP locked),65,reference,352030,18656,3240739,5983040,9576267,58740,16328,5352,results/logs/ibex-maxperf-pmp_hello_pmplock_mldsa65.log
+maxperf-pmp (PMP locked),87,reference,466959,18656,3228692,10147211,13843306,93588,16392,7308,results/logs/ibex-maxperf-pmp_hello_pmplock_mldsa87.log
+maxperf (no PMP),44,reference,235445,18656,3240739,3561194,7037836,37204,16412,3820,results/logs/ibex-maxperf_hello_mldsa44.log
+small (no PMP),44,reference,316769,18656,4357696,4664426,9339491,37204,16412,3820,results/logs/ibex-small_hello_mldsa44.log

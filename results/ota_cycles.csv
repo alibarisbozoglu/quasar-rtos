@@ -1,6 +1,6 @@
 running_svn,update_svn,update_tamper,app_attack,image_bytes,receive_cycles,staged_check_cycles,outcome,copy_cycles,result,source
-1,2,image,no,13024,81319011,3498169,rejected: image digest does not match the manifest,,REJECTED,results/logs/ota-cycle_v1-to-v2_image.log
-1,2,none,no,13024,81319030,11339032,installed,172241,PASS,results/logs/ota-cycle_v1-to-v2_none.log
-1,2,signature,no,13024,81368870,11338498,rejected: ML-DSA signature,,REJECTED,results/logs/ota-cycle_v1-to-v2_signature.log
-3,2,none,no,13024,81368873,472564,rejected: security version too low,,REJECTED,results/logs/ota-cycle_v3-to-v2_none.log
-3,2,none,yes,13024,81368868,472564,rejected: security version too low,,device stops,results/logs/ota-cycle_v3-to-v2_none_attack.log
+1,2,image,no,13024,74538099,3350988,rejected: image digest does not match the manifest,,REJECTED,results/logs/ota-cycle_v1-to-v2_image.log
+1,2,none,no,13024,74538096,8014908,installed,146464,PASS,results/logs/ota-cycle_v1-to-v2_none.log
+1,2,signature,no,13024,74538095,8014560,rejected: ML-DSA signature,,REJECTED,results/logs/ota-cycle_v1-to-v2_signature.log
+3,2,none,no,13024,74538112,316991,rejected: security version too low,,REJECTED,results/logs/ota-cycle_v3-to-v2_none.log
+3,2,none,yes,13024,74587954,316991,rejected: security version too low,,device stops,results/logs/ota-cycle_v3-to-v2_none_attack.log

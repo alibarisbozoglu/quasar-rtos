@@ -1,7 +1,7 @@
-# ML-DSA verify on Zephyr. -DDILITHIUM_MODE=2|3|5 selects ML-DSA-44/65/87 (default 65).
-# -DMLDSA_VERIFY=lowmem: lib/mldsa-lowmem (the update agent's default) instead of the reference verify.
+# ML-DSA verify on Zephyr. -DDILITHIUM_MODE=2|3|5 selects ML-DSA-44/65/87 (default 44).
+# -DMLDSA_VERIFY=lowmem: our unofficial low-memory verify (lib/mldsa-lowmem) instead of the reference, not used for measurements.
 cmake_minimum_required(VERSION 3.20.0)
-set(DILITHIUM_MODE 3 CACHE STRING "2, 3 or 5: ML-DSA-44, 65 or 87")
+set(DILITHIUM_MODE 2 CACHE STRING "2, 3 or 5: ML-DSA-44, 65 or 87")
 set(MLDSA_VERIFY ref CACHE STRING "ref or lowmem")
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(mldsa-verify)

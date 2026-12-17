@@ -9,6 +9,10 @@ mkdir -p "$ZEPHYR_WS"
 [ -d "$ZEPHYR_WS/zephyr" ] ||
   git clone -q --depth 1 -b $V https://github.com/zephyrproject-rtos/zephyr.git "$ZEPHYR_WS/zephyr"
 [ -x "$ZEPHYR_WS/venv/bin/python3" ] || python3 -m venv "$ZEPHYR_WS/venv"
+# one small patch, without effect unless CONFIG_PMP_RESERVED_SLOTS is set (the update agent together with Zephyr)
+for p in "$ROOT"/zephyr/patches/*.patch; do
+  git -C "$ZEPHYR_WS/zephyr" apply --check -R "$p" 2> /dev/null || git -C "$ZEPHYR_WS/zephyr" apply "$p"
+done
 "$ZEPHYR_WS/venv/bin/pip" install -q -r "$ZEPHYR_WS/zephyr/scripts/requirements-base.txt"
 # gperf, only needed for user mode
 if ! command -v gperf > /dev/null && [ ! -x "$ZEPHYR_WS/tools/usr/bin/gperf" ]; then

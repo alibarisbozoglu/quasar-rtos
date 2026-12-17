@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Area tables from the Vivado reports in results/synth/ (demo-*; scripts/synth_ibex.sh, scripts/synth_demo.sh).
 
-Writes results/area_totals.csv  (core alone and whole demo system, 0/4/8/12/16 PMP regions)
+Writes results/area_totals.csv  (core alone and whole demo system, 0/4/8/12/16 PMP entries, XC7A100T-2 and XC7K160T-2;
+                                 also the control runs: another clock target, 128 KiB RAM)
        results/area_modules.csv (LUT/FF per module, from the runs that keep module boundaries, -hier)
 and prints both. An RTOS adds no logic: its area is the row with the number of PMP regions it needs.
 """
@@ -43,20 +44,27 @@ def power(run):
 
 
 rows = []
-for what, pre, period in [("core", "demo-pmp", 5.0), ("demo system", "demo-soc-pmp", 20.0)]:
+RUNS = [("core", "xc7a100t-2", 256, "demo-pmp", "", 5.0), ("core", "xc7k160t-2", 256, "demo-pmp", "-k160t", 5.0),
+        ("demo system", "xc7a100t-2", 256, "demo-soc-pmp", "", 20.0),
+        ("demo system", "xc7k160t-2", 256, "demo-soc-pmp", "-k160t", 10.0),
+        ("demo system", "xc7a100t-2", 256, "demo-soc-pmp", "-a100t-10ns", 10.0),
+        ("demo system", "xc7a100t-2", 128, "demo-soc-pmp", "-ram128", 20.0),
+        ("demo system", "xc7k160t-2", 128, "demo-soc-pmp", "-ram128-k160t", 10.0)]
+for what, part, ram, pre, suf, period in RUNS:
     base = None
     for n in REGIONS:
-        run = f"{pre}{n}"
+        run = f"{pre}{n}{suf}"
         if not os.path.isdir(os.path.join(SYN, run)):
             continue
         lut, ff, bram, dsp = hier(run)[""]
-        base = base or (lut, ff)
+        base = base or ((lut, ff) if n == 0 else None)
         w = wns(run)
-        rows.append([what, n, lut, lut - base[0], f"{100 * (lut / base[0] - 1):.1f}", ff, ff - base[1], slices(run),
+        rows.append([what, part, ram if what != "core" else "", n, lut, lut - base[0] if base else "",
+                     f"{100 * (lut / base[0] - 1):.1f}" if base else "", ff, ff - base[1] if base else "", slices(run),
                      bram, dsp, period, w, f"{1000 / (period - w):.1f}", power(run), f"results/synth/{run}"])
 with open(os.path.join(ROOT, "results", "area_totals.csv"), "w", newline="") as f:
     w = csv.writer(f, lineterminator="\n")
-    w.writerow("what,pmp_regions,lut,extra_lut,extra_lut_percent,ff,extra_ff,slices,bram36,dsp,clock_ns,wns_ns,fmax_mhz,"
+    w.writerow("what,device,ram_kib,pmp_entries,lut,extra_lut,extra_lut_percent,ff,extra_ff,slices,bram36,dsp,clock_ns,wns_ns,fmax_mhz,"
                "dynamic_power_w,reports".split(","))
     w.writerows(rows)
 for r in rows:
@@ -85,7 +93,7 @@ for what, pre, names in [("core", "demo-pmp", MODULES), ("demo system", "demo-so
         mods += [[what, n, "other", *rest], [what, n, "total", *tot]]
 with open(os.path.join(ROOT, "results", "area_modules.csv"), "w", newline="") as f:
     w = csv.writer(f, lineterminator="\n")
-    w.writerow("what,pmp_regions,module,lut,ff,bram36,dsp".split(","))
+    w.writerow("what,pmp_entries,module,lut,ff,bram36,dsp".split(","))
     w.writerows(mods)
 print()
 for r in mods:

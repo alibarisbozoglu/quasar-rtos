@@ -1,0 +1,153 @@
+agent ML-DSA-44 package accepted: svn 1, image 65816 bytes
+agent cycles key_hash 316769 image_digest 15286492 mldsa_verify 4664396 total 20268257
+agent verify: pq-crystals reference
+agent memory stack_peak 37204 of 65504 bytes, code+const 16716 bytes, package 3820 bytes
+--- uart0 ---
+*** Booting Zephyr OS build v4.5.0 ***
+Zephyr 4.5.0 user mode, 8 PMP regions, data execution prevention on, stack guard off
+info domain init 0
+check own partition          ok    allowed, mcause 0
+check system call            ok    allowed, mcause 0
+
+ mcause: 5, Load access fault
+  mtval: 110018
+call trace:
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check read kernel data       ok    stopped, mcause 5
+
+ mcause: 7, Store/AMO access fault
+  mtval: 110018
+call trace:
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check write kernel data      ok    stopped, mcause 7
+
+ mcause: 7, Store/AMO access fault
+  mtval: 110008
+call trace:
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check write other partition  ok    stopped, mcause 7
+
+ mcause: 7, Store/AMO access fault
+  mtval: 100dc0
+call trace:
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check write code             ok    stopped, mcause 7
+
+ mcause: 5, Load access fault
+  mtval: 80001000
+call trace:
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check read UART register     ok    stopped, mcause 5
+
+ mcause: 1, Instruction Access fault
+  mtval: 1123bc
+call trace:
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check execute own stack      ok    stopped, mcause 1
+
+ mcause: 2, Illegal instruction
+  mtval: 300027f3
+call trace:
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check read machine CSR       ok    stopped, mcause 2
+info values after the test: a 2 b 2 kernel 3
+info PMP entries used in user mode: 6 + 2 of 8; partitions possible per domain: 1
+info update agent's regions, from a user thread
+
+ mcause: 5, Load access fault
+  mtval: 130000
+call trace:
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check read agent secret      ok    stopped, mcause 5
+
+ mcause: 7, Store/AMO access fault
+  mtval: 130000
+call trace:
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check write agent secret     ok    stopped, mcause 7
+check read anchor            ok    allowed, mcause 0
+
+ mcause: 7, Store/AMO access fault
+  mtval: 126008
+call trace:
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check write anchor           ok    stopped, mcause 7
+
+ mcause: 7, Store/AMO access fault
+  mtval: 128000
+call trace:
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check write agent code       ok    stopped, mcause 7
+info update agent's regions, from a kernel thread
+
+ mcause: 5, Load access fault
+  mtval: 130000
+call trace:
+      0: sp: 001123a0 ra: 00100e3e
+      1: sp: 001123c4 ra: 00100dc0
+      2: sp: 001123d0 ra: 001036ca
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check read agent secret      ok    stopped, mcause 5
+
+ mcause: 7, Store/AMO access fault
+  mtval: 130000
+call trace:
+      0: sp: 001123a0 ra: 00100e34
+      1: sp: 001123c4 ra: 00100dc0
+      2: sp: 001123d0 ra: 001036ca
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check write agent secret     ok    stopped, mcause 7
+check read anchor            ok    allowed, mcause 0
+
+ mcause: 7, Store/AMO access fault
+  mtval: 126008
+call trace:
+      0: sp: 001123a0 ra: 00100e22
+      1: sp: 001123c4 ra: 00100dc0
+      2: sp: 001123d0 ra: 001036ca
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check write anchor           ok    stopped, mcause 7
+
+ mcause: 7, Store/AMO access fault
+  mtval: 128000
+call trace:
+      0: sp: 001123a0 ra: 00100eb8
+      1: sp: 001123c4 ra: 00100dc0
+      2: sp: 001123d0 ra: 001036ca
+
+>>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+Current thread: 0x110170 (unknown)
+check write agent code       ok    stopped, mcause 7
+check kernel clears the lock ok    pmpcfg0 0x9d989d99 unchanged
+result PASS
+exit 0
+--- end uart0 ---
+simulator rc 0 after 172 s

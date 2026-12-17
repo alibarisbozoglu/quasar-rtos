@@ -4,43 +4,43 @@ Zephyr 4.5.0 user mode, 4 PMP regions, data execution prevention off, stack guar
 info domain init -22
 
  mcause: 5, Load access fault
-  mtval: 109c0c
+  mtval: 109c60
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x109d70 (unknown)
+Current thread: 0x109dc0 (unknown)
 check own partition          FAIL  stopped, mcause 5
 
  mcause: 7, Store/AMO access fault
-  mtval: 109c08
+  mtval: 109c5c
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x109d70 (unknown)
+Current thread: 0x109dc0 (unknown)
 check system call            FAIL  stopped, mcause 7
 
  mcause: 5, Load access fault
-  mtval: 109c20
+  mtval: 109c74
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x109d70 (unknown)
+Current thread: 0x109dc0 (unknown)
 check read kernel data       ok    stopped, mcause 5
 
  mcause: 7, Store/AMO access fault
-  mtval: 109c20
+  mtval: 109c74
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x109d70 (unknown)
+Current thread: 0x109dc0 (unknown)
 check write kernel data      ok    stopped, mcause 7
 
  mcause: 7, Store/AMO access fault
-  mtval: 109c10
+  mtval: 109c64
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x109d70 (unknown)
+Current thread: 0x109dc0 (unknown)
 check write other partition  ok    stopped, mcause 7
 
  mcause: 7, Store/AMO access fault
@@ -48,7 +48,7 @@ check write other partition  ok    stopped, mcause 7
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x109d70 (unknown)
+Current thread: 0x109dc0 (unknown)
 check write code             ok    stopped, mcause 7
 
  mcause: 5, Load access fault
@@ -56,15 +56,15 @@ check write code             ok    stopped, mcause 7
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x109d70 (unknown)
+Current thread: 0x109dc0 (unknown)
 check read UART register     ok    stopped, mcause 5
 
  mcause: 1, Instruction Access fault
-  mtval: 10b47c
+  mtval: 10b4cc
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x109d70 (unknown)
+Current thread: 0x109dc0 (unknown)
 check execute own stack      ok    stopped, mcause 1
 
  mcause: 2, Illegal instruction
@@ -72,11 +72,11 @@ check execute own stack      ok    stopped, mcause 1
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x109d70 (unknown)
+Current thread: 0x109dc0 (unknown)
 check read machine CSR       ok    stopped, mcause 2
 info values after the test: a 1 b 2 kernel 3
 info PMP entries used in user mode: 4 + 0 of 4; partitions possible per domain: 0
 result FAIL
 exit 1
 --- end uart0 ---
-simulator rc 0 after 27 s
+simulator rc 0 after 48 s

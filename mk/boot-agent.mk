@@ -8,11 +8,13 @@
 #
 # -fno-tree-loop-distribute-patterns: no compiler-made memset/memcpy calls, which would leave the agent
 # (checked after linking, below).
-DILITHIUM_MODE ?= 3
+# ML-DSA parameter set: 2, 3 or 5 for ML-DSA-44 (default), 65 or 87
+DILITHIUM_MODE ?= 2
 DILITHIUM_REF  := $(ROOT)/third_party/dilithium/ref
-# MLDSA_VERIFY: lowmem (lib/mldsa-lowmem, about 10 KB of stack) or ref (the pq-crystals reference verify,
-# about 58 KB of stack for ML-DSA-65; needs a platform with a larger agent region, see platforms/ibex-demo-system/platform.mk)
-MLDSA_VERIFY   ?= lowmem
+# MLDSA_VERIFY: ref (default), the pq-crystals reference verify, about 37 / 58 / 93 KB of stack for ML-DSA-44 / 65 / 87; or
+# lowmem, our own unofficial low-memory version (lib/mldsa-lowmem, about 10 KB). Measurements use ref; a lowmem build
+# and its log always have "lowmem" in the name.
+MLDSA_VERIFY   ?= ref
 ifeq ($(MLDSA_VERIFY),ref)
 AGENT_VERIFY_SRCS := $(ROOT)/lib/boot-agent/agent_mldsa_ref.c
 PLAT_CFLAGS    += -DAGENT_MLDSA_REF=1
@@ -49,9 +51,9 @@ OTA_SIGN       := $(OUT)/host/ota-sign/ota_sign$(DILITHIUM_MODE)
 # the version the image is built as, for apps that print it (so images of different versions differ)
 PLAT_CFLAGS    += -DOTA_BUILD_SVN=$(OTA_SVN)
 
-# Output directory: $(OUT)/<platform>[-pmplock][-mldsa44|-mldsa87][-ref][-svn<N>][-tamper-<mode>][-attack]/<app>/
+# Output directory: $(OUT)/<platform>[-pmplock]-mldsa<44|65|87>[-lowmem][-svn<N>][-tamper-<mode>][-attack]/<app>/
 # (scripts/run_sim.sh derives the same name from the same variables)
-PLAT_VARIANT := $(if $(filter 1,$(PMP_LOCK)),-pmplock)$(if $(filter-out 3,$(DILITHIUM_MODE)),-mldsa$(if $(filter 2,$(DILITHIUM_MODE)),44,87))$(if $(filter ref,$(MLDSA_VERIFY)),-ref)$(if $(filter-out 1,$(OTA_SVN)),-svn$(OTA_SVN))$(if $(filter-out none,$(OTA_TAMPER)),-tamper-$(OTA_TAMPER))$(if $(filter 1,$(OTA_ATTACK)),-attack)
+PLAT_VARIANT := $(if $(filter 1,$(PMP_LOCK)),-pmplock)-mldsa$(if $(filter 2,$(DILITHIUM_MODE)),44,$(if $(filter 3,$(DILITHIUM_MODE)),65,87))$(if $(filter lowmem,$(MLDSA_VERIFY)),-lowmem)$(if $(filter-out 1,$(OTA_SVN)),-svn$(OTA_SVN))$(if $(filter-out none,$(OTA_TAMPER)),-tamper-$(OTA_TAMPER))$(if $(filter 1,$(OTA_ATTACK)),-attack)
 
 # After linking (mk/app.mk): check that the agent is self-contained, then sign the image and write the
 # package and the anchor into the ELF.

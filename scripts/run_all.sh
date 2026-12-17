@@ -2,7 +2,7 @@
 # Rebuild (from scratch, make -B) and rerun everything whose log is kept in results/logs/, then copy the logs
 # there.
 # usage: run_all.sh [jobs]          (Verilator models needed: small, maxperf, maxperf-pmp, demo, demo-pmp, and for
-#                                    Zephyr demo-pmp8, demo-pmp16; scripts/build_sim.sh <model>).
+#                                    Zephyr demo-pmp8, demo-pmp12, demo-pmp16; scripts/build_sim.sh <model>).
 # The Zephyr runs need scripts/setup_zephyr.sh and are skipped, with a message, without it. Takes about 35 min with 5 jobs.
 . "$(dirname "$0")/env.sh"
 J=${1:-5}
@@ -13,7 +13,7 @@ RUNS="
  | ibex-simple-system | hello | maxperf
  | ibex-simple-system | hello | maxperf-pmp
 PMP_LOCK=1 | ibex-simple-system | hello | maxperf-pmp
-PMP_LOCK=1 DILITHIUM_MODE=2 | ibex-simple-system | hello | maxperf-pmp
+PMP_LOCK=1 DILITHIUM_MODE=3 | ibex-simple-system | hello | maxperf-pmp
 PMP_LOCK=1 DILITHIUM_MODE=5 | ibex-simple-system | hello | maxperf-pmp
 PMP_LOCK=1 OTA_TAMPER=image | ibex-simple-system | hello | maxperf-pmp
 PMP_LOCK=1 OTA_TAMPER=signature | ibex-simple-system | hello | maxperf-pmp
@@ -25,26 +25,28 @@ PMP_LOCK=1 OTA_TAMPER=rollback | ibex-simple-system | hello | maxperf-pmp
 PMP_LOCK=1 | ibex-simple-system | isolation | maxperf-pmp
  | ibex-simple-system | mldsa-verify | small
 PMP_LOCK=1 | ibex-simple-system | mldsa-verify | maxperf-pmp
- | ibex-demo-system | hello | demo
+MLDSA_VERIFY=lowmem | ibex-demo-system | hello | demo
 PMP_LOCK=1 | ibex-demo-system | hello | demo-pmp
+PMP_LOCK=1 DILITHIUM_MODE=3 | ibex-demo-system | hello | demo-pmp
+PMP_LOCK=1 DILITHIUM_MODE=5 | ibex-demo-system | hello | demo-pmp
+ | ibex-demo-system | isolation | demo-pmp
 PMP_LOCK=1 | ibex-demo-system | isolation | demo-pmp
-PMP_LOCK=1 MLDSA_VERIFY=ref | ibex-demo-system | hello | demo-pmp
-PMP_LOCK=1 MLDSA_VERIFY=ref DILITHIUM_MODE=2 | ibex-demo-system | hello | demo-pmp
-PMP_LOCK=1 MLDSA_VERIFY=ref DILITHIUM_MODE=5 | ibex-demo-system | hello | demo-pmp
-MLDSA_VERIFY=ref | ibex-demo-system | isolation | demo-pmp
-PMP_LOCK=1 MLDSA_VERIFY=ref | ibex-demo-system | isolation | demo-pmp
-PMP_LOCK=1 MLDSA_VERIFY=ref OTA_TAMPER=image | ibex-demo-system | hello | demo-pmp
-PMP_LOCK=1 MLDSA_VERIFY=ref OTA_TAMPER=signature | ibex-demo-system | hello | demo-pmp
-PMP_LOCK=1 MLDSA_VERIFY=ref OTA_TAMPER=manifest | ibex-demo-system | hello | demo-pmp
-PMP_LOCK=1 MLDSA_VERIFY=ref OTA_TAMPER=key | ibex-demo-system | hello | demo-pmp
-PMP_LOCK=1 MLDSA_VERIFY=ref OTA_TAMPER=rollback | ibex-demo-system | hello | demo-pmp
-PMP_LOCK=1 DILITHIUM_MODE=2 | ibex-demo-system | mldsa-verify | demo-pmp
+PMP_LOCK=1 OTA_TAMPER=image | ibex-demo-system | hello | demo-pmp
+PMP_LOCK=1 OTA_TAMPER=signature | ibex-demo-system | hello | demo-pmp
+PMP_LOCK=1 OTA_TAMPER=manifest | ibex-demo-system | hello | demo-pmp
+PMP_LOCK=1 OTA_TAMPER=key | ibex-demo-system | hello | demo-pmp
+PMP_LOCK=1 OTA_TAMPER=rollback | ibex-demo-system | hello | demo-pmp
 PMP_LOCK=1 | ibex-demo-system | mldsa-verify | demo-pmp
-PMP_LOCK=1 DILITHIUM_MODE=5 | ibex-demo-system | mldsa-verify | demo-pmp
+PMP_LOCK=1 DILITHIUM_MODE=3 | ibex-demo-system | mldsa-verify | demo-pmp
+PMP_LOCK=1 DILITHIUM_MODE=5 MLDSA_VERIFY=lowmem | ibex-demo-system | mldsa-verify | demo-pmp
 "
+# Every run uses the reference ML-DSA verify and ML-DSA-44 unless it says otherwise. Two runs have MLDSA_VERIFY=lowmem, only for
+# the update agent's check at boot: the stock demo system (128 KiB RAM; it tests FreeRTOS, not ML-DSA), and ML-DSA-87 in a
+# FreeRTOS task (two reference verifies of ML-DSA-87 do not fit into 256 KiB).
 # Zephyr: log name | app | model | build variant | cmake args
 GUARD=-DCONFIG_HW_STACK_PROTECTION=y
 P2=-DCONFIG_PMP_POWER_OF_TWO_ALIGNMENT=y
+USER=-DEXTRA_CONF_FILE=user.conf
 ZRUNS="
 demo_zephyr-hello | hello | demo | |
 demo-pmp16_zephyr-usermode | usermode | demo-pmp16 | 16 | -DCONFIG_PMP_SLOTS=16 $GUARD
@@ -52,15 +54,15 @@ demo-pmp8_zephyr-usermode | usermode | demo-pmp8 | 8 | -DCONFIG_PMP_SLOTS=8 $GUA
 demo-pmp_zephyr-usermode_default-align | usermode | demo-pmp | 4-guard | -DCONFIG_PMP_SLOTS=4 $GUARD
 demo-pmp_zephyr-usermode_default-align_noguard | usermode | demo-pmp | 4 | -DCONFIG_PMP_SLOTS=4
 demo-pmp_zephyr-usermode_pow2 | usermode | demo-pmp | 4-pow2 | -DCONFIG_PMP_SLOTS=4 $P2
-$(for p in 44:2 65:3 87:5; do a=${p%:*}; m="-DDILITHIUM_MODE=${p#*:}"; l=-DMLDSA_VERIFY=lowmem; u=-DEXTRA_CONF_FILE=user.conf
-  z=zephyr-mldsa-verify-$a
+$(for p in 44:2 65:3 87:5; do a=${p%:*}; m="-DDILITHIUM_MODE=${p#*:}"; z=zephyr-mldsa-verify-$a
   echo "demo-pmp_$z | mldsa-verify | demo-pmp | $a | $m"
-  echo "demo-pmp8_$z-user | mldsa-verify | demo-pmp8 | $a-user | $m $u"
-  echo "demo-pmp_$z-lowmem | mldsa-verify | demo-pmp | $a-lowmem | $m $l"
-  echo "demo-pmp8_$z-lowmem-user | mldsa-verify | demo-pmp8 | $a-lowmem-user | $m $l $u"
-  echo "demo-pmp_$z-lowmem-user4 | mldsa-verify | demo-pmp | $a-lowmem-user4 | $m $l $u -DCONFIG_PMP_SLOTS=4 $P2"
+  echo "demo-pmp8_$z-user | mldsa-verify | demo-pmp8 | $a-user | $m $USER"
 done)
+demo-pmp8_zephyr-usermode-agent | usermode | demo-pmp8 | 8-agent | AGENT -DCONFIG_PMP_SLOTS=8 $P2
+demo-pmp_zephyr-mldsa-verify-44-agent | mldsa-verify | demo-pmp | 44-agent | AGENT
+demo-pmp12_zephyr-mldsa-verify-44-agent-user | mldsa-verify | demo-pmp12 | 44-agent-user | AGENT -DCONFIG_PMP_SLOTS=12 $USER
 "
+# AGENT: Zephyr behind the locked update agent (scripts/build_zephyr_agent.sh)
 mkdir -p "$OUT/run"; touch "$OUT/run/.run_all_start"     # only logs written after this are collected
 echo "$RUNS" | while IFS='|' read -r vars plat app model; do
   [ -n "$plat" ] || continue
@@ -75,7 +77,8 @@ if [ -d "$ZEPHYR_WS/zephyr" ]; then
     [ -n "$app" ] || continue
     app=$(echo $app) var=$(echo $var)
     rm -rf "$OUT/zephyr-ibex-demo-system/$app${var:+-$var}"
-    VARIANT=$var scripts/build_zephyr.sh $app $args > /dev/null 2>&1 < /dev/null || echo "BUILD FAILED: zephyr $app $var"
+    b=build_zephyr.sh; case $args in *AGENT*) b=build_zephyr_agent.sh; args=${args#*AGENT};; esac
+    VARIANT=$var scripts/$b $app $args > /dev/null 2>&1 < /dev/null || echo "BUILD FAILED: zephyr $app $var"
   done
   echo "$ZRUNS" | grep '|' | xargs -P "$J" -I{} sh -c '
     f() { echo "{}" | cut -d"|" -f"$1" | tr -d " "; }
@@ -100,7 +103,7 @@ find "$OUT/run" -maxdepth 1 -name '*.log' -newer "$OUT/run/.run_all_start" | whi
 done
 grep -q "staged update REJECT security version" results/logs/ota-cycle_v3-to-v2_none_attack.log ||
   echo "ROLLBACK ATTACK NOT REFUSED: results/logs/ota-cycle_v3-to-v2_none_attack.log"
-grep -L "result PASS\|agent REJECT\|result REJECTED" results/logs/*.log | sed 's/^/no PASS or REJECT line (expected only for zephyr-usermode_default-align): /'
+grep -L "result PASS\|result FAIL\|agent REJECT\|result REJECTED" results/logs/*.log | sed 's/^/no PASS or REJECT line (expected only for zephyr-usermode_default-align): /'
 grep -l "result FAIL" results/logs/*.log | sed 's/^/FAIL (expected only for the unprotected isolation runs and zephyr-usermode_default-align_noguard): /'
 
 python3 "$ROOT/scripts/collect_results.py"

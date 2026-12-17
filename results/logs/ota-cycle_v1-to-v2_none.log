@@ -1,25 +1,27 @@
-agent ML-DSA-65 package accepted: svn 1, image 13024 bytes
-agent cycles key_hash 472343 image_digest 3025188 mldsa_verify 7841094 total 11339225
-agent memory stack_peak 10388 of 16384 bytes, code+const 16080 bytes, package 5352 bytes
+agent ML-DSA-44 package accepted: svn 1, image 13024 bytes
+agent cycles key_hash 316769 image_digest 3033580 mldsa_verify 4664096 total 8015045
+agent verify: pq-crystals reference
+agent memory stack_peak 37204 of 131072 bytes, code+const 16652 bytes, package 3820 bytes
 ota-update: image built as svn 1, manifest svn 1
 ota-update: running svn 1, staging 32768 bytes at 0x10c000
 ota ready
-ota-update: receiving package 5352 + image 13024 bytes
+ota-update: receiving package 3820 + image 13024 bytes
 ota-update: 4096 of 13024 image bytes
 ota-update: 8192 of 13024 image bytes
 ota-update: 12288 of 13024 image bytes
 ota-update: 13024 of 13024 image bytes
-ota-update: received in 81319030 cycles, crc32 0x3a0aa29e (ok)
+ota-update: received in 74538096 cycles, crc32 0xa066d586 (ok)
 ota-update: update staged (svn 2), resetting into the boot agent
 agent staged update: svn 2, image 13024 bytes
-agent staged cycles key_hash 472343 image_digest 3025188 mldsa_verify 7840856 total 11339032
-agent staged update installed (copy 172241 cycles)
+agent staged cycles key_hash 316769 image_digest 3033580 mldsa_verify 4663913 total 8014908
+agent staged update installed (copy 146464 cycles)
 agent anchor minimum version raised to 2
-agent ML-DSA-65 package accepted: svn 2, image 13024 bytes
-agent cycles key_hash 472343 image_digest 3025188 mldsa_verify 7840856 total 11338987
-agent memory stack_peak 10388 of 16384 bytes, code+const 16080 bytes, package 5352 bytes
+agent ML-DSA-44 package accepted: svn 2, image 13024 bytes
+agent cycles key_hash 316769 image_digest 3033580 mldsa_verify 4663913 total 8014862
+agent verify: pq-crystals reference
+agent memory stack_peak 37204 of 131072 bytes, code+const 16652 bytes, package 3820 bytes
 ota-update: image built as svn 2, manifest svn 2
 ota-update: update installed, running svn 2 (image 13024 bytes)
 result PASS
 exit 0
-simulator rc 0 after 158 s
+simulator rc 0 after 220 s

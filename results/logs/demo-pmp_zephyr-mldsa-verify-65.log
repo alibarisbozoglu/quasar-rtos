@@ -5,4 +5,4 @@ bench verify_kernel cycles 7822718 stack 58448 of 63488 bytes  valid->0 tampered
 result PASS
 exit 0
 --- end uart0 ---
-simulator rc 0 after 44 s
+simulator rc 0 after 56 s

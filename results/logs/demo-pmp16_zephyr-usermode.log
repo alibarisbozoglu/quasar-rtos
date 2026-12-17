@@ -6,27 +6,27 @@ check own partition          ok    allowed, mcause 0
 check system call            ok    allowed, mcause 0
 
  mcause: 5, Load access fault
-  mtval: 10a040
+  mtval: 10a094
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x10a190 (unknown)
+Current thread: 0x10a1e0 (unknown)
 check read kernel data       ok    stopped, mcause 5
 
  mcause: 7, Store/AMO access fault
-  mtval: 10a040
+  mtval: 10a094
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x10a190 (unknown)
+Current thread: 0x10a1e0 (unknown)
 check write kernel data      ok    stopped, mcause 7
 
  mcause: 7, Store/AMO access fault
-  mtval: 10a030
+  mtval: 10a084
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x10a190 (unknown)
+Current thread: 0x10a1e0 (unknown)
 check write other partition  ok    stopped, mcause 7
 
  mcause: 7, Store/AMO access fault
@@ -34,7 +34,7 @@ check write other partition  ok    stopped, mcause 7
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x10a190 (unknown)
+Current thread: 0x10a1e0 (unknown)
 check write code             ok    stopped, mcause 7
 
  mcause: 5, Load access fault
@@ -42,15 +42,15 @@ check write code             ok    stopped, mcause 7
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x10a190 (unknown)
+Current thread: 0x10a1e0 (unknown)
 check read UART register     ok    stopped, mcause 5
 
  mcause: 1, Instruction Access fault
-  mtval: 10c1dc
+  mtval: 10c22c
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x10a190 (unknown)
+Current thread: 0x10a1e0 (unknown)
 check execute own stack      ok    stopped, mcause 1
 
  mcause: 2, Illegal instruction
@@ -58,11 +58,11 @@ check execute own stack      ok    stopped, mcause 1
 call trace:
 
 >>> ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
-Current thread: 0x10a190 (unknown)
+Current thread: 0x10a1e0 (unknown)
 check read machine CSR       ok    stopped, mcause 2
 info values after the test: a 2 b 2 kernel 3
-info PMP entries used in user mode: 7 + 2 of 16; partitions possible per domain: 8
+info PMP entries used in user mode: 8 + 2 of 16; partitions possible per domain: 8
 result PASS
 exit 0
 --- end uart0 ---
-simulator rc 0 after 31 s
+simulator rc 0 after 51 s

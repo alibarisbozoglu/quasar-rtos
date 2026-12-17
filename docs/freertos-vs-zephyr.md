@@ -1,56 +1,39 @@
-# FreeRTOS and Zephyr on Ibex: area and ML-DSA verify
+# FreeRTOS and Zephyr on Ibex: area and ML-DSA-44 verify
 
-Measured 2026-12-16 and 2026-12-17 on the Ibex demo system. FreeRTOS V11.3.3, Zephyr v4.5.0.
+Measured 2026-12-16 and 2026-12-17 on the Ibex demo system. FreeRTOS V11.3.3, Zephyr v4.5.0. The main numbers are for **ML-DSA-44**;
+ML-DSA-65 and 87 are in separate tables. Every verify is the **pq-crystals reference code**.
+
+Background: [what is in the demo system](demo-system.md), [how PMP works](pmp.md).
 
 ## Summary
 
-- **RAM: use the low-memory verify.** It takes the same cycles as the reference with about 10 KB of stack instead of
-  58 KB (ML-DSA-65). With it, the verify, the RTOS and the package need 19-32 KB for every parameter set, within the
-  50 KB of PERF-01. The exception is Zephyr user threads with only 4 regions: 52-56 KB, above the limit. The download
-  buffer comes on top. With the reference, ML-DSA-65 and 87 miss the limit on both RTOSes.
-- **Verify speed does not depend on the RTOS.** The cycle counts differ by less than 1 % for every ML-DSA parameter set.
-- **Area does not depend on the RTOS either, only on what PMP has to protect.** Neither RTOS adds logic. For the same
-  protection, both need the same number of PMP regions and so have the same area.
-- **Isolating threads from each other costs area, and only Zephyr can do it on RISC-V.** With 8 regions
-  instead of 4 that is 1,342 more core LUTs (+29 %), 1,647 for the whole system (+22 %). With 4 regions it costs RAM
-  instead, about 34 KB in our test program.
+- **Verify speed does not depend on the RTOS.** ML-DSA-44 verify takes 4.69 million cycles on FreeRTOS and 4.69-4.72 million on
+  Zephyr, less than 1 % apart.
+- **ML-DSA-44 meets the 150 ms limit on both devices:** 98-100 ms on the A100T and 68-70 ms on the K160T. ML-DSA-65 meets it only on
+  the K160T.
+- **Area does not depend on the RTOS either, only on the number of PMP entries.** For the same protection both need the same
+  number.
+- **Isolating threads from each other costs area, and only Zephyr can do it on RISC-V.** Alone it takes 8 entries in our test.
+  Together with the locked update agent it takes 8 with small, aligned threads, or 12.
 
-### Area for the same protection
+## Results at a glance
 
-Core LUTs, with the number of PMP regions:
+| | FreeRTOS + locked update agent | Zephyr user mode | Zephyr user mode + locked update agent |
+|---|---:|---:|---:|
+| PMP entries built (used by the verify run) | 4 (3) | 8 (8) | 12 (11) |
+| ML-DSA-44 verify, cycles | 4,686,351 | 4,723,207 | 4,723,275 |
+| Peak stack of the verify | 37,180 B | 36,852 B | 36,852 B |
+| **A100T** core LUT | 4,644 | 5,986 | 7,257 |
+| A100T system LUT | 7,586 | 9,233 | 10,608 |
+| A100T system clock | 47.6 MHz | 47.2 MHz | 43.6 MHz |
+| A100T verify time | 98 ms | 100 ms | 108 ms |
+| **K160T** core LUT | 4,581 | 5,972 | 7,245 |
+| K160T system LUT | 7,825 | 9,475 | 10,746 |
+| K160T system clock | 66.7 MHz | 69.2 MHz | 62.3 MHz |
+| K160T verify time | 70 ms | 68 ms | 76 ms |
 
-| What PMP protects | FreeRTOS | Zephyr |
-|---|---:|---:|
-| Nothing | 3,073 (0 regions) | 3,073 (0 regions) |
-| Update agent only | 4,644 (4 regions) | 4,644 (4 regions), not tested |
-| Threads from each other and from the kernel | not available on RISC-V | 5,986 (8 regions); 4,644 (4 regions) also works, but needs more than 50 KB of RAM |
-| Update agent and threads | not available on RISC-V | 7,257 (12 regions), estimate, not built |
-
-### Why this document compares 4 regions with 8
-
-The two setups we measured are FreeRTOS with the locked update agent (4 regions) and Zephyr with user mode (8 regions).
-They do not protect the same thing, so the difference between them is the price of thread isolation, not of Zephyr:
-
-- **FreeRTOS, 4 regions.** FreeRTOS itself uses no PMP. The 3 entries in use belong to the update agent, which locks
-  them before FreeRTOS starts. All tasks can still access each other's memory.
-- **Zephyr, 8 regions.** User mode isolates threads from each other and from the kernel. It takes 3 to 8 entries,
-  depending on the settings (see "What decides the number of regions"). This setup has no update agent.
-- **Like for like.** With user mode off, Zephyr does not use PMP, so the update agent could lock its 3 entries as it
-  does for FreeRTOS, with 4 regions and the same area. We have not run this combination.
-
-What decides the area is therefore whether we need isolated threads. This is an open question for T1.2. As far as we
-have found, AUTH-04 asks only for the update agent to be protected. If that is enough, area is no reason to prefer
-either RTOS.
-
-### The two measured setups
-
-| | FreeRTOS + locked update agent | Zephyr user mode, 8 regions |
-|---|---:|---:|
-| PMP regions (entries used) | 4 (3) | 8 (8) |
-| Core | 4,644 LUT, 1,550 FF | 5,986 LUT, 1,702 FF |
-| Whole demo system | 7,586 LUT, 6,294 FF | 9,233 LUT, 6,442 FF |
-| ML-DSA-65 verify | 7,879,512 cycles | 7,874,619 cycles |
-| ML-DSA-65 peak stack | 58,492 B | 58,388 B |
+These setups do not protect the same thing. The first protects only the update agent; FreeRTOS tasks can still access each
+other's memory. The second isolates threads but has no update agent. The third does both.
 
 ## Setup
 
@@ -58,243 +41,213 @@ either RTOS.
 |---|---|
 | Core | Ibex, RV32IMC, the demo system's configuration (fast multiplier, FPGA register file, 10 performance counters) |
 | System | Ibex demo system with our patch: PMP, 256 KiB RAM, software reset |
-| Cycles | RTL model, `mcycle` |
-| Area | XC7A100T-2 (`xc7a100tftg256-2`), Vivado 2026.1, out of context, after place and route |
+| Cycles | RTL simulation, `mcycle` |
+| Area and clock | XC7A100T-2 (`xc7a100tftg256-2`) and XC7K160T-2 (`xc7k160tfbg676-2`), Vivado 2026.1, out of context, after place and route |
 | Software | RV32 GCC 16.1.0, `-O2`, the same for both |
-| Verify | pq-crystals reference code, unchanged, and our low-memory verify (`lib/mldsa-lowmem`); software only (no accelerator) |
+| Verify | pq-crystals reference code, unchanged; software only (no accelerator) |
+
+## PMP entries per setup
+
+An entry is a hardware slot for one address range; a protected region takes one or two ([pmp.md](pmp.md)).
+
+| What PMP protects | FreeRTOS | Zephyr | Tested |
+|---|---:|---:|---|
+| Nothing | 0 | 0 | both |
+| Update agent only | 4 | 4 | both |
+| Threads from each other and from the kernel | not available on RISC-V | 8 | yes |
+| Both | not available on RISC-V | 8 or 12 | yes, both sizes |
+
+**User mode and the update agent together need more entries than either alone:** the agent's 3 stay locked, and Zephyr's come on top.
+
+| Zephyr behind the locked update agent | Entries used | Result |
+|---|---:|---|
+| No user mode, ML-DSA-44 verify in a kernel thread | 3 of 4 | pass |
+| User mode, small threads, memory aligned to powers of two | 8 of 8 | pass: 20 isolation checks, none free |
+| User mode, ML-DSA-44 verify in a user thread, not aligned | 11 of 12 | pass |
+
+In the 8-entry run, user threads and the kernel itself were refused when they tried to read the agent's secret or write its data,
+code and trust anchor, and the kernel could not switch the lock off. This needs a small patch to Zephyr, off by default
+(`zephyr/patches/`).
+
+8 entries leave room for only one memory partition per thread. The verify thread does not fit that way: aligning its 37 KB stack
+makes the program larger than the RAM. In a product the verify would run in the update agent, so the application's threads could
+be small.
+
+## Threads
+
+The number of threads does not change the number of entries, because Zephyr rewrites them at every switch. What counts is the
+thread that needs the most regions.
+
+**In our tests:**
+
+| Program | Threads |
+|---|---|
+| FreeRTOS `mldsa-verify` | control task, verify task, plus FreeRTOS's own idle and timer tasks |
+| FreeRTOS `ota-update` | one task that receives the update, plus idle and timer |
+| Zephyr `mldsa-verify` | `main` (kernel), verify thread (kernel or user mode), idle |
+| Zephyr `usermode` | `main` (kernel), one user thread per check, idle |
+
+The update agent is not a thread. It runs alone at boot, before the RTOS.
+
+**In a product (our proposal, T1.2 does not define threads):**
+
+| Thread | Mode with Zephyr | Needs access to |
+|---|---|---|
+| Network and TLS | user | its stack, network buffers, TLS keys |
+| Update download: receives the image, writes it to storage | user | its stack, the download buffer shared with the network thread |
+| Application: the device's normal function | user | its stack, its data, perhaps one peripheral |
+| Drivers, idle | kernel | everything except the update agent |
+
+A user thread with two shared buffers or peripherals needs: code 1, stack 1, partitions 2, data execution prevention 2, so 6
+aligned entries, or **9 with the update agent: 12 entries in hardware**. With one partition, 8 are enough. FreeRTOS would run the same
+tasks without isolation between them, with 4 entries.
 
 ## Area
 
-### By setup
+LUTs for the core alone and the whole demo system:
 
-| Setup | PMP regions | Core LUT | Core FF | System LUT | System FF | System slices |
-|---|---:|---:|---:|---:|---:|---:|
-| Either RTOS, no PMP | 0 | 3,073 | 1,396 | 6,422 | 6,137 | 2,920 |
-| **FreeRTOS + locked update agent** | 4 | 4,644 | 1,550 | 7,586 | 6,294 | 3,120 |
-| Zephyr + locked update agent, no user mode (not tested) | 4 | 4,644 | 1,550 | 7,586 | 6,294 | 3,120 |
-| Zephyr user mode, smallest | 4 | 4,644 | 1,550 | 7,586 | 6,294 | 3,120 |
-| **Zephyr user mode, 8 regions** | 8 | 5,986 | 1,702 | 9,233 | 6,442 | 3,571 |
-| Zephyr user mode + update agent (estimate, not built) | 12 | 7,257 | 1,854 | 10,608 | 6,595 | 3,897 |
-| For reference | 16 | 9,078 | 2,006 | 12,037 | 6,749 | 4,274 |
+| PMP entries | A100T core | A100T system | K160T core | K160T system |
+|---:|---:|---:|---:|---:|
+| 0 | 3,073 | 6,422 | 3,032 | 6,593 |
+| **4** | 4,644 | 7,586 | 4,581 | 7,825 |
+| **8** | 5,986 | 9,233 | 5,972 | 9,475 |
+| **12** | 7,257 | 10,608 | 7,245 | 10,746 |
+| 16 | 9,078 | 12,037 | 9,037 | 12,168 |
 
-Every row uses 10 DSPs. The system also uses 64 RAMB36 for its 256 KiB RAM, with or without PMP. The A100T has 63,400
-LUTs, so the FreeRTOS system fills 12 % and the Zephyr system 15 %.
+Flip-flops are the same on both devices:
 
-### What decides the number of regions
-
-FreeRTOS does not use PMP on RISC-V; only its ARM ports support memory protection. The update agent sets and locks 3
-entries before FreeRTOS starts: trust anchor (read-only), agent code (read, execute), agent data (no access).
-
-Zephyr without user mode and stack guards needs none. With user mode, it needs enough entries for the thread that
-needs the most. Threads share the entries, because Zephyr rewrites them at every switch, so **the number of threads
-does not matter**. These things do:
-
-| What | Entries with power-of-two alignment | Entries without it |
-|---|---:|---:|
-| Kernel and application code (read, execute) | 1 | 1-2 |
-| Stack of the running user thread | 1 | 1-2 |
-| Each memory partition the thread may use (shared buffers, a peripheral) | 1 | 1-2 |
-| Data execution prevention (on by default from 8 regions) | 2 | 2 |
-| Interrupt stack guard (optional) | 1 | 1-2 |
-| Null pointer detection (optional) | 1 | 1 |
-
-- **Alignment trades RAM for entries.** One PMP entry covers a block whose size is a power of two and whose address is
-  a multiple of it. Any other block takes two entries (start and end). With
-  `CONFIG_PMP_POWER_OF_TWO_ALIGNMENT=y` Zephyr pads every block to fit one entry.
-- **The hardware size comes in steps.** Zephyr handles entries in groups of 4, so we build 4, 8, 12 or 16.
-
-Entries our programs used, as reported by Zephyr:
-
-| Program | Regions | Aligned | Entries used | Result |
-|---|---:|---|---:|---|
-| ML-DSA verify in a user thread, 1 partition | 8 | no | 8 | pass, none free |
-| ML-DSA verify in a user thread, 1 partition | 4 | yes | 3 | pass, 1 free; no data execution prevention |
-| Isolation test, 1 partition, stack guard | 8 | yes | 6 | pass, 2 free |
-| Isolation test, 1 partition | 4 | no | - | fails, no entry left for the partition |
-
-So 4 regions are enough for user threads with one or two partitions, but our verify then misses the 50 KB RAM limit. 8 regions are needed for data execution
-prevention or for more partitions. Adding the locked update agent takes 3 more entries and a code change, because
-Zephyr writes its entries from entry 0, where the agent's locked entries are.
-
-### Where the area goes
-
-Core LUTs per module, from synthesis that keeps the module boundaries. These totals are a little higher than above.
-
-| Module | No PMP | 4 regions (update agent) | 8 regions (Zephyr user mode) |
-|---|---:|---:|---:|
-| PMP checker | 0 | 1,290 | 2,723 |
-| CSRs, with the PMP registers | 1,214 | 1,564 | 1,394 |
-| ALU, multiplier, divider | 886 | 886 | 886 |
-| Decode, controller | 459 | 461 | 461 |
-| Instruction fetch | 427 | 433 | 419 |
-| Load/store unit | 154 | 161 | 158 |
-| Register file | 109 | 109 | 109 |
-| Other | 35 | 35 | 36 |
-| **Total** | **3,284** | **4,939** | **6,186** |
-
-System LUTs per block, same method:
-
-| Block | 4 regions (update agent) | 8 regions (Zephyr user mode) |
-|---|---:|---:|
-| Ibex core | 4,161 | 5,657 |
-| Debug module | 1,178 | 1,210 |
-| UART | 955 | 956 |
-| SPI | 507 | 505 |
-| Bus | 446 | 452 |
-| PWM | 225 | 238 |
-| GPIO | 153 | 154 |
-| Timer | 122 | 124 |
-| RAM control | 57 | 62 |
-| Other | 49 | 51 |
-| **Total** | **7,853** | **9,409** |
-
-Almost all the extra area is the PMP checker. Ibex compares every address with every region at once, on two fetch
-channels and one data channel. The PMP registers add 38 flip-flops per region.
-
-### Clock
-
-| PMP regions | Core alone | Whole demo system |
+| PMP entries | Core | System |
 |---:|---:|---:|
-| 0 | 74.8 MHz | 56.5 MHz |
-| 4 (update agent) | 74.3 MHz | 47.6 MHz |
-| 8 (Zephyr user mode) | 74.5 MHz | 47.2 MHz |
-| 12 | 71.3 MHz | 43.6 MHz |
+| 0 | 1,396 | 6,137 |
+| 4 | 1,550 | 6,294 |
+| 8 | 1,702 | 6,442 |
+| 12 | 1,854 | 6,595 |
+| 16 | 2,006 | 6,749 |
 
-With PMP the whole system misses its 50 MHz clock on this device, with either RTOS. The slow path runs from the
-instruction register through the core to the RAM write enables. 4 and 8 regions reach the same clock: each
-value is one Vivado run, and differences of 2-3 MHz are noise.
+- Every row uses 10 DSPs, and the system 64 RAMB36 for its 256 KiB RAM.
+- The two devices have the same kind of LUTs, so the core's area is nearly the same. The K160T systems are 1-3 % larger because
+  we synthesised them for a faster clock (10 ns instead of 20 ns). With 10 ns the A100T system with 4 entries also grows, to 7,906.
+- The system with 12 entries fills 17 % of the A100T's 63,400 LUTs and 11 % of the K160T's 101,400.
+- Almost all the extra area is the PMP checker. Breakdown per module: [rtos-area.md](rtos-area.md).
+
+## Clock
+
+| PMP entries | A100T core | A100T system | K160T core | K160T system |
+|---:|---:|---:|---:|---:|
+| 0 | 74.8 MHz | 56.5 MHz | 106.2 MHz | 98.9 MHz |
+| 4 | 74.3 MHz | 47.6 MHz | 114.8 MHz | 66.7 MHz |
+| 8 | 74.5 MHz | 47.2 MHz | 108.4 MHz | 69.2 MHz |
+| 12 | 71.3 MHz | 43.6 MHz | 109.5 MHz | 62.3 MHz |
+| 16 | 74.3 MHz | 44.9 MHz | 105.9 MHz | 64.6 MHz |
+
+- **Use the system columns.** The core alone leaves out the path to the RAM and peripherals, which is the slow one with PMP.
+- **With PMP the A100T system misses its 50 MHz clock**, with either RTOS. The K160T reaches 50 MHz with every PMP size.
+- PMP lowers the system clock by about 16-23 % on the A100T and 30-37 % on the K160T.
+- Each value is one Vivado run. Differences of a few MHz are noise: 8 entries are not really faster than 4.
+- The clock target hardly matters: with 10 ns instead of 20 ns, the A100T system reaches 48.9 MHz (4 entries) and 48.4 MHz (8).
 
 ## ML-DSA verify
 
-The same code verifies a signed update package (88-byte manifest) on both. Each RTOS accepts the valid signature and
-rejects one with a flipped bit, for all three parameter sets.
+The same code verifies a signed update package (88-byte manifest). Every run accepts the valid signature and rejects one with a flipped
+bit.
 
-### Cycles
+### ML-DSA-44
 
-Reference verify. Percentages are relative to FreeRTOS.
-
-| | FreeRTOS task | Zephyr kernel thread, no PMP | Zephyr kernel thread, 8 regions | Zephyr user thread, 8 regions |
+| Where the verify runs | PMP entries | Cycles | Compared with FreeRTOS | Peak stack |
 |---|---:|---:|---:|---:|
-| ML-DSA-44 | 4,683,204 | 4,689,398 (+0.13 %) | 4,719,446 (+0.77 %) | 4,723,207 (+0.85 %) |
-| ML-DSA-65 | 7,879,512 | 7,822,718 (-0.72 %) | 7,870,265 (-0.12 %) | 7,874,619 (-0.06 %) |
-| ML-DSA-87 | 13,422,969 | 13,338,924 (-0.63 %) | 13,403,413 (-0.15 %) | 13,408,947 (-0.10 %) |
+| FreeRTOS task | 4 (agent locked) | 4,686,351 | - | 37,180 B |
+| Zephyr kernel thread | 0 | 4,689,398 | +0.07 % | 36,912 B |
+| Zephyr kernel thread | 8 | 4,719,446 | +0.71 % | 36,944 B |
+| Zephyr user thread | 8 | 4,723,207 | +0.79 % | 36,852 B |
+| Zephyr user thread behind the update agent | 12 (agent locked) | 4,723,275 | +0.79 % | 36,852 B |
+| Update agent, at boot | 4 | 4,664,274 | -0.47 % | 37,204 B |
 
-- The sign of the difference changes between parameter sets and builds, so neither RTOS is faster. Code placement,
-  timer interrupts and the timing method are the likely causes; we did not separate them.
-- Isolation is almost free in time: the Zephyr user thread takes 3,800-5,500 cycles more than a kernel thread in the
-  same build, under 0.1 %.
-- FreeRTOS ran with the update agent's regions locked and a 1 kHz tick. Zephyr is tickless. FreeRTOS cycles are read
-  inside the task; Zephyr cycles also include starting the thread and waiting for its end.
+- User mode costs under 0.1 %: 3,800 cycles more than a kernel thread in the same build.
+- The other differences come from code placement, timer interrupts and the way time is taken. Neither RTOS is faster.
 
-### Low-memory verify
+### ML-DSA-65 and ML-DSA-87
 
-`lib/mldsa-lowmem` computes the matrix one row at a time instead of keeping it on the stack. It is the update agent's
-default.
-
-| Cycles | FreeRTOS task | Zephyr kernel thread, no PMP | Zephyr user thread, 4 regions | Zephyr user thread, 8 regions |
-|---|---:|---:|---:|---:|
-| ML-DSA-44 | 4,682,938 | 4,679,427 | 4,698,932 | 4,723,166 |
-| ML-DSA-65 | 7,878,005 | 7,868,648 | 7,896,714 | 7,871,748 |
-| ML-DSA-87 | 13,421,093 | 13,396,554 | 13,436,674 | 13,409,551 |
-
-All within 0.9 % of the reference verify on FreeRTOS, so the times below hold for both. Each run accepts the valid
-signature and rejects the one with a flipped bit.
-
-### Verify in the update agent
-
-In the FreeRTOS setup the check that matters for updates runs in the update agent, before FreeRTOS starts. It takes
-the same time as in a task:
-
-| | Update agent | FreeRTOS task | Difference |
-|---|---:|---:|---:|
-| ML-DSA-44 | 4,664,274 | 4,683,204 | +0.41 % |
-| ML-DSA-65 | 7,849,679 | 7,879,512 | +0.38 % |
-| ML-DSA-87 | 13,358,444 | 13,422,969 | +0.48 % |
+| | FreeRTOS task | Zephyr kernel thread, no PMP | Zephyr kernel thread, 8 entries | Zephyr user thread, 8 entries | Update agent |
+|---|---:|---:|---:|---:|---:|
+| ML-DSA-65, cycles | 7,887,022 | 7,822,718 | 7,870,265 | 7,874,619 | 7,849,679 |
+| ML-DSA-65, peak stack | 58,716 B | 58,448 B | 58,480 B | 58,388 B | 58,740 B |
+| ML-DSA-87, cycles | 13,423,009 | 13,338,924 | 13,403,413 | 13,408,947 | 13,358,444 |
+| ML-DSA-87, peak stack | 93,580 B | 93,536 B | 93,568 B | 93,476 B | 93,588 B |
 
 ### Time
 
-Milliseconds. **Bold** misses the 150 ms of PERF-02. FreeRTOS is the task with 4 regions, Zephyr the user thread with 8.
+Milliseconds at the clock the whole system reaches. **Bold** misses the 150 ms of PERF-02. FreeRTOS with 4 entries, Zephyr user
+thread with 8.
 
-| | FreeRTOS, system Fmax (47.6 MHz) | Zephyr, system Fmax (47.2 MHz) | FreeRTOS, 50 MHz | Zephyr, 50 MHz | FreeRTOS, core Fmax (74.3 MHz) | Zephyr, core Fmax (74.5 MHz) |
-|---|---:|---:|---:|---:|---:|---:|
-| ML-DSA-44 | 98 | 100 | 94 | 94 | 63 | 63 |
-| ML-DSA-65 | **166** | **167** | **158** | **158** | 106 | 106 |
-| ML-DSA-87 | **282** | **284** | **268** | **268** | **181** | **180** |
-
-- On the A100T at a clock the whole system reaches, only ML-DSA-44 is under 150 ms. The RTOS choice does not change this.
-- ML-DSA-65 needs about 53 MHz to meet 150 ms, ML-DSA-87 about 90 MHz.
-- The core Fmax columns apply only if the rest of the system can run at that clock. A faster device may allow it; we
-  have not measured one.
+| | A100T, FreeRTOS (47.6 MHz) | A100T, Zephyr (47.2 MHz) | K160T, FreeRTOS (66.7 MHz) | K160T, Zephyr (69.2 MHz) | Clock needed for 150 ms |
+|---|---:|---:|---:|---:|---:|
+| **ML-DSA-44** | 98 | 100 | 70 | 68 | 31.5 MHz |
+| ML-DSA-65 | **166** | **167** | 118 | 114 | 52.6 MHz |
+| ML-DSA-87 | **282** | **284** | **201** | **194** | 89.5 MHz |
 
 ### RAM
 
-PERF-01 limits the peak RAM of the **whole update process** to 50 KB, so the stack alone is not the number to compare.
+PERF-01 limits the peak RAM of the whole update process to 50 KB. Meeting it is not a goal yet, and a low-memory verify is planned
+for later. For reference, the running test program needs, without its code (KB = 1,000 bytes):
 
-Peak stack of the thread that runs the verify, in bytes:
+| | FreeRTOS | Zephyr, no user mode | Zephyr user thread, 8 entries |
+|---|---:|---:|---:|
+| **ML-DSA-44** | 53.3 | 46.1 | 49.2 |
+| ML-DSA-65 | 76.4 | 69.2 | 72.3 |
+| ML-DSA-87 | 113.2 | 106.2 | 109.4 |
 
-| | Reference, FreeRTOS | Reference, Zephyr user thread | Low-memory, FreeRTOS | Low-memory, Zephyr user thread |
-|---|---:|---:|---:|---:|
-| ML-DSA-44 | 36,956 | 36,852 | 9,388 | 9,284 |
-| ML-DSA-65 | 58,492 | 58,388 | 10,364 | 10,260 |
-| ML-DSA-87 | 93,580 | 93,476 | 12,428 | 12,324 |
+- This is the peak verify stack, the package (3,820 / 5,352 / 7,308 B), and the RTOS's own data and stacks. Code, the download buffer
+  and the stored image are not included.
+- FreeRTOS needs more here because of how we configured the test (a 4 KB control task and a 4 KB interrupt stack).
+- In the update agent, stack and package take 41.0 KB for ML-DSA-44.
+- Why the system has 256 KiB, and what PMP adds: [demo-system.md](demo-system.md), [pmp.md](pmp.md).
 
-RAM of the running test program: verify stack, the package (manifest, public key, signature: 3,820 / 5,352 / 7,308 B)
-and everything else the RTOS and the program write to (kernel data, other stacks). **Bold** is above 50 KB:
+## Would a board run change this?
 
-| KB (1,000 bytes) | Reference, FreeRTOS | Reference, Zephyr, no user mode | Reference, Zephyr user thread, 8 regions | Low-memory, FreeRTOS | Low-memory, Zephyr, no user mode | Low-memory, Zephyr user thread, 8 regions |
-|---|---:|---:|---:|---:|---:|---:|
-| ML-DSA-44 | **53.1** | 46.1 | 49.2 | 25.5 | 18.6 | 21.7 |
-| ML-DSA-65 | **76.2** | **69.2** | **72.3** | 28.0 | 21.1 | 24.2 |
-| ML-DSA-87 | **113.2** | **106.2** | **109.4** | 32.1 | 25.1 | 28.2 |
-
-- Calculated from the measured peak stack and the sizes in the ELF file, as if the verify stack were exactly as large
-  as its peak. A product needs some margin on top.
-- Besides the verify stack and the package, FreeRTOS takes 12.3 KB here, Zephyr 5.4 KB, or 8.6 KB with user mode. This
-  is how our test programs are configured (the FreeRTOS one has a 4 KB control task and a 4 KB interrupt stack), not a
-  limit of either RTOS.
-- **Zephyr user thread with 4 regions: 52.4 / 54.0 / 55.9 KB with the low-memory verify**, above the limit for all
-  three parameter sets, because of the padding for alignment. This counts the full 16 KB stack block, which cannot be
-  trimmed, and the gaps between aligned blocks (6.5 KB). The whole program, with code, takes 119 KB instead of
-  84-87 KB.
-- **Not included:** code (about 30-55 KB, in RAM on the demo system, in flash on a product), the buffer for the download, and
-  the stored new image. The peak of a complete update is not measured yet.
-- In the FreeRTOS design the update agent does the check that counts, before FreeRTOS starts. Its stack and the package
-  take 13.2 / 15.7 / 19.8 KB with the low-memory verify.
+The cycle counts should stay the same, because the board would run the same RTL with the same one-cycle RAM. The time in ms would
+follow the clock we can really use, and the area would be slightly larger. Details: [demo-system.md](demo-system.md).
 
 ## What is not compared
 
-- **Update agent with Zephyr.** Not run, with or without user mode. The rows above for it follow from the number of
-  entries.
-- **Full update check on Zephyr.** The FreeRTOS setup also checks the image hash, the key hash and the security version
-  before starting the application. Zephyr runs only the signature check so far.
+- **Receiving an update on Zephyr.** The full update cycle (receive, check, install, reset) runs only with FreeRTOS.
 - **Peak RAM of a complete update,** with download and storage of the new image.
-- **FPGA.** Cycles are from the RTL model and area from Vivado; neither system has run on a board.
+- **FPGA.** Neither system has run on a board.
 - **Context switches.** We have numbers for both, but from different primitives and debug settings, so they are not
   comparable (see `zephyr/README.md`).
 
 ## Reproduce
 
+Scripts and file names call the PMP entries "regions", as Ibex does.
+
 ```sh
-# area: regions 0, 4, 8, 12 or 16 (Vivado on PATH); HIER=1 for the breakdown per module
+# area, A100T: 0, 4, 8, 12 or 16 entries (Vivado on PATH); HIER=1 for the breakdown per module
 scripts/synth_demo.sh 4
-SET="RegFile=ibex_pkg::RegFileFPGA MHPMCounterNum=10 DbgTriggerEn=1 PMPEnable=1 PMPNumRegions=4" scripts/synth_ibex.sh small
+# K160T, 10 ns target
+SUFFIX=-k160t scripts/synth_demo.sh 4 xc7k160tfbg676-2 10.0
+NAME=demo-pmp4-k160t SET="RegFile=ibex_pkg::RegFileFPGA MHPMCounterNum=10 DbgTriggerEn=1 PMPEnable=1 PMPNumRegions=4" \
+  scripts/synth_ibex.sh small xc7k160tfbg676-2
 
 # models
-scripts/build_sim.sh demo-pmp; scripts/build_sim.sh demo-pmp8
+scripts/build_sim.sh demo-pmp; scripts/build_sim.sh demo-pmp8; scripts/build_sim.sh demo-pmp12
 
-# ML-DSA verify, DILITHIUM_MODE = 2, 3 or 5 for ML-DSA-44, 65 or 87
-PMP_LOCK=1 DILITHIUM_MODE=3 scripts/build.sh ibex-demo-system mldsa-verify PMP_LOCK=1 DILITHIUM_MODE=3
-PMP_LOCK=1 DILITHIUM_MODE=3 scripts/run_sim.sh mldsa-verify demo-pmp
-VARIANT=65-user scripts/build_zephyr.sh mldsa-verify -DDILITHIUM_MODE=3 -DEXTRA_CONF_FILE=user.conf
-scripts/run_sim.sh zephyr-mldsa-verify-65-user demo-pmp8
-# low-memory verify: add -DMLDSA_VERIFY=lowmem; with 4 regions also
-#   -DCONFIG_PMP_SLOTS=4 -DCONFIG_PMP_POWER_OF_TWO_ALIGNMENT=y, and run on demo-pmp
+# ML-DSA-44 verify (DILITHIUM_MODE=3 or 5 for ML-DSA-65 or 87)
+scripts/build.sh ibex-demo-system mldsa-verify PMP_LOCK=1
+PMP_LOCK=1 scripts/run_sim.sh mldsa-verify demo-pmp
+VARIANT=44-user scripts/build_zephyr.sh mldsa-verify -DEXTRA_CONF_FILE=user.conf
+scripts/run_sim.sh zephyr-mldsa-verify-44-user demo-pmp8
+
+# Zephyr user mode behind the update agent, 8 entries
+VARIANT=8-agent scripts/build_zephyr_agent.sh usermode -DCONFIG_PMP_SLOTS=8 -DCONFIG_PMP_POWER_OF_TWO_ALIGNMENT=y
+scripts/run_sim.sh zephyr-usermode-8-agent demo-pmp8
 ```
+
+For ML-DSA-87 on FreeRTOS add `MLDSA_VERIFY=lowmem`: two reference verifies do not fit in 256 KiB, so the update agent's own check at
+boot uses our unofficial low-memory version there. The measured verify is still the reference.
 
 | Data | Where |
 |---|---|
-| Area | `results/area_totals.csv`, `results/area_modules.csv`, reports in `results/synth/demo-*` |
-| Verify on FreeRTOS | `results/logs/demo-pmp_mldsa-verify_pmplock*.log` |
-| Verify in the update agent | `results/logs/demo-pmp_hello_pmplock*_ref.log` |
-| Verify on Zephyr | `results/logs/demo-pmp*_zephyr-mldsa-verify-*.log` |
-| Zephyr isolation test | `results/logs/demo-pmp*_zephyr-usermode*.log` |
+| Area and clock | `results/area_totals.csv`, `results/area_modules.csv`, reports in `results/synth/demo-*` |
+| Verify in tasks and threads | `results/mldsa_verify.csv` |
+| Verify in the update agent | `results/ota_boot.csv` |
+| Logs | `results/logs/` |
+| Low-memory verify, not used here | `results/lowmem/` |

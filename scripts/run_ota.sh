@@ -11,13 +11,15 @@
 # log: $OUT/run/ota-cycle_v<V1_SVN>-to-v<UPDATE_SVN>_<tamper>[_attack].log
 . "$(dirname "$0")/env.sh"
 T=${1:-none}; MAX=${2:-600000000}; V1_SVN=${V1_SVN:-1}; UPDATE_SVN=${UPDATE_SVN:-2}
+case "${DILITHIUM_MODE:-2}" in 2) M=-mldsa44;; 3) M=-mldsa65;; 5) M=-mldsa87;; esac
+[ "${MLDSA_VERIFY:-ref}" = lowmem ] && M=$M-lowmem
 sfx() { [ "$1" = 1 ] || echo "-svn$1"; }
 A=; [ "${OTA_ATTACK:-0}" = 1 ] && A=-attack
-V1=$OUT/ibex-demo-system-pmplock$(sfx "$V1_SVN")$A/ota-update
-V2=$OUT/ibex-demo-system-pmplock$(sfx "$UPDATE_SVN")$( [ "$T" = none ] || echo "-tamper-$T" )/ota-update
+V1=$OUT/ibex-demo-system-pmplock$M$(sfx "$V1_SVN")$A/ota-update
+V2=$OUT/ibex-demo-system-pmplock$M$(sfx "$UPDATE_SVN")$( [ "$T" = none ] || echo "-tamper-$T" )/ota-update
 [ -f "$V1/app.elf" ] || { echo "no $V1/app.elf (see header)"; exit 1; }
 [ -f "$V2/package.bin" ] || { echo "no update in $V2 (see header)"; exit 1; }
-N=demo-pmp_ota-update_pmplock$(echo "$(sfx "$V1_SVN")$A" | tr '-' '_')
+N=demo-pmp_ota-update_pmplock$(echo "$M$(sfx "$V1_SVN")$A" | tr '-' '_')
 D=$OUT/run/$N
 mkdir -p "$D"
 : > "$D/sim_stdout.log"

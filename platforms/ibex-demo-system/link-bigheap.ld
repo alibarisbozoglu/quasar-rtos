@@ -1,30 +1,30 @@
-/* As link.ld, for the patched demo system (256 KiB RAM): the data region (FreeRTOS heap) moves to the upper 128 KiB
- * and the image may use the freed space. For apps with large task stacks (apps/mldsa-verify/app.mk selects it).
+/* For apps with large task stacks (apps/mldsa-verify/app.mk selects it), on the patched demo system (256 KiB RAM): a
+ * 112 KiB data region for the FreeRTOS heap and 64 KiB for the agent, enough for the reference verify of ML-DSA-44 and -65.
+ * No staging region.
  *
- *   0x100000 image 48 KiB | 0x10C000 staging | 0x114000 agent_text | 0x118000 agent | 0x11C000 package
- *   0x11E000 anchor | 0x11F000 stack | 0x120000 data 128 KiB
+ *   0x100000 image 32 KiB | 0x108000 agent_text 32 KiB | 0x110000 package | 0x112000 anchor | 0x113000 stack
+ *   0x114000 data 112 KiB | 0x130000 agent 64 KiB
  */
 OUTPUT_ARCH(riscv)
 ENTRY(_entry_point)
 
 MEMORY
 {
-    image      : ORIGIN = 0x00100000, LENGTH = 0x0C000   /* 48 KiB */
-    data       : ORIGIN = 0x00120000, LENGTH = 0x20000   /* 128 KiB */
-    staging    : ORIGIN = 0x0010C000, LENGTH = 0x08000   /* 32 KiB */
-    agent_text : ORIGIN = 0x00114000, LENGTH = 0x04000   /* 16 KiB */
-    agent      : ORIGIN = 0x00118000, LENGTH = 0x04000   /* 16 KiB */
-    package    : ORIGIN = 0x0011C000, LENGTH = 0x02000   /*  8 KiB */
-    anchor     : ORIGIN = 0x0011E000, LENGTH = 0x00400   /*  1 KiB */
-    stack      : ORIGIN = 0x0011F000, LENGTH = 0x01000   /*  4 KiB */
+    image      : ORIGIN = 0x00100000, LENGTH = 0x08000   /* 32 KiB */
+    agent_text : ORIGIN = 0x00108000, LENGTH = 0x08000   /* 32 KiB */
+    package    : ORIGIN = 0x00110000, LENGTH = 0x02000   /*  8 KiB */
+    anchor     : ORIGIN = 0x00112000, LENGTH = 0x00400   /*  1 KiB */
+    stack      : ORIGIN = 0x00113000, LENGTH = 0x01000   /*  4 KiB */
+    data       : ORIGIN = 0x00114000, LENGTH = 0x1C000   /* 112 KiB */
+    agent      : ORIGIN = 0x00130000, LENGTH = 0x10000   /* 64 KiB */
 }
 
 _stack_start              = ORIGIN(stack) + LENGTH(stack);
 __freertos_irq_stack_top  = _stack_start;
 _heap_end                 = ORIGIN(data) + LENGTH(data);
-_image_limit              = ORIGIN(staging);          /* the agent accepts images up to here */
-_staging_start            = ORIGIN(staging);
-_staging_size             = LENGTH(staging);
+_image_limit              = ORIGIN(agent_text);          /* the agent accepts images up to here */
+_staging_start            = 0;
+_staging_size             = 0;
 _entry_point              = _vectors_start + 0x80;
 _anchor_start             = ORIGIN(anchor);
 _anchor_size              = LENGTH(anchor);

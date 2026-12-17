@@ -1,0 +1,99 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Thu Dec 17 14:45:19 2026
+| Host         : fedora running 64-bit unknown
+| Command      : report_utilization -hierarchical -hierarchical_depth 6 -file /home/baris/gstl/quasar-rtos/build/synth/demo-soc-pmp8-k160t/util_hier_route.rpt
+| Design       : ibex_demo_system
+| Device       : xc7k160tfbg676-2
+| Speed File   : -2
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++------------------------------------------------------+--------------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|                       Instance                       |                Module                | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++------------------------------------------------------+--------------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| ibex_demo_system                                     |                                (top) |       9475 |       9431 |      44 |    0 | 6442 |     64 |      0 |         10 |
+|   (ibex_demo_system)                                 |                                (top) |          0 |          0 |       0 |    0 |   76 |      0 |      0 |          0 |
+|   gen_dm_top.u_dm_top                                |                               dm_top |       1077 |       1077 |       0 |    0 |  894 |      0 |      0 |          0 |
+|     dap                                              |                             dmi_jtag |        427 |        427 |       0 |    0 |  209 |      0 |      0 |          0 |
+|       (dap)                                          |                             dmi_jtag |          1 |          1 |       0 |    0 |  116 |      0 |      0 |          0 |
+|       i_dmi_cdc                                      |                              dmi_cdc |        353 |        353 |       0 |    0 |   93 |      0 |      0 |          0 |
+|         i_cdc_req                                    |               prim_fifo_async_simple |        309 |        309 |       0 |    0 |   49 |      0 |      0 |          0 |
+|           (i_cdc_req)                                |               prim_fifo_async_simple |        200 |        200 |       0 |    0 |   43 |      0 |      0 |          0 |
+|           u_prim_sync_reqack                         |                  prim_sync_reqack_60 |        109 |        109 |       0 |    0 |    6 |      0 |      0 |          0 |
+|             gen_rz_hs_protocol.req_sync              |                   prim_flop_2sync_62 |        105 |        105 |       0 |    0 |    2 |      0 |      0 |          0 |
+|       i_dmi_jtag_tap                                 |                         dmi_jtag_tap |         74 |         74 |       0 |    0 |    0 |      0 |      0 |          0 |
+|     i_dm_csrs                                        |                              dm_csrs |        522 |        522 |       0 |    0 |  607 |      0 |      0 |          0 |
+|       (i_dm_csrs)                                    |                              dm_csrs |        388 |        388 |       0 |    0 |  536 |      0 |      0 |          0 |
+|       i_fifo                                         |                       prim_fifo_sync |        134 |        134 |       0 |    0 |   71 |      0 |      0 |          0 |
+|         (i_fifo)                                     |                       prim_fifo_sync |         97 |         97 |       0 |    0 |   67 |      0 |      0 |          0 |
+|     i_dm_mem                                         |                               dm_mem |        100 |        100 |       0 |    0 |   75 |      0 |      0 |          0 |
+|       (i_dm_mem)                                     |                               dm_mem |         11 |         11 |       0 |    0 |   70 |      0 |      0 |          0 |
+|       gen_rom_snd_scratch.i_debug_rom                |                            debug_rom |         89 |         89 |       0 |    0 |    5 |      0 |      0 |          0 |
+|   u_bus                                              |                                  bus |        131 |        131 |       0 |    0 |    6 |      0 |      0 |          0 |
+|   u_gpio                                             |                                 gpio |         97 |         97 |       0 |    0 |  123 |      0 |      0 |          0 |
+|   u_pwm                                              |                          pwm_wrapper |        204 |        204 |       0 |    0 |  301 |      0 |      0 |          0 |
+|     (u_pwm)                                          |                          pwm_wrapper |          0 |          0 |       0 |    0 |  193 |      0 |      0 |          0 |
+|   u_spi                                              |                              spi_top |        485 |        485 |       0 |    0 | 1055 |      0 |      0 |          0 |
+|     u_tx_fifo                                        |       prim_fifo_sync__parameterized1 |        470 |        470 |       0 |    0 | 1035 |      0 |      0 |          0 |
+|       (u_tx_fifo)                                    |       prim_fifo_sync__parameterized1 |          0 |          0 |       0 |    0 | 1017 |      0 |      0 |          0 |
+|       gen_normal_fifo.u_fifo_cnt                     |   prim_fifo_sync_cnt__parameterized1 |        470 |        470 |       0 |    0 |   18 |      0 |      0 |          0 |
+|   u_timer                                            |                                timer |         64 |         64 |       0 |    0 |  163 |      0 |      0 |          0 |
+|   u_top                                              |                             ibex_top |       6397 |       6353 |      44 |    0 | 1679 |      0 |      0 |         10 |
+|     (u_rf_rdata_b_ecc_buf)                           |           prim_buf__parameterized0_2 |         93 |         93 |       0 |    0 |    0 |      0 |      0 |          0 |
+|     gen_regfile_fpga.register_file_i                 |              ibex_register_file_fpga |        110 |         66 |      44 |    0 |    0 |      0 |      0 |          0 |
+|     u_ibex_core                                      |                            ibex_core |       6186 |       6186 |       0 |    0 | 1678 |      0 |      0 |         10 |
+|       load_store_unit_i                              |                 ibex_load_store_unit |         88 |         88 |       0 |    0 |   68 |      0 |      0 |          0 |
+|       cs_registers_i                                 |                    ibex_cs_registers |       2958 |       2958 |       0 |    0 | 1172 |      0 |      0 |          9 |
+|         minstret_counter_i                           |         ibex_counter__parameterized2 |          0 |          0 |       0 |    0 |   64 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[0].u_pmp_addr_csr |             ibex_csr__parameterized0 |        257 |        257 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[0].u_pmp_cfg_csr  |                             ibex_csr |         51 |         51 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[1].u_pmp_addr_csr |           ibex_csr__parameterized0_3 |        121 |        121 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[1].u_pmp_cfg_csr  |                           ibex_csr_4 |        216 |        216 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[2].u_pmp_addr_csr |           ibex_csr__parameterized0_5 |        154 |        154 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[2].u_pmp_cfg_csr  |                           ibex_csr_6 |        201 |        201 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[3].u_pmp_addr_csr |           ibex_csr__parameterized0_7 |        129 |        129 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[3].u_pmp_cfg_csr  |                           ibex_csr_8 |        206 |        206 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[4].u_pmp_addr_csr |           ibex_csr__parameterized0_9 |        136 |        136 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[4].u_pmp_cfg_csr  |                          ibex_csr_10 |        201 |        201 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[5].u_pmp_addr_csr |          ibex_csr__parameterized0_11 |        118 |        118 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[5].u_pmp_cfg_csr  |                          ibex_csr_12 |        213 |        213 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[6].u_pmp_addr_csr |          ibex_csr__parameterized0_13 |        154 |        154 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[6].u_pmp_cfg_csr  |                          ibex_csr_14 |        200 |        200 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[7].u_pmp_addr_csr |          ibex_csr__parameterized0_15 |        123 |        123 |       0 |    0 |   32 |      0 |      0 |          0 |
+|         g_pmp_registers.g_pmp_csrs[7].u_pmp_cfg_csr  |                          ibex_csr_16 |        212 |        212 |       0 |    0 |    6 |      0 |      0 |          0 |
+|         gen_cntrs[0].gen_imp.mcounters_variable_i    |                         ibex_counter |         50 |         50 |       0 |    0 |   40 |      0 |      0 |          1 |
+|         mcycle_counter_i                             |         ibex_counter__parameterized1 |          0 |          0 |       0 |    0 |   64 |      0 |      0 |          0 |
+|       ex_block_i                                     |                        ibex_ex_block |       1160 |       1160 |       0 |    0 |   75 |      0 |      0 |          1 |
+|         alu_i                                        |                             ibex_alu |        805 |        805 |       0 |    0 |    0 |      0 |      0 |          0 |
+|         gen_multdiv_fast.multdiv_i                   |                    ibex_multdiv_fast |        355 |        355 |       0 |    0 |   75 |      0 |      0 |          1 |
+|       id_stage_i                                     |                        ibex_id_stage |        348 |        348 |       0 |    0 |   83 |      0 |      0 |          0 |
+|         (id_stage_i)                                 |                        ibex_id_stage |         49 |         49 |       0 |    0 |   69 |      0 |      0 |          0 |
+|         controller_i                                 |                      ibex_controller |        299 |        299 |       0 |    0 |   14 |      0 |      0 |          0 |
+|       if_stage_i                                     |                        ibex_if_stage |       2022 |       2022 |       0 |    0 |  280 |      0 |      0 |          0 |
+|         (if_stage_i)                                 |                        ibex_if_stage |       1499 |       1499 |       0 |    0 |   84 |      0 |      0 |          0 |
+|         gen_prefetch_buffer.prefetch_buffer_i        |                 ibex_prefetch_buffer |        523 |        523 |       0 |    0 |  196 |      0 |      0 |          0 |
+|           (gen_prefetch_buffer.prefetch_buffer_i)    |                 ibex_prefetch_buffer |         77 |         77 |       0 |    0 |   66 |      0 |      0 |          0 |
+|           fifo_i                                     |                      ibex_fetch_fifo |        446 |        446 |       0 |    0 |  130 |      0 |      0 |          0 |
+|   u_uart                                             |                                 uart |        990 |        990 |       0 |    0 | 2144 |      0 |      0 |          0 |
+|     (u_uart)                                         |                                 uart |         37 |         37 |       0 |    0 |   56 |      0 |      0 |          0 |
+|     u_rx_fifo                                        |       prim_fifo_sync__parameterized0 |        481 |        481 |       0 |    0 | 1044 |      0 |      0 |          0 |
+|       (u_rx_fifo)                                    |       prim_fifo_sync__parameterized0 |          0 |          0 |       0 |    0 | 1025 |      0 |      0 |          0 |
+|       gen_normal_fifo.u_fifo_cnt                     | prim_fifo_sync_cnt__parameterized0_1 |        481 |        481 |       0 |    0 |   19 |      0 |      0 |          0 |
+|     u_tx_fifo                                        |     prim_fifo_sync__parameterized0_0 |        473 |        473 |       0 |    0 | 1044 |      0 |      0 |          0 |
+|       (u_tx_fifo)                                    |     prim_fifo_sync__parameterized0_0 |          0 |          0 |       0 |    0 | 1024 |      0 |      0 |          0 |
+|       gen_normal_fifo.u_fifo_cnt                     |   prim_fifo_sync_cnt__parameterized0 |        473 |        473 |       0 |    0 |   20 |      0 |      0 |          0 |
++------------------------------------------------------+--------------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

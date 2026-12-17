@@ -5,3 +5,19 @@ config UART_IBEX_DEMO
 	select SERIAL_HAS_DRIVER
 	help
 	  Polled driver for the Ibex demo system UART. The baud rate is fixed in the RTL (115,200).
+
+config QUASAR_BOOT_AGENT
+	bool "Start behind the update agent"
+	depends on SOC_IBEX_DEMO_SYSTEM
+	help
+	  The reset vector jumps to the update agent (lib/boot-agent), which verifies this image, locks its three PMP entries
+	  and then starts Zephyr. Build with scripts/build_zephyr_agent.sh, which adds the agent and signs the image.
+
+if QUASAR_BOOT_AGENT && RISCV_PMP
+config PMP_RESERVED_SLOTS
+	int "PMP entries already locked when Zephyr starts"
+	default 3
+	help
+	  Zephyr uses the entries after these. Needs zephyr/patches/0001-pmp-reserved-slots.patch
+	  (applied by scripts/setup_zephyr.sh).
+endif

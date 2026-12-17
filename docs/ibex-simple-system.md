@@ -78,8 +78,8 @@ The sections below take each file in the order it comes into play.
 - `PLAT_SRCS`: the platform's own sources (`startup.S`, `platform.c`).
 - It then includes [`mk/boot-agent.mk`](../mk/boot-agent.mk), shared by the platforms, which adds:
   - `AGENT_SRCS`: the agent (`lib/boot-agent`), the platform's `agent_console.c`, and the ML-DSA code it needs
-    (`lib/mldsa-lowmem` and six files of the pq-crystals reference), plus `lib/boot-isolation/isolation.c`;
-  - include paths, `DILITHIUM_MODE` (2, 3 or 5 = ML-DSA-44, -65, -87), and
+    (the pq-crystals reference; with `MLDSA_VERIFY=lowmem` our unofficial low-memory verify instead), plus `lib/boot-isolation/isolation.c`;
+  - include paths, `DILITHIUM_MODE` (2, 3 or 5 = ML-DSA-44, -65, -87; default 44), and
     `-fno-tree-loop-distribute-patterns`. That flag stops GCC from turning loops into calls to
     `memset`/`memcpy`, which live in the application image and would make the agent depend on unverified
     code;
@@ -111,12 +111,14 @@ It splits the 1 MiB like this:
 ```
 0x100000  image   512 KiB  .text: the signed image. Vectors (first: Ibex boots at +0x80), code, constants,
                            and right after them the initial values of .data (its load address)
-0x180000  data    400 KiB  .data (run-time copy), .sbss, .bss incl. the 64 KiB FreeRTOS heap;
+0x180000  data    256 KiB  .data (run-time copy), .sbss, .bss incl. the 64 KiB FreeRTOS heap;
                            newlib heap from _end, for malloc inside printf
+0x1C0000  .agent     128 KiB  agent data, device secret, agent stack → PMP entry 2, no access
+0x1E0000  free        16 KiB
 0x1E4000  .package    12 KiB  update package: manifest, public key, signature (not protected)
 0x1E7000  .anchor      4 KiB  trust anchor                         → PMP entry 0, R
 0x1E8000  .agent_text 32 KiB  agent code and constants             → PMP entry 1, R X
-0x1F0000  .agent      32 KiB  agent data, device secret, agent stack → PMP entry 2, no access
+0x1F0000  free        32 KiB
 0x1F8000  stack       32 KiB  main()'s stack, later the interrupt stack
 0x200000  end of RAM
 ```
@@ -345,7 +347,7 @@ stop) and its memory map.
 3. Checks the manifest's security version against the anchor's minimum (rollback).
 4. Hashes the image in RAM (SHAKE256-512) and compares it with the manifest digest.
 5. Verifies the ML-DSA signature over the manifest, with the context string `QUASAR-OTA-manifest-v1`, using
-   `mldsa_verify_lowmem`.
+   the reference `crypto_sign_verify`.
 6. If every check passed, raises the anchor's minimum to this version, so no older version can follow.
 7. Prints the cycles of each step and the peak stack. On any failure it prints `agent REJECT <reason>` and
    stops.

@@ -1,0 +1,17 @@
+diff --git a/arch/riscv/core/pmp.c b/arch/riscv/core/pmp.c
+index 212bd69c4..ccb7f9d46 100644
+--- a/arch/riscv/core/pmp.c
++++ b/arch/riscv/core/pmp.c
+@@ -770,7 +770,12 @@ void z_riscv_pmp_init(void)
+ 	unsigned long pmp_addr[CONFIG_PMP_SLOTS] = {0};
+ 	unsigned long pmp_cfg[CONFIG_PMP_SLOTS / PMPCFG_STRIDE] = {0};
+ 	uint8_t *pmp_n_cfg = (uint8_t *)pmp_cfg;
++#ifdef CONFIG_PMP_RESERVED_SLOTS
++	/* the first entries belong to boot firmware, which has locked them: writes to them are ignored */
++	unsigned int index = CONFIG_PMP_RESERVED_SLOTS;
++#else
+ 	unsigned int index = 0;
++#endif
+ 	unsigned int attr_cnt = 0;
+ 
+ 	ARG_UNUSED(attr_cnt);

@@ -17,7 +17,7 @@
  * package. A rejected update leaves the active image untouched.
  *
  * Everything here is in the agent regions (link.ld): code in agent_text, data and stack in agent. It calls
- * only the agent's own code (the ML-DSA library, lib/mldsa-lowmem and the platform's agent_console.c),
+ * only the agent's own code (the ML-DSA library, with MLDSA_VERIFY=lowmem lib/mldsa-lowmem, and the platform's agent_console.c),
  * checked at link time (mk/boot-agent.mk).
  * Not done here (yet): fault-attack hardening of the decisions (REQ-OTA-PHY-01), a persistent version counter,
  * decryption (CONF-01, a MAY), A/B slots and recovery.
@@ -294,6 +294,11 @@ int agent_main(void)
     put_u(pkg->manifest.image_size);
     put_s(" bytes\n");
     put_cycles("agent cycles", &c, total);
+#ifdef AGENT_MLDSA_REF
+    put_s("agent verify: pq-crystals reference\n");
+#else
+    put_s("agent verify: low-memory (lib/mldsa-lowmem, unofficial)\n");
+#endif
     put_s("agent memory stack_peak ");
     put_u(stack_peak);
     put_s(" of ");

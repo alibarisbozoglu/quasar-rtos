@@ -3,11 +3,13 @@
  *   0x100000  image     512 KiB  signed application image: vectors, code, constants and the initial values
  *                                of .data (startup.S copies them to the data region; the image is never
  *                                written at run time, so it still verifies after a warm reset)
- *   0x180000  data      400 KiB  .bss (FreeRTOS heap), .data, newlib heap (_sbrk)
+ *   0x180000  data      256 KiB  .bss (FreeRTOS heap), .data, newlib heap (_sbrk)
+ *   0x1C0000  agent     128 KiB  boot agent data, device secret, stack    PMP entry 2: locked ---
+ *   0x1E0000  (free)     16 KiB
  *   0x1E4000  package    12 KiB  update package: manifest, public key, signature (verified data, unprotected)
  *   0x1E7000  anchor      4 KiB  trust anchor                             PMP entry 0: locked R
  *   0x1E8000  agent_text 32 KiB  boot agent code and constants            PMP entry 1: locked R X
- *   0x1F0000  agent      32 KiB  boot agent data, device secret, stack    PMP entry 2: locked ---
+ *   0x1F0000  (free)     32 KiB
  *   0x1F8000  stack      32 KiB  main()'s stack, then the interrupt stack (__freertos_irq_stack_top)
  *
  * Each PMP region is aligned to its size, so one NAPOT entry covers it. Reset runs the agent first
@@ -22,17 +24,17 @@ ENTRY(_entry_point)
 MEMORY
 {
     image      : ORIGIN = 0x00100000, LENGTH = 0x80000   /* 512 KiB */
-    data       : ORIGIN = 0x00180000, LENGTH = 0x64000   /* 400 KiB */
+    data       : ORIGIN = 0x00180000, LENGTH = 0x40000   /* 256 KiB */
     package    : ORIGIN = 0x001E4000, LENGTH = 0x03000   /*  12 KiB */
     anchor     : ORIGIN = 0x001E7000, LENGTH = 0x01000   /*   4 KiB */
     agent_text : ORIGIN = 0x001E8000, LENGTH = 0x08000   /*  32 KiB */
-    agent      : ORIGIN = 0x001F0000, LENGTH = 0x08000   /*  32 KiB */
+    agent      : ORIGIN = 0x001C0000, LENGTH = 0x20000   /* 128 KiB */
     stack      : ORIGIN = 0x001F8000, LENGTH = 0x08000   /*  32 KiB */
 }
 
 _stack_start              = ORIGIN(stack) + LENGTH(stack);
 __freertos_irq_stack_top  = _stack_start;
-_heap_end                 = ORIGIN(package);
+_heap_end                 = ORIGIN(data) + LENGTH(data);
 _image_limit              = ORIGIN(data);          /* the agent accepts images up to here */
 _staging_start            = 0;                     /* no staging region (no receive path on this platform) */
 _staging_size             = 0;

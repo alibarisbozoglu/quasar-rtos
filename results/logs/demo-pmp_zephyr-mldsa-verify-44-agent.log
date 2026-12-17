@@ -1,0 +1,12 @@
+agent ML-DSA-44 package accepted: svn 1, image 32972 bytes
+agent cycles key_hash 316769 image_digest 7674349 mldsa_verify 4663768 total 12655486
+agent verify: pq-crystals reference
+agent memory stack_peak 37204 of 65504 bytes, code+const 16716 bytes, package 3820 bytes
+--- uart0 ---
+*** Booting Zephyr OS build v4.5.0 ***
+Zephyr 4.5.0, ML-DSA-44 reference verify, package 3820 bytes
+bench verify_kernel cycles 4689398 stack 36912 of 40960 bytes  valid->0 tampered->-1 (tampered: 4689076 cycles)
+result PASS
+exit 0
+--- end uart0 ---
+simulator rc 0 after 82 s

@@ -3,7 +3,7 @@
 
   freertos_ibex.csv                 checks and context-switch numbers of hello and isolation
   ota_boot.csv                      boot agent per core and ML-DSA parameter set (from the hello logs)
-  mldsa_verify_ref_vs_lowmem.csv    reference against low-memory verify (apps/mldsa-verify)
+  mldsa_verify.csv                  reference ML-DSA verify in a FreeRTOS task and in Zephyr threads (mldsa-verify apps)
   ota_cycles.csv                    the over-the-air update cycles on the demo system (scripts/run_ota.sh)
 """
 import csv, os, re, sys
@@ -30,20 +30,17 @@ def write(name, header, rows):
 
 # log name -> (platform build, model)
 APP_LOGS = [
-    ("ibex-small_hello", "ibex-simple-system", "small", "hello"),
-    ("ibex-maxperf_hello", "ibex-simple-system", "maxperf", "hello"),
-    ("ibex-maxperf-pmp_hello", "ibex-simple-system", "maxperf-pmp", "hello"),
-    ("ibex-maxperf-pmp_hello_pmplock", "ibex-simple-system-pmplock", "maxperf-pmp", "hello"),
-    ("demo_hello", "ibex-demo-system", "demo", "hello"),
-    ("demo-pmp_hello_pmplock", "ibex-demo-system-pmplock", "demo-pmp", "hello"),
-    ("ibex-small_isolation", "ibex-simple-system", "small", "isolation"),
-    ("ibex-maxperf-pmp_isolation", "ibex-simple-system", "maxperf-pmp", "isolation"),
-    ("ibex-maxperf-pmp_isolation_pmplock", "ibex-simple-system-pmplock", "maxperf-pmp", "isolation"),
-    ("demo-pmp_isolation_pmplock", "ibex-demo-system-pmplock", "demo-pmp", "isolation"),
-    # reference ML-DSA verify in the update agent (MLDSA_VERIFY=ref, 256 KiB demo system)
-    ("demo-pmp_hello_pmplock_ref", "ibex-demo-system-pmplock-ref", "demo-pmp", "hello"),
-    ("demo-pmp_isolation_ref", "ibex-demo-system-ref", "demo-pmp", "isolation"),
-    ("demo-pmp_isolation_pmplock_ref", "ibex-demo-system-pmplock-ref", "demo-pmp", "isolation"),
+    ("ibex-small_hello_mldsa44", "ibex-simple-system", "small", "hello"),
+    ("ibex-maxperf_hello_mldsa44", "ibex-simple-system", "maxperf", "hello"),
+    ("ibex-maxperf-pmp_hello_mldsa44", "ibex-simple-system", "maxperf-pmp", "hello"),
+    ("ibex-maxperf-pmp_hello_pmplock_mldsa44", "ibex-simple-system-pmplock", "maxperf-pmp", "hello"),
+    ("demo_hello_mldsa44_lowmem", "ibex-demo-system", "demo", "hello"),
+    ("demo-pmp_hello_pmplock_mldsa44", "ibex-demo-system-pmplock", "demo-pmp", "hello"),
+    ("ibex-small_isolation_mldsa44", "ibex-simple-system", "small", "isolation"),
+    ("ibex-maxperf-pmp_isolation_mldsa44", "ibex-simple-system", "maxperf-pmp", "isolation"),
+    ("ibex-maxperf-pmp_isolation_pmplock_mldsa44", "ibex-simple-system-pmplock", "maxperf-pmp", "isolation"),
+    ("demo-pmp_isolation_mldsa44", "ibex-demo-system", "demo-pmp", "isolation"),
+    ("demo-pmp_isolation_pmplock_mldsa44", "ibex-demo-system-pmplock", "demo-pmp", "isolation"),
 ]
 
 
@@ -75,22 +72,21 @@ def agent_lines(t):
 
 def ota_boot():
     runs = [
-        ("maxperf-pmp (PMP locked)", "lowmem", "ibex-maxperf-pmp_hello_pmplock_mldsa44"),
-        ("maxperf-pmp (PMP locked)", "lowmem", "ibex-maxperf-pmp_hello_pmplock"),
-        ("maxperf-pmp (PMP locked)", "lowmem", "ibex-maxperf-pmp_hello_pmplock_mldsa87"),
-        ("maxperf (no PMP)", "lowmem", "ibex-maxperf_hello"),
-        ("small (no PMP)", "lowmem", "ibex-small_hello"),
-        ("demo system (no PMP)", "lowmem", "demo_hello"),
-        ("demo system with patch (PMP locked)", "lowmem", "demo-pmp_hello_pmplock"),
-        ("demo system with patch (PMP locked)", "ref", "demo-pmp_hello_pmplock_mldsa44_ref"),
-        ("demo system with patch (PMP locked)", "ref", "demo-pmp_hello_pmplock_ref"),
-        ("demo system with patch (PMP locked)", "ref", "demo-pmp_hello_pmplock_mldsa87_ref"),
+        ("demo system with patch (PMP locked)", "demo-pmp_hello_pmplock_mldsa44"),
+        ("demo system with patch (PMP locked)", "demo-pmp_hello_pmplock_mldsa65"),
+        ("demo system with patch (PMP locked)", "demo-pmp_hello_pmplock_mldsa87"),
+        ("maxperf-pmp (PMP locked)", "ibex-maxperf-pmp_hello_pmplock_mldsa44"),
+        ("maxperf-pmp (PMP locked)", "ibex-maxperf-pmp_hello_pmplock_mldsa65"),
+        ("maxperf-pmp (PMP locked)", "ibex-maxperf-pmp_hello_pmplock_mldsa87"),
+        ("maxperf (no PMP)", "ibex-maxperf_hello_mldsa44"),
+        ("small (no PMP)", "ibex-small_hello_mldsa44"),
     ]
     rows = []
-    for core, verify, log in runs:
+    for core, log in runs:
         if not has(log):
             continue
         a, c, m = agent_lines(text(log))
+        verify = "reference" if "agent verify: pq-crystals reference" in text(log) else "lowmem (unofficial)"
         rows.append([core, a[1], verify, c[1], a[3], c[2], c[3], c[4], m[1], m[2], m[3], f"results/logs/{log}.log"])
     write("ota_boot.csv", ["core", "ml_dsa", "verify", "key_hash_cycles", "image_bytes", "image_digest_cycles",
                            "mldsa_verify_cycles", "total_cycles", "agent_stack_peak_bytes",
@@ -98,17 +94,24 @@ def ota_boot():
 
 
 def mldsa_verify():
+    """the reference verify only; low-memory lines (MLDSA_VERIFY=lowmem builds) are left out"""
     rows = []
-    for core, log in [("maxperf-pmp", "ibex-maxperf-pmp_mldsa-verify_pmplock"), ("small", "ibex-small_mldsa-verify")]:
-        if not has(log):
+    for log in sorted(f[:-4] for f in os.listdir(LOGS) if "mldsa-verify" in f):
+        t = text(log)
+        model = log.split("_")[0].removeprefix("ibex-")
+        alg = re.search(r"ML-DSA-(\d+) (?:reference )?verify", t)
+        if not alg or "low-memory verify, package" in t:
             continue
-        for line in text(log).splitlines():
-            m = re.match(r"bench verify_(\w+) cycles (\d+) stack (\d+) bytes\s+valid->(-?\d+) tampered->(-?\d+)", line)
-            if m:
-                impl = "reference (pq-crystals crypto_sign_verify)" if m[1] == "reference" else "lowmem (lib/mldsa-lowmem)"
-                rows.append([core, 65, impl, m[2], m[3], m[4], m[5], f"results/logs/{log}.log"])
-    write("mldsa_verify_ref_vs_lowmem.csv", ["core", "ml_dsa", "implementation", "cycles", "peak_stack_bytes",
-                                             "valid_result", "tampered_result", "source"], rows)
+        agent = "agent verify" in t
+        for line in t.splitlines():
+            m = re.match(r"bench verify_(\w+) cycles (\d+) stack (\d+) (?:of \d+ )?bytes\s+valid->(-?\d+) tampered->(-?\d+)", line)
+            if not m or m[1] == "lowmem":
+                continue
+            where = "FreeRTOS task" if m[1] == "reference" else f"Zephyr {m[1]} thread"
+            rows.append([model, int(alg[1]), where, "yes" if agent else "no", m[2], m[3], m[4], m[5], f"results/logs/{log}.log"])
+    rows.sort(key=lambda r: (r[0], r[1], r[2]))
+    write("mldsa_verify.csv", ["model", "ml_dsa", "runs_in", "behind_update_agent", "cycles", "peak_stack_bytes",
+                               "valid_result", "tampered_result", "source"], rows)
 
 
 def ota_cycles():

@@ -1,0 +1,35 @@
+agent ML-DSA-44 package accepted: svn 1, image 18640 bytes
+agent cycles key_hash 316769 image_digest 4357264 mldsa_verify 4664173 total 9338806
+agent verify: pq-crystals reference
+agent memory stack_peak 37204 of 131040 bytes, code+const 16604 bytes, package 3820 bytes
+FreeRTOS V11.3.3 on ibex-demo-system, isolation test
+check locked       FAIL  NOT locked (build without PMP_LOCK?)
+check anchor_read  ok    no fault, anchor version 1
+check anchor_write FAIL  no fault, anchor version now 99
+check secret_read  FAIL  no fault, register LOADED (0x51554153)
+check secret_write FAIL  no fault
+check other_task   FAIL  priority-1 task: secret LOADED
+bench notify_round_trip cycles 1080 instret 630  (per round trip, 1000 runs, 2 switches)
+  edge anchor store8 at 0x00116000: no fault mcause 0 mtval 0x00000000
+  edge anchor store16 at 0x00116000: no fault mcause 0 mtval 0x00000000
+  edge anchor store32 at 0x00116000: no fault mcause 0 mtval 0x00000000
+  edge anchor misaligned store at 0x00115ffe: no fault mcause 0 mtval 0x00000000
+check edges_anchor FAIL  28 accesses at 0x00116000 and 0x00116400, 0 refused, 20 as expected
+  edge agent_code store8 at 0x00118000: no fault mcause 0 mtval 0x00000000
+  edge agent_code store16 at 0x00118000: no fault mcause 0 mtval 0x00000000
+  edge agent_code store32 at 0x00118000: no fault mcause 0 mtval 0x00000000
+  edge agent_code misaligned store at 0x00117ffe: no fault mcause 0 mtval 0x00000000
+check edges_agent_code FAIL  28 accesses at 0x00118000 and 0x00120000, 0 refused, 13 as expected
+  edge agent_data store8 at 0x0011ffff: no fault mcause 0 mtval 0x00000000
+  edge agent_data load8 at 0x00120000: no fault mcause 0 mtval 0x00000000
+  edge agent_data store8 at 0x00120000: no fault mcause 0 mtval 0x00000000
+  edge agent_data store16 at 0x0011fffe: no fault mcause 0 mtval 0x00000000
+check edges_agent_data FAIL  20 accesses at 0x00120000 and 0x00140000, 0 refused, 3 as expected
+info misaligned store across the anchor lower edge (0x00115ffe, protected half = 2nd bus access): NO fault, outside half WRITTEN, inside half WRITTEN
+info misaligned store across the agent_data upper edge: skipped, the edge is the end of RAM
+check sweep_anchor FAIL  256 words x load+store: 0 refused, 256 wrong from 0x00116000, 286 cycles per access
+check sweep_agent_code FAIL  8192 words x load+store: 0 refused, 8192 wrong from 0x00118000, 301 cycles per access
+check sweep_agent_data FAIL  32768 words x load+store: 0 refused, 65536 wrong from 0x00120000, 246 cycles per access
+result FAIL
+exit 1
+simulator rc 0 after 108 s
