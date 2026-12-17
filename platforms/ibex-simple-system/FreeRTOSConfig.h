@@ -22,7 +22,9 @@
 #define configUSE_PORT_OPTIMISED_TASK_SELECTION   0
 #define configUSE_TICKLESS_IDLE                   0
 #define configMAX_PRIORITIES                      5
+#ifndef configMINIMAL_STACK_SIZE                  /* an app may set its own (apps/<name>/app.mk) */
 #define configMINIMAL_STACK_SIZE                  256             /* words (StackType_t = 32 bit) */
+#endif
 #define configMAX_TASK_NAME_LEN                   12
 #define configTICK_TYPE_WIDTH_IN_BITS             TICK_TYPE_WIDTH_32_BITS
 #define configIDLE_SHOULD_YIELD                   1
@@ -37,7 +39,9 @@
 #define configUSE_RECURSIVE_MUTEXES               0
 #define configUSE_COUNTING_SEMAPHORES             1
 #define configUSE_QUEUE_SETS                      0
+#ifndef configUSE_TIMERS                          /* an app may set its own (apps/<name>/app.mk) */
 #define configUSE_TIMERS                          1
+#endif
 #define configTIMER_TASK_PRIORITY                 ( configMAX_PRIORITIES - 1 )
 #define configTIMER_QUEUE_LENGTH                  8
 #define configTIMER_TASK_STACK_DEPTH              ( configMINIMAL_STACK_SIZE * 2 )

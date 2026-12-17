@@ -1,10 +1,10 @@
-agent ML-DSA-65 package accepted: svn 1, image 13192 bytes
-agent cycles key_hash 473579 image_digest 3093915 mldsa_verify 7849534 total 11417628
+agent ML-DSA-65 package accepted: svn 1, image 10568 bytes
+agent cycles key_hash 473579 image_digest 2464960 mldsa_verify 7849401 total 10788540
 agent verify: pq-crystals reference
 agent memory stack_peak 58740 of 65536 bytes, code+const 16328 bytes, package 5352 bytes
 ML-DSA-65 verify of the update package (manifest 88 bytes, context "QUASAR-OTA-manifest-v1")
-heap in use without the verify task 7728 bytes
-bench verify_reference cycles 7887022 stack 58716 bytes  valid->0 tampered->-1 (tampered: 7886503 cycles)
+heap in use without the verify task 2816 bytes
+bench verify_reference cycles 7886808 stack 58716 bytes  valid->0 tampered->-1 (tampered: 7886265 cycles)
 result PASS
 exit 0
-simulator rc 0 after 93 s
+simulator rc 0 after 60 s

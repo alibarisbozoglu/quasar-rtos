@@ -2,7 +2,7 @@
  * 112 KiB data region for the FreeRTOS heap and 64 KiB for the agent, enough for the reference verify of ML-DSA-44 and -65.
  * No staging region.
  *
- *   0x100000 image 32 KiB | 0x108000 agent_text 32 KiB | 0x110000 package | 0x112000 anchor | 0x113000 stack
+ *   0x100000 image 32 KiB | 0x108000 agent_text 32 KiB | 0x110000 package | 0x112000 anchor | 0x113800 stack
  *   0x114000 data 112 KiB | 0x130000 agent 64 KiB
  */
 OUTPUT_ARCH(riscv)
@@ -14,7 +14,7 @@ MEMORY
     agent_text : ORIGIN = 0x00108000, LENGTH = 0x08000   /* 32 KiB */
     package    : ORIGIN = 0x00110000, LENGTH = 0x02000   /*  8 KiB */
     anchor     : ORIGIN = 0x00112000, LENGTH = 0x00400   /*  1 KiB */
-    stack      : ORIGIN = 0x00113000, LENGTH = 0x01000   /*  4 KiB */
+    stack      : ORIGIN = 0x00113800, LENGTH = 0x00800   /*  2 KiB, as on Zephyr */
     data       : ORIGIN = 0x00114000, LENGTH = 0x1C000   /* 112 KiB */
     agent      : ORIGIN = 0x00130000, LENGTH = 0x10000   /* 64 KiB */
 }

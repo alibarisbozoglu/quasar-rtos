@@ -34,7 +34,9 @@ extern uint8_t platform_package[];
 void randombytes(uint8_t *out, size_t outlen) { (void)out; (void)outlen; platform_exit(9); }
 #endif
 
-#define STACK_WORDS ((DILITHIUM_MODE == 5 ? 94 : DILITHIUM_MODE == 3 ? 64 : 44) * 1024 / 4)
+/* same stack sizes as zephyr/apps/mldsa-verify, so that the RAM of both can be compared (idle task: app.mk) */
+#define STACK_WORDS ((DILITHIUM_MODE == 5 ? 96 : DILITHIUM_MODE == 3 ? 62 : 40) * 1024 / 4)
+#define CTRL_WORDS  (2048 / 4)
 static TaskHandle_t ctrl;
 static int failures;
 static uint8_t badsig[CRYPTO_BYTES];
@@ -100,7 +102,7 @@ static void controller(void *arg)
 
 int main(void)
 {
-    xTaskCreate(controller, "ctrl", 1024, NULL, 2, &ctrl);
+    xTaskCreate(controller, "ctrl", CTRL_WORDS, NULL, 2, &ctrl);
     vTaskStartScheduler();
     platform_exit(7);
 }

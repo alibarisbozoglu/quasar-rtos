@@ -1,10 +1,10 @@
 model,ml_dsa,runs_in,behind_update_agent,cycles,peak_stack_bytes,valid_result,tampered_result,source
-demo-pmp,44,FreeRTOS task,yes,4686351,37180,0,-1,results/logs/demo-pmp_mldsa-verify_pmplock_mldsa44.log
+demo-pmp,44,FreeRTOS task,yes,4686695,37180,0,-1,results/logs/demo-pmp_mldsa-verify_pmplock_mldsa44.log
 demo-pmp,44,Zephyr kernel thread,no,4689398,36912,0,-1,results/logs/demo-pmp_zephyr-mldsa-verify-44.log
 demo-pmp,44,Zephyr kernel thread,yes,4689398,36912,0,-1,results/logs/demo-pmp_zephyr-mldsa-verify-44-agent.log
-demo-pmp,65,FreeRTOS task,yes,7887022,58716,0,-1,results/logs/demo-pmp_mldsa-verify_pmplock_mldsa65.log
+demo-pmp,65,FreeRTOS task,yes,7886808,58716,0,-1,results/logs/demo-pmp_mldsa-verify_pmplock_mldsa65.log
 demo-pmp,65,Zephyr kernel thread,no,7822718,58448,0,-1,results/logs/demo-pmp_zephyr-mldsa-verify-65.log
-demo-pmp,87,FreeRTOS task,yes,13423009,93580,0,-1,results/logs/demo-pmp_mldsa-verify_pmplock_mldsa87_lowmem.log
+demo-pmp,87,FreeRTOS task,yes,13423052,93580,0,-1,results/logs/demo-pmp_mldsa-verify_pmplock_mldsa87_lowmem.log
 demo-pmp,87,Zephyr kernel thread,no,13338924,93536,0,-1,results/logs/demo-pmp_zephyr-mldsa-verify-87.log
 demo-pmp12,44,Zephyr kernel thread,yes,4719447,36944,0,-1,results/logs/demo-pmp12_zephyr-mldsa-verify-44-agent-user.log
 demo-pmp12,44,Zephyr user thread,yes,4723275,36852,0,-1,results/logs/demo-pmp12_zephyr-mldsa-verify-44-agent-user.log
@@ -14,5 +14,5 @@ demo-pmp8,65,Zephyr kernel thread,no,7870265,58480,0,-1,results/logs/demo-pmp8_z
 demo-pmp8,65,Zephyr user thread,no,7874619,58388,0,-1,results/logs/demo-pmp8_zephyr-mldsa-verify-65-user.log
 demo-pmp8,87,Zephyr kernel thread,no,13403413,93568,0,-1,results/logs/demo-pmp8_zephyr-mldsa-verify-87-user.log
 demo-pmp8,87,Zephyr user thread,no,13408947,93476,0,-1,results/logs/demo-pmp8_zephyr-mldsa-verify-87-user.log
-maxperf-pmp,44,FreeRTOS task,yes,3571678,37180,0,-1,results/logs/ibex-maxperf-pmp_mldsa-verify_pmplock_mldsa44.log
-small,44,FreeRTOS task,yes,4686369,37180,0,-1,results/logs/ibex-small_mldsa-verify_mldsa44.log
+maxperf-pmp,44,FreeRTOS task,yes,3572129,37180,0,-1,results/logs/ibex-maxperf-pmp_mldsa-verify_pmplock_mldsa44.log
+small,44,FreeRTOS task,yes,4686870,37180,0,-1,results/logs/ibex-small_mldsa-verify_mldsa44.log

@@ -21,7 +21,7 @@ Background: [what is in the demo system](demo-system.md), [how PMP works](pmp.md
 | | FreeRTOS + locked update agent | Zephyr user mode | Zephyr user mode + locked update agent |
 |---|---:|---:|---:|
 | PMP entries built (used by the verify run) | 4 (3) | 8 (8) | 12 (11) |
-| ML-DSA-44 verify, cycles | 4,686,351 | 4,723,207 | 4,723,275 |
+| ML-DSA-44 verify, cycles | 4,686,695 | 4,723,207 | 4,723,275 |
 | Peak stack of the verify | 37,180 B | 36,852 B | 36,852 B |
 | **A100T** core LUT | 4,644 | 5,986 | 7,257 |
 | A100T system LUT | 7,586 | 9,233 | 10,608 |
@@ -82,7 +82,7 @@ thread that needs the most regions.
 
 | Program | Threads |
 |---|---|
-| FreeRTOS `mldsa-verify` | control task, verify task, plus FreeRTOS's own idle and timer tasks |
+| FreeRTOS `mldsa-verify` | control task, verify task, plus FreeRTOS's own idle task |
 | FreeRTOS `ota-update` | one task that receives the update, plus idle and timer |
 | Zephyr `mldsa-verify` | `main` (kernel), verify thread (kernel or user mode), idle |
 | Zephyr `usermode` | `main` (kernel), one user thread per check, idle |
@@ -155,12 +155,12 @@ bit.
 
 | Where the verify runs | PMP entries | Cycles | Compared with FreeRTOS | Peak stack |
 |---|---:|---:|---:|---:|
-| FreeRTOS task | 4 (agent locked) | 4,686,351 | - | 37,180 B |
-| Zephyr kernel thread | 0 | 4,689,398 | +0.07 % | 36,912 B |
-| Zephyr kernel thread | 8 | 4,719,446 | +0.71 % | 36,944 B |
-| Zephyr user thread | 8 | 4,723,207 | +0.79 % | 36,852 B |
-| Zephyr user thread behind the update agent | 12 (agent locked) | 4,723,275 | +0.79 % | 36,852 B |
-| Update agent, at boot | 4 | 4,664,274 | -0.47 % | 37,204 B |
+| FreeRTOS task | 4 (agent locked) | 4,686,695 | - | 37,180 B |
+| Zephyr kernel thread | 0 | 4,689,398 | +0.06 % | 36,912 B |
+| Zephyr kernel thread | 8 | 4,719,446 | +0.70 % | 36,944 B |
+| Zephyr user thread | 8 | 4,723,207 | +0.78 % | 36,852 B |
+| Zephyr user thread behind the update agent | 12 (agent locked) | 4,723,275 | +0.78 % | 36,852 B |
+| Update agent, at boot | 4 | 4,664,274 | -0.48 % | 37,204 B |
 
 - User mode costs under 0.1 %: 3,800 cycles more than a kernel thread in the same build.
 - The other differences come from code placement, timer interrupts and the way time is taken. Neither RTOS is faster.
@@ -169,9 +169,9 @@ bit.
 
 | | FreeRTOS task | Zephyr kernel thread, no PMP | Zephyr kernel thread, 8 entries | Zephyr user thread, 8 entries | Update agent |
 |---|---:|---:|---:|---:|---:|
-| ML-DSA-65, cycles | 7,887,022 | 7,822,718 | 7,870,265 | 7,874,619 | 7,849,679 |
+| ML-DSA-65, cycles | 7,886,808 | 7,822,718 | 7,870,265 | 7,874,619 | 7,849,679 |
 | ML-DSA-65, peak stack | 58,716 B | 58,448 B | 58,480 B | 58,388 B | 58,740 B |
-| ML-DSA-87, cycles | 13,423,009 | 13,338,924 | 13,403,413 | 13,408,947 | 13,358,444 |
+| ML-DSA-87, cycles | 13,423,052 | 13,338,924 | 13,403,413 | 13,408,947 | 13,358,444 |
 | ML-DSA-87, peak stack | 93,580 B | 93,536 B | 93,568 B | 93,476 B | 93,588 B |
 
 ### Time
@@ -192,13 +192,23 @@ for later. For reference, the running test program needs, without its code (KB =
 
 | | FreeRTOS | Zephyr, no user mode | Zephyr user thread, 8 entries |
 |---|---:|---:|---:|
-| **ML-DSA-44** | 53.3 | 46.1 | 49.2 |
-| ML-DSA-65 | 76.4 | 69.2 | 72.3 |
-| ML-DSA-87 | 113.2 | 106.2 | 109.4 |
+| **ML-DSA-44** | 46.3 | 46.1 | 49.2 |
+| ML-DSA-65 | 69.4 | 69.2 | 72.3 |
+| ML-DSA-87 | 106.2 | 106.2 | 109.4 |
 
 - This is the peak verify stack, the package (3,820 / 5,352 / 7,308 B), and the RTOS's own data and stacks. Code, the download buffer
   and the stored image are not included.
-- FreeRTOS needs more here because of how we configured the test (a 4 KB control task and a 4 KB interrupt stack).
+- **Without user mode, both need the same RAM,** to within 0.2 KB. Both tests use the same stack sizes:
+
+  | Stack | Both |
+  |---|---:|
+  | Verify task or thread, allocated (ML-DSA-44 / 65 / 87) | 40 / 62 / 96 KiB |
+  | Control task (FreeRTOS), `main` thread (Zephyr) | 2 KiB |
+  | Interrupts | 2 KiB |
+  | Idle | 512 B |
+
+  The totals count the verify stack at its measured peak and the other stacks at their full size. The FreeRTOS test has no timer task, because it uses no
+  software timers; an application that does needs one more stack.
 - In the update agent, stack and package take 41.0 KB for ML-DSA-44.
 - Why the system has 256 KiB, and what PMP adds: [demo-system.md](demo-system.md), [pmp.md](pmp.md).
 

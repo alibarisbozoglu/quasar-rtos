@@ -7,3 +7,6 @@ PLAT_LDFLAGS := $(subst /$(PLAT_LDSCRIPT),/link-bigheap.ld,$(PLAT_LDFLAGS))
 else
 APP_CFLAGS   := -DconfigTOTAL_HEAP_SIZE='(192*1024)'
 endif
+# Stack sizes as in the Zephyr version of this test: 512 B for the idle task; no timer task, as the app has no software timers.
+# The interrupt stack (2 KiB) is in link-bigheap.ld, the control task's in main.c.
+APP_CFLAGS   += -DconfigMINIMAL_STACK_SIZE=128 -DconfigUSE_TIMERS=0
