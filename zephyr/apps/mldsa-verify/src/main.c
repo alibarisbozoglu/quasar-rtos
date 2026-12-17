@@ -1,4 +1,4 @@
-/* ML-DSA verify (pq-crystals reference) on Zephyr, in a kernel thread and, with user.conf, in a user thread that
+/* ML-DSA verify (pq-crystals reference, or lib/mldsa-lowmem with -DMLDSA_VERIFY=lowmem) on Zephyr, in a kernel thread and, with user.conf, in a user thread that
  * PMP confines to its own stack and one partition. Per case: cycles from starting the thread until it has ended
  * (main waits), peak stack, and the result for the valid signature and for one with a flipped bit. */
 #include <string.h>
@@ -10,7 +10,11 @@
 #include <zephyr/version.h>
 #include "verify.h"
 
+#ifdef VERIFY_LOWMEM
+#define STACK (16 * 1024)
+#else
 #define STACK ((DILITHIUM_MODE == 2 ? 40 : DILITHIUM_MODE == 3 ? 62 : 96) * 1024)
+#endif
 
 #ifdef CONFIG_USERSPACE
 K_APPMEM_PARTITION_DEFINE(part);
@@ -69,12 +73,20 @@ static void bench(bool user)
 	printk("bench verify_%s cycles %u stack %u of %u bytes  valid->%d tampered->%d (tampered: %u cycles)\n",
 	       user ? "user" : "kernel", cyc, used, (unsigned int)thread.stack_info.size, ok, result, cyc_bad);
 	failures += !(ok == 0 && result == -1 && mode_ok);
+#ifdef CONFIG_USERSPACE
+	if (user) {
+		/* Zephyr's own count for this thread; data execution prevention takes the last two slots on top */
+		printk("pmp slots %u of %u\n",
+		       (unsigned int)thread.arch.u_mode_pmp_end_index +
+			       (IS_ENABLED(CONFIG_PMP_DATA_EXECUTION_PREVENTION) ? 2 : 0), CONFIG_PMP_SLOTS);
+	}
+#endif
 }
 
 int main(void)
 {
-	printk("Zephyr %s, ML-DSA-%u reference verify, package %u bytes\n", KERNEL_VERSION_STRING, verify_alg,
-	       verify_package_bytes);
+	printk("Zephyr %s, ML-DSA-%u %s verify, package %u bytes\n", KERNEL_VERSION_STRING, verify_alg,
+	       verify_name, verify_package_bytes);
 	bench(false);
 #ifdef CONFIG_USERSPACE
 	struct k_mem_partition *parts[] = { &part };

@@ -2,6 +2,7 @@
 #include <stdint.h>
 #define VERIFY_SIG_MAX 4627                      /* ML-DSA-87 */
 extern const unsigned int verify_alg, verify_sig_bytes, verify_package_bytes;
+extern const char verify_name[];
 const uint8_t *verify_package_sig(void);
-/* pq-crystals reference verify of the package's manifest with the given signature: 0 = valid */
+/* verify of the package's manifest with the given signature: 0 = valid */
 int verify_run(const uint8_t *sig);

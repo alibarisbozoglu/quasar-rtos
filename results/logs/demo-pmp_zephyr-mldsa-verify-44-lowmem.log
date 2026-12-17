@@ -1,0 +1,8 @@
+--- uart0 ---
+*** Booting Zephyr OS build v4.5.0 ***
+Zephyr 4.5.0, ML-DSA-44 low-memory verify, package 3820 bytes
+bench verify_kernel cycles 4679427 stack 9344 of 16384 bytes  valid->0 tampered->-1 (tampered: 4679107 cycles)
+result PASS
+exit 0
+--- end uart0 ---
+simulator rc 0 after 33 s

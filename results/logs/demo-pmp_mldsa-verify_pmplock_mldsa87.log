@@ -1,9 +1,10 @@
-agent ML-DSA-87 package accepted: svn 1, image 14936 bytes
-agent cycles key_hash 628733 image_digest 3466261 mldsa_verify 13357546 total 17453124
+agent ML-DSA-87 package accepted: svn 1, image 15008 bytes
+agent cycles key_hash 628733 image_digest 3496055 mldsa_verify 13357520 total 17482894
 agent memory stack_peak 12452 of 16384 bytes, code+const 16032 bytes, package 7308 bytes
 ML-DSA-87 verify of the update package (manifest 88 bytes, context "QUASAR-OTA-manifest-v1")
-bench verify_reference cycles 13423215 stack 93580 bytes  valid->0 tampered->-1 (tampered: 13422569 cycles)
-bench verify_lowmem cycles 13421109 stack 12428 bytes  valid->0 tampered->-1 (tampered: 13420716 cycles)
+heap in use without the verify task 7728 bytes
+bench verify_reference cycles 13422969 stack 93580 bytes  valid->0 tampered->-1 (tampered: 13422568 cycles)
+bench verify_lowmem cycles 13421093 stack 12428 bytes  valid->0 tampered->-1 (tampered: 13420714 cycles)
 result PASS
 exit 0
-simulator rc 0 after 143 s
+simulator rc 0 after 144 s

@@ -10,8 +10,8 @@ needs. Device XC7A100T-2, Vivado 2026.1, out of context, post-route.
 | FreeRTOS or Zephyr, no PMP | 0 | 0 | 3,073 / 1,396 | 6,422 / 6,137 |
 | FreeRTOS + locked update agent | 3 | 4 | 4,644 / 1,550 | 7,586 / 6,294 |
 | Zephyr user mode, smallest | 3-4 | 4 | 4,644 / 1,550 | 7,586 / 6,294 |
-| Zephyr user mode, default settings | 5-6 | 8 | 5,986 / 1,702 | 9,233 / 6,442 |
-| Zephyr user mode + locked update agent (estimate, not built) | 8-9 | 12 | 7,257 / 1,854 | 10,608 / 6,595 |
+| Zephyr user mode, 8 regions | 5-8 | 8 | 5,986 / 1,702 | 9,233 / 6,442 |
+| Zephyr user mode + locked update agent (estimate, not built) | 8-11 | 12 | 7,257 / 1,854 | 10,608 / 6,595 |
 | for reference | | 16 | 9,078 / 2,006 | 12,037 / 6,749 |
 
 All rows: 10 DSP; the whole system also has 64 RAMB36 (256 KiB RAM), independent of PMP.
@@ -19,7 +19,8 @@ All rows: 10 DSP; the whole system also has 64 RAMB36 (256 KiB RAM), independent
 - FreeRTOS has no PMP support on RISC-V. Its 3 entries are the update agent's, set and locked before it starts.
 - Zephyr user mode was run on the RTL model (`zephyr/apps/usermode`: 9 checks, e.g. a user thread reading kernel
   data or the UART must fault). Entries: code 1, user stack 1, one memory partition 1, stack guard 0-1, data
-  execution prevention 2 (only with 8 or more regions).
+  execution prevention 2 (only with 8 or more regions). Without power-of-two alignment, code, stack and partition
+  can take 2 entries each: the ML-DSA verify in a user thread uses all 8.
 - With 4 regions, Zephyr's defaults fail (no partition fits; with stack guards it prints nothing).
   `CONFIG_PMP_POWER_OF_TWO_ALIGNMENT=y` makes it pass, with room for only 1-2 partitions per domain. The alignment
   costs RAM: the test image grows from about 50 KB to 75 KB (86 KB with stack guards).

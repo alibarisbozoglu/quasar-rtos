@@ -55,7 +55,7 @@ This is the same method as the T1.5 core evaluation.
   fetches, one data access), and each check compares a 32-bit address.
 - From 8 regions up, the critical path ends in the PMP check of the load/store unit (`pmp_err_q`). Below that it
   is the core's usual path.
-- The boot-time lock uses 2 entries, so 4 regions are enough: +1.4k LUT and no real Fmax cost.
+- The boot-time lock uses 3 entries, so 4 regions are enough: +1.4k LUT and no real Fmax cost.
 - This `maxperf` has 3,552 LUT, while the T1.5 workbook (colleague's run) has 2,914 at a similar Fmax (84.1 MHz).
   The wrapper here keeps all interrupts and the debug request as ports. Compare the rows with each other, not
   with the workbook.
@@ -122,7 +122,7 @@ Cycles in millions. Agent code and constants: 15.8–16.1 KB.
 - **PERF-01 (whole update process < 50 kB RAM).** Agent stack 10.4 KB plus the package 5.4 KB: 15.7 KB for
   ML-DSA-65, 19.8 KB for ML-DSA-87. With the reference verify (58.5 KB of stack) the limit would be broken.
 - **Image hashing will dominate.** SHAKE256 in C costs 173 cycles per byte on maxperf (233 on small). This
-  image is 18.8 KB; a 256 KiB image would take 45 M cycles, about 0.9 s at 50 MHz, eight times the
+  image is 18.7 KB; a 256 KiB image would take 45 M cycles, about 0.9 s at 50 MHz, eight times the
   signature check. A Keccak accelerator (HORCRUX has one) or hashing while receiving would help.
 - PMP costs no cycles: maxperf and maxperf-pmp give identical numbers.
 
@@ -131,10 +131,10 @@ peak stack from FreeRTOS's stack watermark; `results/mldsa_verify_ref_vs_lowmem.
 
 | Core | Verify | Cycles | Peak stack | Valid / tampered signature |
 |---|---|---:|---:|---|
-| maxperf-pmp | reference (pq-crystals) | 5,992,614 | 58,492 B | accepted / rejected |
-| maxperf-pmp | low-memory | 5,992,881 | 10,364 B | accepted / rejected |
-| small | reference | 7,877,896 | 58,492 B | accepted / rejected |
-| small | low-memory | 7,878,050 | 10,364 B | accepted / rejected |
+| maxperf-pmp | reference (pq-crystals) | 5,993,981 | 58,492 B | accepted / rejected |
+| maxperf-pmp | low-memory | 5,992,653 | 10,364 B | accepted / rejected |
+| small | reference | 7,879,495 | 58,492 B | accepted / rejected |
+| small | low-memory | 7,877,997 | 10,364 B | accepted / rejected |
 
 **Tampered packages** (`OTA_TAMPER=…`, maxperf-pmp, PMP locked): all rejected, and the application never
 starts.
@@ -157,7 +157,8 @@ Not done yet:
   if the active image itself is damaged.
 - The agent code region on the demo system (16 KiB) has about 300 bytes left: fault hardening will need a
   larger region there.
-- Receiving the image (the package is linked into the ELF here).
+- Receiving an image on the Simple System (the package is linked into the ELF there). The demo system does receive
+  updates, see below.
 
 ### Ibex demo system and a full over-the-air update (Verilator)
 
@@ -391,7 +392,7 @@ scripts/build.sh ibex-demo-system ota-update PMP_LOCK=1
 scripts/build.sh ibex-demo-system ota-update PMP_LOCK=1 OTA_SVN=2
 scripts/run_ota.sh                               # about 3 min; log: build/run/ota-cycle_v1-to-v2_none.log
 
-# everything in results/ again (about 30 min)
+# every log in results/logs and the CSVs made from them again, FreeRTOS and Zephyr (about 35 min; not the Vivado runs)
 scripts/run_all.sh
 ```
 

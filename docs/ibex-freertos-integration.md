@@ -193,10 +193,10 @@ On Ibex, same key and signature (`apps/mldsa-verify`):
 
 | Core | Verify | Cycles | Peak stack |
 |---|---|---:|---:|
-| maxperf | reference (pq-crystals) | 5,992,614 | 58,492 B |
-| maxperf | low-memory | 5,992,881 | 10,364 B |
-| small | reference | 7,877,896 | 58,492 B |
-| small | low-memory | 7,878,050 | 10,364 B |
+| maxperf | reference (pq-crystals) | 5,993,981 | 58,492 B |
+| maxperf | low-memory | 5,992,653 | 10,364 B |
+| small | reference | 7,879,495 | 58,492 B |
+| small | low-memory | 7,877,997 | 10,364 B |
 
 Same cycles, 5.6 times less stack.
 
@@ -357,7 +357,8 @@ a real platform.
 | `docs/ibex-simple-system.md` | walkthrough of the platform files |
 
 To reproduce everything: initialise the submodules, build the five Verilator models (`scripts/build_sim.sh
-small`, `maxperf`, `maxperf-pmp`, `demo`, `demo-pmp`), then `scripts/run_all.sh` (about 30 minutes). The
+small`, `maxperf`, `maxperf-pmp`, `demo`, `demo-pmp`; for the Zephyr runs also `demo-pmp8` and
+`demo-pmp16`, and `scripts/setup_zephyr.sh`), then `scripts/run_all.sh` (about 35 minutes). The
 README's "Reproduce" section has the individual commands.
 
 ### Commits

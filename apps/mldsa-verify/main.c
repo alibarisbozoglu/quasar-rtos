@@ -72,6 +72,8 @@ static void controller(void *arg)
     badsig[100] ^= 0x10;
     platform_printf("ML-DSA-%u verify of the update package (manifest %u bytes, context \"%s\")\n", OTA_ALG,
                     (unsigned)sizeof pkg->manifest, OTA_CONTEXT);
+    platform_printf("heap in use without the verify task %lu bytes\n",
+                    (unsigned long)(configTOTAL_HEAP_SIZE - xPortGetFreeHeapSize()));
     for (int lowmem = 0; lowmem < 2; lowmem++) {
         job_t ok = run(lowmem, pkg->sig), bad = run(lowmem, badsig);
         const char *name = lowmem ? "lowmem" : "reference";

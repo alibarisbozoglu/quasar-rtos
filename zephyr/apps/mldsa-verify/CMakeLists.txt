@@ -1,13 +1,22 @@
 # ML-DSA verify on Zephyr. -DDILITHIUM_MODE=2|3|5 selects ML-DSA-44/65/87 (default 65).
+# -DMLDSA_VERIFY=lowmem: lib/mldsa-lowmem (the update agent's default) instead of the reference verify.
 cmake_minimum_required(VERSION 3.20.0)
 set(DILITHIUM_MODE 3 CACHE STRING "2, 3 or 5: ML-DSA-44, 65 or 87")
+set(MLDSA_VERIFY ref CACHE STRING "ref or lowmem")
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(mldsa-verify)
 get_filename_component(QROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../.. ABSOLUTE)
 set(REF ${QROOT}/third_party/dilithium/ref)
 
 target_sources(app PRIVATE src/main.c src/verify.c)
-foreach(f sign packing polyvec fips202 ntt poly reduce rounding symmetric-shake)
+if(MLDSA_VERIFY STREQUAL lowmem)
+  target_sources(app PRIVATE ${QROOT}/lib/mldsa-lowmem/mldsa_verify_lowmem.c)
+  target_include_directories(app PRIVATE ${QROOT}/lib/mldsa-lowmem)
+  target_compile_definitions(app PRIVATE VERIFY_LOWMEM=1)
+else()
+  target_sources(app PRIVATE ${REF}/sign.c ${REF}/packing.c ${REF}/polyvec.c)
+endif()
+foreach(f fips202 ntt poly reduce rounding symmetric-shake)
   target_sources(app PRIVATE ${REF}/${f}.c)
 endforeach()
 target_include_directories(app PRIVATE ${REF} ${QROOT}/lib/ota)

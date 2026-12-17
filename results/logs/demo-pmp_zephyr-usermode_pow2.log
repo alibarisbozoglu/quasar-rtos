@@ -65,4 +65,4 @@ info PMP entries used in user mode: 3 + 0 of 4; partitions possible per domain: 
 result PASS
 exit 0
 --- end uart0 ---
-simulator rc 0 after 19 s
+simulator rc 0 after 23 s
